@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14453c"/>
+      <stop offset="1" stop-color="#0e1a26"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfeee6"/>
+    </linearGradient>
+    <linearGradient id="key" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00a888"/>
+      <stop offset="1" stop-color="#338ced"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+  <path d="M22 13h20a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H27l-9.5 7.5a1 1 0 0 1-1.6-.8V44.2A10 10 0 0 1 12 35V23a10 10 0 0 1 10-10z" fill="url(#bubble)"/>
+  <circle cx="32" cy="25.5" r="5" fill="url(#key)"/>
+  <path d="M29.6 28.5h4.8l1.4 8.2a1 1 0 0 1-1 1.2h-5.6a1 1 0 0 1-1-1.2z" fill="url(#key)"/>
+</svg>
