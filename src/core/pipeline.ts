@@ -1,0 +1,43 @@
+import { Categorizer } from './classifier';
+import type { RawTxn } from './csv';
+import { normalizeMerchant } from './merchant';
+import type { Txn } from './types';
+import { txnId } from './types';
+
+/** Categorize freshly imported rows; ids are stable so re-importing the same file de-duplicates. */
+export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string): Txn[] {
+  const seen = new Map<string, number>();
+  return raw.map((r) => {
+    const key = `${r.date}|${r.description}|${r.amount}`;
+    const occ = seen.get(key) ?? 0;
+    seen.set(key, occ + 1);
+    const merchant = normalizeMerchant(r.description);
+    const p = model.predict(r.description, r.amount, merchant);
+    return { id: txnId(r.date, r.description, r.amount, occ), date: r.date, description: r.description, amount: r.amount, merchant, category: p.category, confidence: p.confidence, source: p.source, account };
+  });
+}
+
+/** Re-run the model over transactions, keeping manual edits. */
+export function recategorize(txns: Txn[], model: Categorizer): Txn[] {
+  return txns.map((t) => {
+    if (t.source === 'user') return t;
+    const p = model.predict(t.description, t.amount, t.merchant);
+    return p.category === t.category && p.confidence === t.confidence && p.source === t.source ? t : { ...t, category: p.category, confidence: p.confidence, source: p.source };
+  });
+}
+
+/** Merge new transactions into existing ones, skipping ids already present. */
+export function mergeTxns(existing: Txn[], incoming: Txn[]): { txns: Txn[]; added: number; duplicates: number } {
+  const ids = new Set(existing.map((t) => t.id));
+  const fresh = incoming.filter((t) => !ids.has(t.id));
+  return { txns: [...existing, ...fresh].sort((a, b) => a.date - b.date), added: fresh.length, duplicates: incoming.length - fresh.length };
+}
+
+export function toCsv(txns: Txn[], label: (cat: string) => string): string {
+  const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const head = 'date,description,merchant,amount,category,confidence,source';
+  const body = txns.map((t) =>
+    [new Date(t.date * 86_400_000).toISOString().slice(0, 10), esc(t.description), esc(t.merchant), t.amount.toFixed(2), esc(label(t.category)), t.confidence.toFixed(3), t.source].join(','),
+  );
+  return [head, ...body].join('\n') + '\n';
+}
