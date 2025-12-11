@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest';
+import { analyzeFile, extractTransactions, parseAmount, parseDate, inferDateFormat } from './csv';
+import { normalizeMerchant } from './merchant';
+import { Categorizer, crossValidate } from './classifier';
+import { detectRecurring } from './recurring';
+import { detectAnomalies } from './anomalies';
+import { monthlySummary, suggestBudgets, budgetStatus, fullMonths } from './insights';
+import { generateDemoCsv } from './demo';
+import { buildTxns, mergeTxns, recategorize, toCsv } from './pipeline';
+import { isoToDay, type Txn } from './types';
+
+const END = isoToDay('2025-10-31');
+
+function load(text: string) {
+  const f = analyzeFile(text);
+  return extractTransactions(f.rows, f.mapping);
+}
+
+describe('csv importer', () => {
+  it('parses amounts in many formats', () => {
+    expect(parseAmount('$1,234.56')).toBe(1234.56);
+    expect(parseAmount('(45.00)')).toBe(-45);
+    expect(parseAmount('45.00-')).toBe(-45);
+    expect(parseAmount('12.50 DR')).toBe(-12.5);
+    expect(parseAmount('12.50 CR')).toBe(12.5);
+    expect(parseAmount('1.234,56', ',')).toBe(1234.56);
+    expect(parseAmount('-€ 9,99', ',')).toBe(-9.99);
+    expect(parseAmount('')).toBeNull();
+  });
+
+  it('parses and infers date formats', () => {
+    expect(parseDate('2025-03-04', 'YMD')).toBe(isoToDay('2025-03-04'));
+    expect(parseDate('03/04/2025', 'MDY')).toBe(isoToDay('2025-03-04'));
+    expect(parseDate('04/03/2025', 'DMY')).toBe(isoToDay('2025-03-04'));
+    expect(parseDate('4 Mar 2025', 'TEXT')).toBe(isoToDay('2025-03-04'));
+    expect(inferDateFormat(['13/02/2025', '01/03/2025']).format).toBe('DMY');
+    expect(inferDateFormat(['02/13/2025', '03/01/2025']).format).toBe('MDY');
+    // ambiguous values: dotted dates are European
+    expect(inferDateFormat(['01.09.2025', '02.09.2025', '05.09.2025']).format).toBe('DMY');
+    // ambiguous values: the reading with day-sized steps wins
+    expect(inferDateFormat(['01/09/2025', '02/09/2025', '03/09/2025', '07/09/2025']).format).toBe('DMY');
+    expect(inferDateFormat(['09/01/2025', '09/02/2025', '09/03/2025', '09/07/2025']).format).toBe('MDY');
+  });
+
+  it('handles a signed-amount US export', () => {
+    const { txns } = load('Date,Description,Amount\n01/15/2025,STARBUCKS #123,-5.25\n01/16/2025,PAYROLL ACME,2000.00\n');
+    expect(txns).toHaveLength(2);
+    expect(txns[0].amount).toBe(-5.25);
+    expect(txns[1].amount).toBe(2000);
+  });
+
+  it('handles preamble rows, semicolons, EU numbers and debit/credit columns', () => {
+    const text = [
+      'Account statement;;;',
+      'IBAN DE00 1234;;;',
+      'Buchungstag;Beschreibung;Debit;Credit',
+      '15.01.2025;REWE Markt;23,40;',
+      '16.01.2025;Gehalt;;3.100,00',
+    ].join('\n');
+    const f = analyzeFile(text);
+    expect(f.delimiter).toBe(';');
+    expect(f.mapping.headerRow).toBe(2);
+    const { txns } = extractTransactions(f.rows, f.mapping);
+    expect(txns.map((t) => t.amount)).toEqual([-23.4, 3100]);
+  });
+
+  it('flips card statements where purchases are positive', () => {
+    const rows = ['Transaction Date,Description,Amount'];
+    for (let i = 1; i <= 9; i++) rows.push(`2025-02-0${i},SHOP ${i},${10 + i}.00`);
+    rows.push('2025-02-10,PAYMENT THANK YOU,-200.00');
+    const f = analyzeFile(rows.join('\n'));
+    expect(f.mapping.flipSign).toBe(true);
+    const { txns } = extractTransactions(f.rows, f.mapping);
+    expect(txns[0].amount).toBe(-11);
+    expect(txns[txns.length - 1].amount).toBe(200);
+  });
+
+  it('respects a type column', () => {
+    const { txns } = load('Date,Description,Amount,Type\n2025-01-01,Coffee,4.50,DEBIT\n2025-01-02,Refund,4.50,CREDIT\n2025-01-03,Cash deposit,100,DEPOSIT\n');
+    expect(txns.map((t) => t.amount)).toEqual([-4.5, 4.5, 100]);
+  });
+});
+
+describe('merchant normalization', () => {
+  it('strips processor noise', () => {
+    expect(normalizeMerchant('POS DEBIT 0412 SQ *BLUE BOTTLE COFFEE #123 OAKLAND CA')).toBe('BLUE BOTTLE COFFEE');
+    expect(normalizeMerchant('NETFLIX.COM 866-579-7172 CA')).toBe('NETFLIX');
+    expect(normalizeMerchant('AMZN Mktp US*2K4L83JX2 Amzn.com/bill WA')).toBe('AMAZON');
+    expect(normalizeMerchant('TST* ZACHARYS PIZZA OAKLAND CA')).toBe('ZACHARYS PIZZA OAKLAND');
+    expect(normalizeMerchant('SHELL OIL 57444170900 OAKLAND CA')).toBe('SHELL');
+  });
+  it('maps variants of one merchant to the same key', () => {
+    const a = normalizeMerchant('WHOLE FOODS MKT #10234 OAKLAND CA');
+    const b = normalizeMerchant('POS DEBIT 03/14 WHOLEFOODS #10 BERKELEY CA');
+    expect(a).toBe(b);
+  });
+});
+
+describe('categorizer', () => {
+  const model = new Categorizer();
+  it('categorizes unseen merchant strings sensibly', () => {
+    const cases: [string, number, string][] = [
+      ['SQ *MOUNTAIN VIEW COFFEE ROASTERS', -5.5, 'dining'],
+      ['RIVERSIDE PHARMACY #22', -18, 'health'],
+      ['METRO GAS STATION FUEL', -45, 'transport'],
+      ['ACME CORP PAYROLL DIRECT DEP', 2500, 'income'],
+      ['SUNSET SUSHI BAR', -48, 'dining'],
+      ['CITY ELECTRIC UTILITY', -88, 'utilities'],
+      ['MONTHLY MAINTENANCE FEE', -12, 'fees'],
+      ['ATM WITHDRAWAL 123 MAIN ST', -60, 'cash'],
+    ];
+    for (const [d, a, c] of cases) expect(model.predict(d, a).category, d).toBe(c);
+  });
+  it('learns from a correction', () => {
+    const merchant = normalizeMerchant('ZORBLAX LLC');
+    const before = new Categorizer().predict('ZORBLAX LLC', -30, merchant);
+    const after = new Categorizer([{ merchant, category: 'education' }]).predict('ZORBLAX LLC', -30, merchant);
+    expect(after.category).toBe('education');
+    expect(after.source).toBe('rule');
+    expect(before.source).toBe('model');
+  });
+  it('reports cross-validated accuracy well above chance', () => {
+    const { accuracy, n } = crossValidate(5);
+    expect(n).toBeGreaterThan(300);
+    expect(accuracy).toBeGreaterThan(0.55); // 20 classes: chance is ~5%
+  });
+});
+
+describe('demo dataset end to end', () => {
+  const csv = generateDemoCsv(END);
+  const { txns: raw, skipped } = load(csv);
+  const model = new Categorizer();
+  const txns = buildTxns(raw, model);
+
+  it('imports cleanly', () => {
+    expect(skipped).toBe(0);
+    expect(raw.length).toBeGreaterThan(400);
+    expect(Math.max(...raw.map((t) => t.date))).toBeLessThanOrEqual(END);
+  });
+
+  it('categorizes most demo transactions correctly', () => {
+    const expectCat = (re: RegExp, cat: string) => {
+      const hits = txns.filter((t) => re.test(t.description));
+      expect(hits.length, String(re)).toBeGreaterThan(0);
+      const ok = hits.filter((t) => t.category === cat).length / hits.length;
+      expect(ok, `${re} -> ${cat}: ${hits.map((h) => h.category).join(',')}`).toBeGreaterThan(0.9);
+    };
+    expectCat(/NORTHWIND/, 'income');
+    expectCat(/MAPLE COURT/, 'housing');
+    expectCat(/WHOLE FOODS|TRADER JOE|SAFEWAY/, 'groceries');
+    expectCat(/NETFLIX|SPOTIFY|HULU/, 'subscriptions');
+    expectCat(/SHELL|CHEVRON/, 'transport');
+    expectCat(/STARBUCKS|BLUE BOTTLE/, 'dining');
+    expectCat(/GEICO/, 'insurance');
+    expectCat(/COMCAST|T-MOBILE/, 'utilities');
+    expectCat(/ATM WITHDRAWAL/, 'cash');
+  });
+
+  it('finds subscriptions, the price increase and the cancelled one', () => {
+    const rec = detectRecurring(txns, END);
+    const by = (m: string) => rec.find((r) => r.merchant === m);
+    expect(by('NETFLIX')?.cadence).toBe('monthly');
+    expect(by('NETFLIX')?.priceChange?.to).toBeCloseTo(17.99);
+    expect(by('SPOTIFY')?.status).toBe('active');
+    expect(by('HULU')?.status).toBe('stopped');
+    const pay = rec.find((r) => r.direction === 'in' && r.cadence === 'biweekly');
+    expect(pay).toBeTruthy();
+    // irregular shopping is not recurring
+    expect(by('AMAZON')).toBeUndefined();
+  });
+
+  it('flags the planted anomalies', () => {
+    const rec = detectRecurring(txns, END);
+    const an = detectAnomalies(txns, rec);
+    const kinds = new Set(an.map((a) => a.kind));
+    expect(kinds.has('duplicate')).toBe(true);
+    expect(kinds.has('fee')).toBe(true);
+    expect(kinds.has('price-increase')).toBe(true);
+    expect(an.some((a) => a.amount === -486.4)).toBe(true);
+    expect(an.some((a) => a.amount === -1299.99)).toBe(true);
+    // not a flood of false alarms
+    expect(an.length).toBeLessThan(25);
+  });
+
+  it('summarizes months and budgets', () => {
+    const months = monthlySummary(txns);
+    expect(months.length).toBe(12);
+    for (const m of months) {
+      expect(m.income).toBeGreaterThan(5000);
+      expect(m.spending).toBeGreaterThan(2000);
+    }
+    const full = fullMonths(months, txns);
+    const budgets = suggestBudgets(full);
+    expect(budgets.groceries).toBeGreaterThan(200);
+    const st = budgetStatus(txns, budgets, months[months.length - 1].month, full);
+    expect(st.length).toBeGreaterThan(3);
+  });
+
+  it('re-importing the same file adds nothing', () => {
+    const again = buildTxns(raw, model);
+    const merged = mergeTxns(txns, again);
+    expect(merged.added).toBe(0);
+    expect(merged.duplicates).toBe(txns.length);
+  });
+
+  it('keeps user edits when recategorizing and exports CSV', () => {
+    const edited: Txn[] = txns.map((t, i) => (i === 0 ? { ...t, category: 'gifts', source: 'user' } : t));
+    const re = recategorize(edited, new Categorizer());
+    expect(re[0].category).toBe('gifts');
+    const out = toCsv(re.slice(0, 3), (c) => c);
+    expect(out.split('\n')[0]).toBe('date,description,merchant,amount,category,confidence,source');
+    expect(out.split('\n')).toHaveLength(5);
+  });
+});
