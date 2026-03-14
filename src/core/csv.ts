@@ -5,7 +5,9 @@
  * headerless files, US/EU/ISO/text-month dates, EU decimal commas, currency
  * symbols, (parentheses) negatives, trailing minus, DR/CR markers, separate
  * debit/credit columns and a separate debit/credit "type" column.
+ * OFX/QFX statements are detected and handed to ./ofx.
  */
+import { isOfx, parseOfx } from './ofx';
 
 export type DateFormat = 'YMD' | 'MDY' | 'DMY' | 'TEXT';
 
@@ -322,6 +324,7 @@ export function inferMapping(rows: string[][]): { mapping: ColumnMapping; header
 
 export function analyzeFile(text: string): ParsedFile {
   const clean = text.replace(/^﻿/, '');
+  if (isOfx(clean)) return parseOfx(clean);
   const delimiter = detectDelimiter(clean);
   const rows = parseCsv(clean, delimiter);
   if (rows.length < 2) throw new Error('The file has fewer than 2 rows.');

@@ -36,6 +36,7 @@ the CSV export every bank already offers, and it keeps everything in your browse
 | | |
 |---|---|
 | **Universal CSV import** | Auto-detects the delimiter (`,` `;` tab `\|`), preamble rows above the header, headerless files, date format (ISO, US, EU, `12 Mar 2025`; ambiguous dates are resolved from the file's own ordering), European decimals (`1.234,56`), currency symbols, `(45.00)` and `45.00-` negatives, `DR`/`CR` markers, separate debit and credit columns, type columns, and card statements that list purchases as positive. You get a preview with editable column mapping before anything is imported. |
+| **OFX and QFX too** | The Quicken/Money formats most banks offer next to CSV. Both OFX 1.x (SGML) and 2.x (XML), bank and credit-card statements; amounts arrive correctly signed and long descriptions are rebuilt from `NAME` and `MEMO`. |
 | **On-device ML categorization** | A multinomial Naive Bayes classifier over description words, merchant character trigrams, amount bucket and direction sorts transactions into 20 categories. It's trained in the browser on a built-in labelled set and reaches about 64% accuracy on merchant names it has never seen (5-fold cross-validated; chance is 5%). Confidence is calibrated, so uncertain rows land in a **Needs review** queue. |
 | **Learns from you** | Fix one transaction and Confidant learns that merchant: every past and future transaction from it follows your choice. Corrections also re-weight the model. |
 | **Merchant normalization** | `POS DEBIT 0412 SQ *BLUE BOTTLE COF #123 OAKLAND CA` becomes `BLUE BOTTLE COF`, and `AMZN Mktp US*2K4L83JX2` becomes `AMAZON`. It strips processor prefixes, store numbers, phone numbers, reference codes and locations. |
@@ -57,12 +58,13 @@ the CSV export every bank already offers, and it keeps everything in your browse
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm test        # importer, classifier, recurring and anomaly tests
+npm test        # importer, OFX, classifier, recurring and anomaly tests
 npm run build   # static site in dist/
 ```
 
 Click **Try it with sample data** to explore 12 months of a fictional person's (synthetic) checking account, or
-drop in your own export. In online banking, look for *Download*, *Export* or *Statements*, then choose CSV.
+drop in your own export. In online banking, look for *Download*, *Export* or *Statements*, then choose CSV, OFX
+or QFX (sometimes called *Quicken* or *Money*).
 
 ## Deploy for free
 
@@ -80,6 +82,7 @@ even if a dependency tried to.
 ```
 src/core/           framework-free TypeScript, unit-tested
   csv.ts            universal importer (dialect, header, date/number/sign inference)
+  ofx.ts            OFX/QFX statements (SGML and XML)
   merchant.ts       description -> merchant normalization + ML feature extraction
   seed.ts           built-in labelled training set (generic merchant strings)
   classifier.ts     Naive Bayes with tempered posteriors, merchant rules, cross-validation
@@ -126,7 +129,7 @@ console.log(detectRecurring(txns));
 
 ## Roadmap ideas
 
-- OFX/QFX and PDF statement import
+- PDF statement import
 - Split transactions and custom categories
 - Optional encrypted export/import to move data between devices
 - Multi-currency accounts

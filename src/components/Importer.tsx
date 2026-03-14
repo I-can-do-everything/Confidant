@@ -36,12 +36,12 @@ export function DropZone({ onFiles, compact = false }: { onFiles: (files: File[]
       } ${compact ? 'px-4 py-6' : 'px-6 py-12'}`}
     >
       <FileUp size={compact ? 22 : 30} className="text-s1" />
-      <div className="text-sm font-medium text-ink">Drop bank or card CSV exports here, or click to choose</div>
+      <div className="text-sm font-medium text-ink">Drop bank or card exports (CSV, OFX or QFX) here, or click to choose</div>
       <div className="text-xs text-ink-2">Any bank, any layout: signed amounts, debit/credit columns, EU formats. Files are read in your browser.</div>
       <input
         ref={input}
         type="file"
-        accept=".csv,.tsv,.txt,text/csv"
+        accept=".csv,.tsv,.txt,.ofx,.qfx,text/csv"
         multiple
         className="hidden"
         onChange={(e) => {
@@ -61,7 +61,7 @@ export function useFileReader(onReady: (p: Pending[], errors: string[]) => void)
       try {
         const text = await f.text();
         const file = analyzeFile(text);
-        pending.push({ name: f.name, file, mapping: file.mapping, account: f.name.replace(/\.(csv|tsv|txt)$/i, '') });
+        pending.push({ name: f.name, file, mapping: file.mapping, account: f.name.replace(/\.(csv|tsv|txt|ofx|qfx)$/i, '') });
       } catch (e) {
         errors.push(`${f.name}: ${(e as Error).message}`);
       }

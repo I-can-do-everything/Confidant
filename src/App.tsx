@@ -265,7 +265,7 @@ function Landing({ onFiles, onDemo, errors }: { onFiles: (f: File[]) => void; on
     { icon: Repeat, title: 'Finds every subscription', body: 'Detects weekly to yearly charges on its own, projects the next one, totals the yearly cost, and spots price increases and subscriptions that stopped.' },
     { icon: AlertTriangle, title: 'Catches odd charges', body: 'Duplicate charges, overdraft and foreign-transaction fees, spending far outside your usual pattern, and large charges from new merchants.' },
     { icon: CalendarClock, title: 'Budgets that fill themselves', body: 'Suggested from your real averages, tracked month by month, with a pace projection that warns before you go over.' },
-    { icon: FileUp, title: 'Any bank, any CSV', body: 'Auto-detects delimiters, header rows, date formats, EU decimals, debit/credit columns and card-statement signs. Merge several accounts; overlaps are de-duplicated.' },
+    { icon: FileUp, title: 'Any bank, any export', body: 'Reads CSV, OFX and QFX. Auto-detects delimiters, header rows, date formats, EU decimals, debit/credit columns and card-statement signs. Merge several accounts; overlaps are de-duplicated.' },
     { icon: ShieldCheck, title: 'Private by design', body: 'No accounts, no bank logins, no servers. Everything runs and stays on your device. Export your categorized data as CSV any time.' },
   ];
   return (
@@ -304,7 +304,7 @@ function Landing({ onFiles, onDemo, errors }: { onFiles: (f: File[]) => void; on
         ))}
       </div>
       <p className="mt-8 text-center text-xs text-ink-3">
-        Where to find your CSV: in online banking look for “Download”, “Export” or “Statements”, then choose CSV (sometimes called “Excel” or “spreadsheet”).
+        Where to find your export: in online banking look for “Download”, “Export” or “Statements”, then choose CSV (sometimes called “Excel” or “spreadsheet”) or OFX/QFX (“Quicken” or “Money”).
       </p>
     </div>
   );

@@ -212,3 +212,79 @@ describe('demo dataset end to end', () => {
     expect(out.split('\n')).toHaveLength(5);
   });
 });
+
+describe('ofx import', () => {
+  const sgml = `OFXHEADER:100
+DATA:OFXSGML
+VERSION:102
+ENCODING:USASCII
+
+<OFX>
+<SIGNONMSGSRSV1><SONRS><STATUS><CODE>0<SEVERITY>INFO</STATUS><DTSERVER>20260302120000</SONRS></SIGNONMSGSRSV1>
+<CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS>
+<CURDEF>USD
+<CCACCTFROM><ACCTID>4111222233334444</CCACCTFROM>
+<BANKTRANLIST>
+<DTSTART>20260201<DTEND>20260228
+<STMTTRN>
+<TRNTYPE>DEBIT
+<DTPOSTED>20260203120000.000[-5:EST]
+<TRNAMT>-42.17
+<FITID>2026020301
+<NAME>WHOLEFDS MKT #10234
+<MEMO>WHOLEFDS MKT #10234 OAKLAND CA
+</STMTTRN>
+<STMTTRN>
+<TRNTYPE>CREDIT
+<DTPOSTED>20260210
+<TRNAMT>15.00
+<FITID>2026021001
+<NAME>REFUND AT&amp;T
+</STMTTRN>
+<STMTTRN>
+<TRNTYPE>DEBIT
+<DTPOSTED>20260214
+<TRNAMT>-1,234.50
+<FITID>2026021401
+<NAME>DELTA AIR
+<MEMO>TICKET 0062345
+</STMTTRN>
+</BANKTRANLIST>
+</CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1>
+</OFX>`;
+
+  it('reads SGML (OFX 1.x) card statements', () => {
+    const f = analyzeFile(sgml);
+    expect(f.delimiter).toBe('ofx');
+    expect(f.notes.join(' ')).toMatch(/Credit card statement.*3 transactions/);
+    expect(f.notes.join(' ')).toMatch(/ending 4444, currency USD/);
+    const { txns } = extractTransactions(f.rows, f.mapping);
+    expect(txns.map((t) => [t.date, t.amount])).toEqual([
+      [isoToDay('2026-02-03'), -42.17],
+      [isoToDay('2026-02-10'), 15],
+      [isoToDay('2026-02-14'), -1234.5],
+    ]);
+    expect(txns[0].description).toBe('WHOLEFDS MKT #10234 OAKLAND CA');
+    expect(txns[1].description).toBe('REFUND AT&T');
+    expect(txns[2].description).toBe('DELTA AIR TICKET 0062345');
+  });
+
+  it('reads XML (OFX 2.x) bank statements', () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><?OFX OFXHEADER="200" VERSION="211"?>
+<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR</CURDEF><BANKACCTFROM><ACCTID>DE89370400440532013000</ACCTID></BANKACCTFROM>
+<BANKTRANLIST><STMTTRN><TRNTYPE>DEBIT</TRNTYPE><DTPOSTED>20260305</DTPOSTED><TRNAMT>-9,99</TRNAMT><NAME>SPOTIFY</NAME></STMTTRN>
+<STMTTRN><TRNTYPE>CREDIT</TRNTYPE><DTPOSTED>20260301</DTPOSTED><TRNAMT>2500.00</TRNAMT><NAME>ACME GMBH GEHALT</NAME></STMTTRN></BANKTRANLIST>
+</STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`;
+    const f = analyzeFile(xml);
+    expect(f.notes[0]).toMatch(/^Bank statement/);
+    const { txns } = extractTransactions(f.rows, f.mapping);
+    expect(txns.map((t) => [t.description, t.amount])).toEqual([
+      ['ACME GMBH GEHALT', 2500],
+      ['SPOTIFY', -9.99],
+    ]);
+  });
+
+  it('rejects an OFX file without transactions', () => {
+    expect(() => analyzeFile('OFXHEADER:100\n<OFX><BANKTRANLIST></BANKTRANLIST></OFX>')).toThrow(/no transactions/);
+  });
+});
