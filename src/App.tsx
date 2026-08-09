@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, BrainCircuit, CalendarClock, Code2, Download, FileUp, FlaskConical, LayoutDashboard, ListChecks, Lock, PiggyBank, Repeat, ShieldCheck, Trash2, X } from 'lucide-react';
+import { AlertTriangle, BrainCircuit, CalendarClock, Code2, Download, FileUp, FlaskConical, KeyRound, LayoutDashboard, ListChecks, Lock, PiggyBank, Repeat, ShieldCheck, Trash2, X } from 'lucide-react';
 import { Categorizer, crossValidate } from './core/classifier';
 import { CATEGORY_MAP } from './core/categories';
 import { analyzeFile, extractTransactions, type RawTxn } from './core/csv';
@@ -11,6 +11,7 @@ import { analyze } from './lib/analysis';
 import { CURRENCIES, setCurrency } from './lib/format';
 import { EMPTY, useLedger } from './lib/store';
 import { Alerts } from './components/Alerts';
+import { BackupDialog, type BackupMode } from './components/BackupDialog';
 import { Budgets } from './components/Budgets';
 import { Dashboard } from './components/Dashboard';
 import { DropZone, ImportReview, useFileReader, type Pending } from './components/Importer';
@@ -31,6 +32,7 @@ export default function App() {
   const [pending, setPending] = useState<Pending[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const [backup, setBackup] = useState<BackupMode | null>(null);
 
   const model = useMemo(() => new Categorizer(state.corrections), [state.corrections]);
   const analysis = useMemo(() => analyze(state.txns), [state.txns]);
@@ -127,6 +129,11 @@ export default function App() {
             </select>
             {hasData && (
               <>
+                {!state.demo && (
+                  <Button onClick={() => setBackup('save')} title="Create or restore an encrypted backup">
+                    <KeyRound size={14} /> <span className="hidden md:inline">Backup</span>
+                  </Button>
+                )}
                 <Button onClick={exportCsv} title="Download all transactions with categories as CSV">
                   <Download size={14} /> <span className="hidden md:inline">Export</span>
                 </Button>
@@ -158,7 +165,7 @@ export default function App() {
 
       <main className="mx-auto max-w-[1400px] px-4 py-5">
         {!hasData && tab !== 'import' ? (
-          <Landing onFiles={readFiles} onDemo={loadDemo} errors={errors} />
+          <Landing onFiles={readFiles} onDemo={loadDemo} onRestore={() => setBackup('restore')} errors={errors} />
         ) : (
           <div className="space-y-4">
             <Tabs<Tab>
@@ -234,6 +241,19 @@ export default function App() {
         Confidant runs entirely in your browser. Your statements are never uploaded; data is kept in this browser's local storage until you clear it. Open source under the MIT license.
       </footer>
 
+      {backup && (
+        <BackupDialog
+          mode={backup}
+          state={state}
+          onClose={() => setBackup(null)}
+          onRestore={(next, created) => {
+            setState(next);
+            setTab('dashboard');
+            flash(`Restored ${next.txns.length.toLocaleString()} transactions from a backup made ${new Date(created).toLocaleDateString()}.`);
+          }}
+        />
+      )}
+
       {toast && (
         <div role="status" className="fixed bottom-4 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-panel-2 px-4 py-2.5 text-sm shadow-2xl">
           <BrainCircuit size={16} className="shrink-0 text-s1" />
@@ -258,7 +278,7 @@ function TabLabel({ icon: Icon, text, badge }: { icon: typeof LayoutDashboard; t
 }
 
 
-function Landing({ onFiles, onDemo, errors }: { onFiles: (f: File[]) => void; onDemo: () => void; errors: string[] }) {
+function Landing({ onFiles, onDemo, onRestore, errors }: { onFiles: (f: File[]) => void; onDemo: () => void; onRestore: () => void; errors: string[] }) {
   const cv = useMemo(() => crossValidate(5), []);
   const features = [
     { icon: BrainCircuit, title: 'Learns your merchants', body: `A Naive Bayes model trained in your browser sorts transactions into 20 categories (${Math.round(cv.accuracy * 100)}% accuracy on merchants it has never seen). Every correction you make teaches it.` },
@@ -266,7 +286,7 @@ function Landing({ onFiles, onDemo, errors }: { onFiles: (f: File[]) => void; on
     { icon: AlertTriangle, title: 'Catches odd charges', body: 'Duplicate charges, overdraft and foreign-transaction fees, spending far outside your usual pattern, and large charges from new merchants.' },
     { icon: CalendarClock, title: 'Budgets that fill themselves', body: 'Suggested from your real averages, tracked month by month, with a pace projection that warns before you go over.' },
     { icon: FileUp, title: 'Any bank, any export', body: 'Reads CSV, OFX and QFX. Auto-detects delimiters, header rows, date formats, EU decimals, debit/credit columns and card-statement signs. Merge several accounts; overlaps are de-duplicated.' },
-    { icon: ShieldCheck, title: 'Private by design', body: 'No accounts, no bank logins, no servers. Everything runs and stays on your device. Export your categorized data as CSV any time.' },
+    { icon: ShieldCheck, title: 'Private by design', body: 'No accounts, no bank logins, no servers. Everything runs and stays on your device. Move it to another device with an encrypted backup, or export a CSV any time.' },
   ];
   return (
     <div className="mx-auto max-w-5xl py-6">
@@ -293,6 +313,12 @@ function Landing({ onFiles, onDemo, errors }: { onFiles: (f: File[]) => void; on
           </Button>
           <span className="text-xs">12 months for a fictional person, clearly labelled as synthetic</span>
         </div>
+        <p className="text-center text-xs text-ink-3">
+          Moving from another device?{' '}
+          <button onClick={onRestore} className="inline-flex items-center gap-1 text-ink-2 underline decoration-ink-3 underline-offset-2 hover:text-ink">
+            <KeyRound size={11} /> Restore an encrypted backup
+          </button>
+        </p>
       </div>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f) => (

@@ -44,6 +44,7 @@ the CSV export every bank already offers, and it keeps everything in your browse
 | **Unusual-activity alerts** | Possible duplicate charges, overdraft and foreign-transaction fees, charges far above what you usually pay a merchant, category outliers (robust z-score on log amounts), and large first-time charges from new merchants. Every alert explains why it fired. |
 | **Budgets** | Suggested from your real monthly averages, tracked per month, with a pace projection that warns before you overspend. |
 | **Multi-account** | Import several files (checking, savings, cards). Rows you have already imported are recognized and skipped, so overlapping exports are safe. Transfers and card payments are excluded from spending. |
+| **Encrypted backups** | Move everything to another device, or keep a safe copy, without a server: one file encrypted with AES-256-GCM under a key derived from your passphrase (PBKDF2-SHA-256, 600,000 iterations, random salt). A wrong passphrase or a modified file is rejected. |
 | **Yours to keep** | Export everything as a categorized CSV. *Clear data* removes it all. Sample data is clearly labelled as synthetic. |
 
 <table>
@@ -90,6 +91,7 @@ src/core/           framework-free TypeScript, unit-tested
   anomalies.ts      duplicates, fees, merchant spikes, robust outliers, new merchants
   insights.ts       monthly summaries, category totals, budgets
   pipeline.ts       import -> categorize -> merge (stable ids) -> export
+  backup.ts         encrypted backup files (Web Crypto: PBKDF2 + AES-GCM)
   demo.ts           synthetic sample statement generator
 src/components/     React UI
 ```
@@ -125,13 +127,14 @@ console.log(detectRecurring(txns));
 
 - All parsing, learning and analysis happen in your browser tab.
 - Data is stored in `localStorage` on your device only, and *Clear data* deletes it.
+- Backups are encrypted before they leave the page. The passphrase is never stored, so nobody can open a
+  backup without it (and nobody can reset it for you).
 - There are no analytics, cookies or third-party requests, and the CSP blocks outbound connections.
 
 ## Roadmap ideas
 
 - PDF statement import
 - Split transactions and custom categories
-- Optional encrypted export/import to move data between devices
 - Multi-currency accounts
 
 Contributions are welcome. Please add tests for anything in `src/core`. Improving `seed.ts` with more generic

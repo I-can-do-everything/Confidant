@@ -8,6 +8,7 @@ import { monthlySummary, suggestBudgets, budgetStatus, fullMonths } from './insi
 import { generateDemoCsv } from './demo';
 import { buildTxns, mergeTxns, recategorize, toCsv } from './pipeline';
 import { isoToDay, type Txn } from './types';
+import { decryptBackup, encryptBackup, passphraseStrength } from './backup';
 
 const END = isoToDay('2025-10-31');
 
@@ -286,5 +287,45 @@ ENCODING:USASCII
 
   it('rejects an OFX file without transactions', () => {
     expect(() => analyzeFile('OFXHEADER:100\n<OFX><BANKTRANLIST></BANKTRANLIST></OFX>')).toThrow(/no transactions/);
+  });
+});
+
+describe('encrypted backup', () => {
+  const payload = { version: 1, txns: [{ id: 'a1', date: 20500, description: 'CAFÉ ÉTOILE', amount: -4.5, category: 'dining' }], note: 'ünïcödé ✓' };
+  const pass = 'correct horse battery staple';
+
+  it('round-trips through AES-GCM with a passphrase', async () => {
+    const file = await encryptBackup(payload, pass, { iterations: 2000, now: new Date('2026-08-01T00:00:00Z') });
+    const env = JSON.parse(file);
+    expect(env.format).toBe('confidant-backup');
+    expect(env.kdf.iterations).toBe(2000);
+    expect(file).not.toContain('CAF');
+    const out = await decryptBackup(file, pass);
+    expect(out.payload).toEqual(payload);
+    expect(out.created).toBe('2026-08-01T00:00:00.000Z');
+  });
+
+  it('uses a fresh salt and IV every time', async () => {
+    const [a, b] = await Promise.all([encryptBackup(payload, pass, { iterations: 2000 }), encryptBackup(payload, pass, { iterations: 2000 })]);
+    expect(JSON.parse(a).kdf.salt).not.toBe(JSON.parse(b).kdf.salt);
+    expect(JSON.parse(a).data).not.toBe(JSON.parse(b).data);
+  });
+
+  it('rejects a wrong passphrase, tampering and other files', async () => {
+    const file = await encryptBackup(payload, pass, { iterations: 2000 });
+    await expect(decryptBackup(file, 'correct horse battery stapler')).rejects.toThrow(/Wrong passphrase/);
+    const env = JSON.parse(file);
+    const bytes = atob(env.data);
+    env.data = btoa(bytes.slice(0, 20) + String.fromCharCode(bytes.charCodeAt(20) ^ 1) + bytes.slice(21));
+    await expect(decryptBackup(JSON.stringify(env), pass)).rejects.toThrow(/changed or damaged/);
+    await expect(decryptBackup('date,amount\n', pass)).rejects.toThrow(/not a Confidant backup/);
+    await expect(encryptBackup(payload, 'short')).rejects.toThrow(/at least 10/);
+  });
+
+  it('rates passphrase strength', () => {
+    expect(passphraseStrength('hunter2')).toBe(0);
+    expect(passphraseStrength('sunflowers')).toBe(1);
+    expect(passphraseStrength('Sunfl0wers!')).toBe(2);
+    expect(passphraseStrength(pass)).toBe(3);
   });
 });

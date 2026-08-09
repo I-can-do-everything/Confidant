@@ -41,3 +41,20 @@ export function useLedger() {
   }, [state]);
   return { state, setState, saveError };
 }
+
+/** Validate data decrypted from a backup file before it replaces what is stored. */
+export function fromBackup(x: unknown): LedgerState | null {
+  const s = x as Partial<LedgerState> | null;
+  if (!s || typeof s !== 'object' || s.version !== 1 || !Array.isArray(s.txns)) return null;
+  const okTxn = (t: Txn) => t && typeof t.id === 'string' && Number.isFinite(t.date) && Number.isFinite(t.amount) && typeof t.category === 'string';
+  if (!s.txns.every(okTxn)) return null;
+  return {
+    ...EMPTY,
+    txns: s.txns,
+    corrections: Array.isArray(s.corrections) ? s.corrections : [],
+    budgets: s.budgets && typeof s.budgets === 'object' ? s.budgets : {},
+    dismissed: Array.isArray(s.dismissed) ? s.dismissed : [],
+    currency: typeof s.currency === 'string' ? s.currency : EMPTY.currency,
+    demo: false,
+  };
+}
