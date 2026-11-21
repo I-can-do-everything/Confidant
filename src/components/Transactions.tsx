@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, ChevronLeft, ChevronRight, Pencil, Search, Sparkles } from 'lucide-react';
+import { BadgeCheck, ChevronLeft, ChevronRight, Filter, Pencil, Search, Sparkles } from 'lucide-react';
 import { CATEGORIES } from '../core/categories';
+import { parseQuery } from '../core/search';
 import type { Txn } from '../core/types';
 import { REVIEW_THRESHOLD } from '../lib/analysis';
 import { dateLabel, money, signedMoney } from '../lib/format';
 import { CategorySelect } from './CategoryPicker';
-import { Card, fieldCls, inputCls } from './ui';
+import { Card, Hint, fieldCls, inputCls } from './ui';
 
 export type TxnFilter = 'all' | 'review' | 'in' | 'out';
 
@@ -16,22 +17,24 @@ export interface TxnView {
 }
 
 const PAGE = 50;
+const SEARCH_HELP =
+  'Words match the description, merchant or account. Add filters: >100 or 50..200 (amount), cat:dining (category), acct:visa (account), 2026 or 2026-03 (period), after:2026-01-01, "exact phrase", and -word to exclude.';
 
 export function Transactions({ txns, view, setView, onCategorize }: { txns: Txn[]; view: TxnView; setView: (v: TxnView) => void; onCategorize: (t: Txn, category: string) => void }) {
   const [page, setPage] = useState(0);
+  const query = useMemo(() => parseQuery(view.query), [view.query]);
   const rows = useMemo(() => {
-    const q = view.query.trim().toLowerCase();
     return txns
       .filter((t) => {
         if (view.category && t.category !== view.category) return false;
         if (view.filter === 'review' && !(t.source === 'model' && t.confidence < REVIEW_THRESHOLD)) return false;
         if (view.filter === 'in' && t.amount <= 0) return false;
         if (view.filter === 'out' && t.amount >= 0) return false;
-        if (q && !t.description.toLowerCase().includes(q) && !t.merchant.toLowerCase().includes(q) && !(t.account ?? '').toLowerCase().includes(q)) return false;
+        if (!query.match(t)) return false;
         return true;
       })
       .sort((a, b) => (view.filter === 'review' ? a.confidence - b.confidence : 0) || b.date - a.date);
-  }, [txns, view]);
+  }, [txns, view, query]);
   useEffect(() => setPage(0), [view]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const p = Math.min(page, pages - 1);
@@ -53,7 +56,16 @@ export function Transactions({ txns, view, setView, onCategorize }: { txns: Txn[
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-          <input className={`${inputCls} pl-8`} placeholder="Search description, merchant or account" value={view.query} onChange={(e) => setView({ ...view, query: e.target.value })} />
+          <input
+            aria-label="Search transactions"
+            className={`${inputCls} pl-8 pr-8`}
+            placeholder="Search, or filter: >100  cat:dining  2026-03  -amazon"
+            value={view.query}
+            onChange={(e) => setView({ ...view, query: e.target.value })}
+          />
+          <span className="absolute right-2.5 top-1/2 -translate-y-1/2">
+            <Hint text={SEARCH_HELP} />
+          </span>
         </div>
         <select aria-label="Filter by category" className={`${fieldCls} w-auto`} value={view.category} onChange={(e) => setView({ ...view, category: e.target.value })}>
           <option value="">All categories</option>
@@ -70,6 +82,20 @@ export function Transactions({ txns, view, setView, onCategorize }: { txns: Txn[
           {chip('out', 'Money out')}
         </div>
       </div>
+
+      {query.advanced && (
+        <p className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
+          <Filter size={12} className="text-s1" />
+          {query.labels.map((l, i) => (
+            <span key={i} className="rounded-md border border-line bg-bg px-1.5 py-0.5 text-ink">
+              {l}
+            </span>
+          ))}
+          <span className="ml-1">
+            {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} · net {signedMoney(total)}
+          </span>
+        </p>
+      )}
 
       {view.filter === 'review' && (
         <p className="mb-3 flex items-start gap-2 rounded-lg border border-s1/30 bg-s1/5 p-2.5 text-xs text-ink-2">

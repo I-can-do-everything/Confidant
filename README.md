@@ -43,6 +43,7 @@ the CSV export every bank already offers, and it keeps everything in your browse
 | **Subscription and bill detection** | Finds weekly, biweekly, monthly, quarterly, semiannual and yearly charges with no setup. Shows the typical amount, yearly cost and next expected date, separates subscriptions from bills, and detects **price increases** and subscriptions that have **stopped**. |
 | **Unusual-activity alerts** | Possible duplicate charges, overdraft and foreign-transaction fees, charges far above what you usually pay a merchant, category outliers (robust z-score on log amounts), and large first-time charges from new merchants. Every alert explains why it fired. |
 | **Budgets** | Suggested from your real monthly averages, tracked per month, with a pace projection that warns before you overspend. |
+| **Search with filters** | Type `cat:dining >20 -doordash` or `acct:visa 2026-03` and get the matching rows with their net total. Amount comparisons and ranges (`>100`, `50..200`), categories, accounts, years, months, days, `after:`/`before:`, exact phrases and exclusions all combine. |
 | **Multi-account** | Import several files (checking, savings, cards). Rows you have already imported are recognized and skipped, so overlapping exports are safe. Transfers and card payments are excluded from spending. |
 | **Encrypted backups** | Move everything to another device, or keep a safe copy, without a server: one file encrypted with AES-256-GCM under a key derived from your passphrase (PBKDF2-SHA-256, 600,000 iterations, random salt). A wrong passphrase or a modified file is rejected. |
 | **Yours to keep** | Export everything as a categorized CSV. *Clear data* removes it all. Sample data is clearly labelled as synthetic. |
@@ -92,6 +93,7 @@ src/core/           framework-free TypeScript, unit-tested
   insights.ts       monthly summaries, category totals, budgets
   pipeline.ts       import -> categorize -> merge (stable ids) -> export
   backup.ts         encrypted backup files (Web Crypto: PBKDF2 + AES-GCM)
+  search.ts         search filter language for the transactions view
   demo.ts           synthetic sample statement generator
 src/components/     React UI
 ```

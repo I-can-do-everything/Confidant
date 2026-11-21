@@ -9,6 +9,7 @@ import { generateDemoCsv } from './demo';
 import { buildTxns, mergeTxns, recategorize, toCsv } from './pipeline';
 import { isoToDay, type Txn } from './types';
 import { decryptBackup, encryptBackup, passphraseStrength } from './backup';
+import { parseQuery, tokenize } from './search';
 
 const END = isoToDay('2025-10-31');
 
@@ -327,5 +328,56 @@ describe('encrypted backup', () => {
     expect(passphraseStrength('sunflowers')).toBe(1);
     expect(passphraseStrength('Sunfl0wers!')).toBe(2);
     expect(passphraseStrength(pass)).toBe(3);
+  });
+});
+
+describe('transaction search', () => {
+  const tx = (date: string, description: string, amount: number, category: string, account = 'Checking'): Txn => ({
+    id: description + date,
+    date: isoToDay(date),
+    description,
+    amount,
+    merchant: description.toUpperCase(),
+    category,
+    confidence: 1,
+    source: 'rule',
+    account,
+  });
+  const txns = [
+    tx('2026-03-02', 'Blue Bottle Coffee', -6.5, 'dining'),
+    tx('2026-03-09', 'Whole Foods Market', -142.3, 'groceries', 'Visa card'),
+    tx('2026-04-01', 'Amazon Mktplace', -59.99, 'shopping', 'Visa card'),
+    tx('2026-04-15', 'ACME Payroll', 3200, 'income'),
+    tx('2025-12-24', 'Amazon Mktplace', -220, 'shopping'),
+  ];
+  const find = (q: string) => txns.filter(parseQuery(q).match).map((t) => t.description + ' ' + t.date);
+  const names = (q: string) => txns.filter(parseQuery(q).match).map((t) => t.description);
+
+  it('keeps plain word search working', () => {
+    expect(names('coffee')).toEqual(['Blue Bottle Coffee']);
+    expect(names('amazon visa')).toEqual(['Amazon Mktplace']);
+    expect(parseQuery('coffee').advanced).toBe(false);
+  });
+
+  it('filters by amount, category, account and period', () => {
+    expect(names('>100')).toEqual(['Whole Foods Market', 'ACME Payroll', 'Amazon Mktplace']);
+    expect(names('50..150')).toEqual(['Whole Foods Market', 'Amazon Mktplace']);
+    expect(names('=59.99')).toEqual(['Amazon Mktplace']);
+    expect(names('cat:coffee')).toEqual(['Blue Bottle Coffee']);
+    expect(names('cat:shopping <100')).toEqual(['Amazon Mktplace']);
+    expect(names('acct:visa')).toEqual(['Whole Foods Market', 'Amazon Mktplace']);
+    expect(names('2026-03')).toEqual(['Blue Bottle Coffee', 'Whole Foods Market']);
+    expect(find('amazon 2025')).toEqual([`Amazon Mktplace ${isoToDay('2025-12-24')}`]);
+    expect(names('after:2026-03-31')).toEqual(['Amazon Mktplace', 'ACME Payroll']);
+    expect(names('before:2026')).toEqual(['Amazon Mktplace']);
+  });
+
+  it('supports phrases, exclusion and readable labels', () => {
+    expect(tokenize('"whole foods" -amazon acct:"visa card"')).toEqual(['"whole foods"', '-amazon', 'acct:"visa card"']);
+    expect(names('"whole foods"')).toEqual(['Whole Foods Market']);
+    expect(names('-amazon -payroll')).toEqual(['Blue Bottle Coffee', 'Whole Foods Market']);
+    expect(names('acct:"visa card" -cat:groceries')).toEqual(['Amazon Mktplace']);
+    expect(parseQuery('>=100 cat:dining -amazon').labels).toEqual(['amount ≥ $100', 'Dining & coffee', 'not “amazon”']);
+    expect(names('foo:bar')).toEqual([]);
   });
 });
