@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeFile, extractTransactions, parseAmount, parseDate, inferDateFormat } from './csv';
+import { MAX_CELL, analyzeFile, extractTransactions, parseAmount, parseCsv, parseDate, inferDateFormat } from './csv';
 import { normalizeMerchant } from './merchant';
 import { Categorizer, crossValidate } from './classifier';
 import { detectRecurring } from './recurring';
 import { detectAnomalies } from './anomalies';
 import { monthlySummary, suggestBudgets, budgetStatus, fullMonths } from './insights';
 import { generateDemoCsv } from './demo';
-import { buildTxns, mergeTxns, recategorize, toCsv } from './pipeline';
-import { isoToDay, type Txn } from './types';
-import { decryptBackup, encryptBackup, passphraseStrength } from './backup';
+import { buildTxns, csvText, mergeTxns, recategorize, toCsv } from './pipeline';
+import { MAX_DESCRIPTION, isoToDay, minMax, type Txn } from './types';
+import { BACKUP_LIMITS, decryptBackup, encryptBackup, passphraseStrength } from './backup';
+import { CATEGORY_MAP, isCategory } from './categories';
 import { parseQuery, tokenize } from './search';
 
 const END = isoToDay('2025-10-31');
@@ -381,3 +382,134 @@ describe('transaction search', () => {
     expect(names('foo:bar')).toEqual([]);
   });
 });
+
+describe('red-team regressions', () => {
+  const txn = (over: Partial<Txn> = {}): Txn => ({ id: 'x', date: isoToDay('2026-01-03'), description: 'COFFEE', amount: -4.5, merchant: 'COFFEE', category: 'dining', confidence: 0.9, source: 'model', ...over });
+
+  it('neutralises spreadsheet formulas in exported CSV cells', () => {
+    for (const bad of ['=1+1', '+1', '-1+1', '@SUM(1)', '\t=1', '\r=1']) {
+      const line = toCsv([txn({ description: bad, merchant: bad })], (c) => c).split('\n')[1];
+      const cells = parseCsvLine(line);
+      expect(cells[1], JSON.stringify(bad)).toBe(`'${bad}`);
+      expect(cells[2]).toBe(`'${bad}`);
+    }
+    // a carriage return inside a cell stays inside the quoted cell
+    expect(toCsv([txn({ description: 'a\rb' })], (c) => c).split('\n')).toHaveLength(3);
+    // ordinary text and numbers are untouched apart from quoting
+    const line = toCsv([txn({ description: 'Say "hi", ok', amount: -12.5 })], (c) => c).split('\n')[1];
+    expect(line).toBe('2026-01-03,"Say ""hi"", ok","COFFEE",-12.50,"dining",0.900,model');
+    expect(csvText('-')).toBe(`"'-"`);
+  });
+
+  it('keeps merchant and date parsing linear on hostile input', () => {
+    for (const tok of ['AMC ', 'AMZN ', 'GOOGLE ']) {
+      const t0 = performance.now();
+      normalizeMerchant(tok.repeat(40_000));
+      expect(performance.now() - t0, tok).toBeLessThan(200);
+    }
+    const t0 = performance.now();
+    parseDate('1' + ' '.repeat(40_000) + 'x', 'YMD');
+    parseDate('2026-01-03' + ' 1'.repeat(20_000) + 'x', 'TEXT');
+    expect(performance.now() - t0).toBeLessThan(100);
+    // times after the date are still ignored
+    expect(parseDate('2026-01-03 12:30:00', 'YMD')).toBe(isoToDay('2026-01-03'));
+    expect(parseDate('4 Mar 2025 09:15', 'TEXT')).toBe(isoToDay('2025-03-04'));
+    // bounded alias patterns still match the real descriptors
+    expect(normalizeMerchant('AMC ONLINE 1234')).toBe('AMC THEATRES');
+    expect(normalizeMerchant('AMZN PRIME*2K4L8 WA')).toBe('AMAZON PRIME');
+    expect(normalizeMerchant('GOOGLE *YOUTUBE PREMIUM')).toBe('GOOGLE SERVICES');
+  });
+
+  it('caps description and cell length on import', () => {
+    const long = 'AMC AMZN GOOGLE '.repeat(5000);
+    const { txns } = load(`Date,Description,Amount\n2026-01-03,${long},-5\n2026-01-04,SHOP,-6\n`);
+    expect(txns[0].description.length).toBeLessThanOrEqual(MAX_DESCRIPTION);
+    expect(parseCsv('"' + 'a'.repeat(MAX_CELL * 3) + '",1\n')[0][0].length).toBe(MAX_CELL);
+  });
+
+  it('reads European headers and prefers day-first dates for European files', () => {
+    const f = analyzeFile('Datum;Omschrijving;Bedrag\n01-03-2026;ALBERT HEIJN;-12,50\n02-03-2026;SALARIS;2.500,00\n');
+    expect(f.mapping.headerRow).toBe(0);
+    expect(f.headers).toEqual(['Datum', 'Omschrijving', 'Bedrag']);
+    expect(f.mapping.dateFormat).toBe('DMY');
+    expect(f.notes.join(' ')).toMatch(/day-first/);
+    const { txns, skipped } = extractTransactions(f.rows, f.mapping);
+    expect(skipped).toBe(0);
+    expect(txns.map((t) => [t.date, t.amount])).toEqual([
+      [isoToDay('2026-03-01'), -12.5],
+      [isoToDay('2026-03-02'), 2500],
+    ]);
+    // the same values in a US-style file still default to month-first, with the note
+    const us = analyzeFile('Date,Description,Amount\n01/03/2026,A,-1\n01/04/2026,B,-2\n');
+    expect(us.mapping.dateFormat).toBe('MDY');
+    expect(us.notes.join(' ')).toMatch(/month-first/);
+    expect(inferDateFormat(['01/03/2026', '02/03/2026'], 'DMY').format).toBe('DMY');
+  });
+
+  it('explains empty files and unreadable OFX files', () => {
+    expect(() => analyzeFile('')).toThrow(/This file is empty/);
+    expect(() => analyzeFile('Date,Description,Amount\n')).toThrow(/only one row/);
+    expect(() => analyzeFile('OFXHEADER:100\n<OFX><BANKTRANLIST><STMTTRN><TRNTYPE>DEBIT<NAME>X</STMTTRN></BANKTRANLIST></OFX>')).toThrow(/none of them has a readable date and amount/);
+  });
+
+  it('handles very large transaction lists without overflowing the stack', () => {
+    const n = 160_000;
+    const big: Txn[] = Array.from({ length: n }, (_, i) => txn({ id: String(i), date: isoToDay('2024-01-01') + (i % 700), amount: -((i % 50) + 1) }));
+    expect(minMax(big.map((t) => t.date))).toEqual({ min: isoToDay('2024-01-01'), max: isoToDay('2024-01-01') + 699 });
+    const months = monthlySummary(big);
+    expect(fullMonths(months, big).length).toBeGreaterThan(10);
+    expect(budgetStatus(big, { dining: 100 }, months[months.length - 1].month, months)).toHaveLength(1);
+    expect(detectRecurring(big.slice(0, 1000)).length).toBeGreaterThanOrEqual(0);
+  });
+
+  it('keeps unusual-charge detection fast for frequent merchants', () => {
+    const txns: Txn[] = Array.from({ length: 20_000 }, (_, i) => txn({ id: String(i), date: isoToDay('2023-01-01') + Math.floor(i / 20), merchant: `M${i % 5}`, amount: -(10 + (i % 7)) }));
+    const t0 = performance.now();
+    detectAnomalies(txns);
+    expect(performance.now() - t0).toBeLessThan(1500);
+    // a spike against the recent median is still caught
+    const spiky = [...txns.slice(0, 200), txn({ id: 'spike', date: isoToDay('2023-01-01') + 30, merchant: 'M0', amount: -400 })];
+    expect(detectAnomalies(spiky).some((a) => a.txnId === 'spike' && a.kind === 'merchant-spike')).toBe(true);
+  });
+
+  it('looks up categories without falling through to Object.prototype', () => {
+    expect(CATEGORY_MAP['constructor']).toBeUndefined();
+    expect(CATEGORY_MAP['toString']).toBeUndefined();
+    expect(isCategory('dining')).toBe(true);
+    expect(isCategory('constructor')).toBe(false);
+  });
+});
+
+describe('backup resource limits', () => {
+  const pass = 'correct horse battery staple';
+  const payload = { version: 1, txns: [] };
+
+  it('refuses iteration counts and key material outside sane bounds before deriving a key', async () => {
+    const file = JSON.parse(await encryptBackup(payload, pass, { iterations: 2000 }));
+    for (const iterations of [4294967295, 2_000_001, 0, -1, 1.5, '600000']) {
+      const t0 = performance.now();
+      await expect(decryptBackup(JSON.stringify({ ...file, kdf: { ...file.kdf, iterations } }), pass)).rejects.toThrow(/could not be read/);
+      expect(performance.now() - t0).toBeLessThan(500);
+    }
+    await expect(decryptBackup(JSON.stringify({ ...file, kdf: { ...file.kdf, salt: btoa('short') } }), pass)).rejects.toThrow(/could not be read/);
+    await expect(decryptBackup(JSON.stringify({ ...file, cipher: { ...file.cipher, iv: 42 } }), pass)).rejects.toThrow(/could not be read/);
+    await expect(decryptBackup(JSON.stringify({ ...file, data: '%%%' }), pass)).rejects.toThrow(/could not be read/);
+  });
+
+  it('stops decompressing a backup that inflates past the limit', async () => {
+    const saved = BACKUP_LIMITS.maxPlainBytes;
+    const file = await encryptBackup({ version: 1, pad: ' '.repeat(50_000) }, pass, { iterations: 2000 });
+    BACKUP_LIMITS.maxPlainBytes = 10_000;
+    try {
+      await expect(decryptBackup(file, pass)).rejects.toThrow(/far larger/);
+    } finally {
+      BACKUP_LIMITS.maxPlainBytes = saved;
+    }
+    expect((await decryptBackup<{ pad: string }>(file, pass)).payload.pad).toHaveLength(50_000);
+  });
+});
+
+/** Minimal RFC 4180 reader for checking exported lines. */
+function parseCsvLine(line: string): string[] {
+  return parseCsv(line, ',')[0];
+}

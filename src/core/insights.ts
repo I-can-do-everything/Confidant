@@ -1,6 +1,6 @@
 import { CATEGORY_MAP, isSpending } from './categories';
 import type { Txn } from './types';
-import { monthKey } from './types';
+import { minMax, monthKey } from './types';
 
 export interface MonthSummary {
   month: string; // YYYY-MM
@@ -68,8 +68,7 @@ export function topMerchants(txns: Txn[], n = 10): { merchant: string; total: nu
 /** Months fully covered by the data (drops a partial first/last month when there are enough). */
 export function fullMonths(summary: MonthSummary[], txns: Txn[]): MonthSummary[] {
   if (summary.length <= 2 || !txns.length) return summary;
-  const first = Math.min(...txns.map((t) => t.date));
-  const last = Math.max(...txns.map((t) => t.date));
+  const { min: first, max: last } = minMax(txns.map((t) => t.date));
   const d0 = new Date(first * 86_400_000);
   const d1 = new Date(last * 86_400_000);
   let s = summary;
@@ -91,11 +90,11 @@ export interface BudgetStatus {
 
 export function budgetStatus(txns: Txn[], budgets: Record<string, number>, month: string, monthsForAvg: MonthSummary[]): BudgetStatus[] {
   const inMonth = txns.filter((t) => monthKey(t.date) === month);
-  const spentBy: Record<string, number> = {};
+  const spentBy: Record<string, number> = Object.create(null);
   for (const t of inMonth) if (!CATEGORY_MAP[t.category]?.income && !CATEGORY_MAP[t.category]?.transfer) spentBy[t.category] = (spentBy[t.category] ?? 0) - t.amount;
   const [y, mo] = month.split('-').map(Number);
   const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-  const lastDay = inMonth.length ? Math.max(...inMonth.map((t) => new Date(t.date * 86_400_000).getUTCDate())) : daysInMonth;
+  const lastDay = inMonth.length ? minMax(inMonth.map((t) => new Date(t.date * 86_400_000).getUTCDate())).max : daysInMonth;
   const elapsed = Math.max(1, lastDay) / daysInMonth;
   return Object.entries(budgets)
     .filter(([, limit]) => limit > 0)

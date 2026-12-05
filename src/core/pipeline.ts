@@ -33,11 +33,22 @@ export function mergeTxns(existing: Txn[], incoming: Txn[]): { txns: Txn[]; adde
   return { txns: [...existing, ...fresh].sort((a, b) => a.date - b.date), added: fresh.length, duplicates: incoming.length - fresh.length };
 }
 
+/**
+ * Text cell for CSV export. Descriptions come straight from bank files and are
+ * partly written by third parties (merchant descriptors, transfer memos), so a
+ * cell that starts with = + - @, a tab or a carriage return is prefixed with a
+ * single quote: spreadsheets then show it as text instead of running it as a
+ * formula (OWASP "CSV injection"). Every text cell is quoted, with quotes doubled.
+ */
+export function csvText(s: string): string {
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function toCsv(txns: Txn[], label: (cat: string) => string): string {
-  const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
   const head = 'date,description,merchant,amount,category,confidence,source';
   const body = txns.map((t) =>
-    [new Date(t.date * 86_400_000).toISOString().slice(0, 10), esc(t.description), esc(t.merchant), t.amount.toFixed(2), esc(label(t.category)), t.confidence.toFixed(3), t.source].join(','),
+    [new Date(t.date * 86_400_000).toISOString().slice(0, 10), csvText(t.description), csvText(t.merchant), t.amount.toFixed(2), csvText(label(t.category)), t.confidence.toFixed(3), t.source].join(','),
   );
   return [head, ...body].join('\n') + '\n';
 }

@@ -4,6 +4,7 @@
  *   "NETFLIX.COM 866-579-7172 CA"                              -> "NETFLIX"
  *   "AMZN Mktp US*2K4L83JX2"                                    -> "AMAZON"
  */
+import { MAX_DESCRIPTION } from './types';
 
 const PREFIXES = [
   /^(pos|debit|credit|card|dep|visa|mc|mastercard|purchase|recurring|chkcard|checkcard|dbt|crd|pmt|payment|ach|eft|electronic|online|mobile|web|bill|preauthorized|pre-authorized|direct|withdrawal|deposit|transfer|xfer|trx|txn|ppd|ccd|web id|id)\b[\s:*#-]*/i,
@@ -12,14 +13,16 @@ const PREFIXES = [
   /^\d{3,}\s+/,
 ];
 
+// Patterns that look for two words in one description use a bounded gap
+// (.{0,40}) rather than .*, which backtracks quadratically on long input.
 const ALIASES: [RegExp, string][] = [
   [/\b(online |internal |mobile )?(transfer|xfer|trnsfr)\s+(to|from)\s+(sav|savings)\b/i, 'SAVINGS TRANSFER'],
   [/\b(online |internal |mobile )?(transfer|xfer|trnsfr)\s+(to|from)\s+(chk|checking)\b/i, 'CHECKING TRANSFER'],
   [/\boverdraft\b|\bnsf fee\b/i, 'OVERDRAFT FEE'],
   [/\bforeign (transaction|txn) fee\b|\bfx fee\b/i, 'FOREIGN TRANSACTION FEE'],
   [/\bbest\s*buy\b|\bbestbuy\b/i, 'BEST BUY'],
-  [/\bamc\b.*\b(theat|online|cinema)/i, 'AMC THEATRES'],
-  [/\b(amzn|amazon)\b.*(prime)/i, 'AMAZON PRIME'],
+  [/\bamc\b.{0,40}?\b(theat|online|cinema)/i, 'AMC THEATRES'],
+  [/\b(amzn|amazon)\b.{0,40}?prime/i, 'AMAZON PRIME'],
   [/\b(amzn|amazon)\b/i, 'AMAZON'],
   [/\bnetflix\b/i, 'NETFLIX'],
   [/\bspotify\b/i, 'SPOTIFY'],
@@ -30,7 +33,7 @@ const ALIASES: [RegExp, string][] = [
   [/\bgrubhub\b/i, 'GRUBHUB'],
   [/\bstarbucks\b/i, 'STARBUCKS'],
   [/\bapple\.com\/bill|\bitunes\b|\bapple com bill\b/i, 'APPLE SERVICES'],
-  [/\bgoogle\b.*\b(storage|one|youtube)\b|\byoutube\b/i, 'GOOGLE SERVICES'],
+  [/\bgoogle\b.{0,40}?\b(storage|one|youtube)\b|\byoutube\b/i, 'GOOGLE SERVICES'],
   [/\bwal-?mart\b|\bwm supercenter\b/i, 'WALMART'],
   [/\btarget\b/i, 'TARGET'],
   [/\bcostco\b/i, 'COSTCO'],
@@ -69,7 +72,7 @@ const STATES =
   'AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|ON|BC|QC|AB|UK|GB';
 
 export function normalizeMerchant(description: string): string {
-  let s = description.toUpperCase().replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim();
+  let s = description.slice(0, MAX_DESCRIPTION).toUpperCase().replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim();
   for (const [re, name] of ALIASES) if (re.test(s)) return name;
   // strip common processor/bank prefixes repeatedly
   for (let k = 0; k < 4; k++) {
@@ -98,7 +101,7 @@ export function normalizeMerchant(description: string): string {
   if (words.length > 3) words = words.slice(0, 3);
   while (words.length > 1 && /^(OF|THE|DE|DA|DEL|LA|AND|FOR|&|AT|IN)$/.test(words[words.length - 1])) words.pop();
   s = words.join(' ');
-  return s || description.toUpperCase().slice(0, 24).trim();
+  return s || description.slice(0, 24).toUpperCase().trim();
 }
 
 /** Tokens used as ML features: words of the merchant + char trigrams. */

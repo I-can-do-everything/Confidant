@@ -7,7 +7,7 @@
  * cost, flag price increases and spot subscriptions that have stopped.
  */
 import type { Txn } from './types';
-import { median } from './types';
+import { median, minMax } from './types';
 
 export type Cadence = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semiannual' | 'annual';
 
@@ -50,7 +50,7 @@ export interface Recurring {
  */
 export function detectRecurring(txns: Txn[], asOf?: number): Recurring[] {
   if (!txns.length) return [];
-  const today = asOf ?? Math.max(...txns.map((t) => t.date));
+  const today = asOf ?? minMax(txns.map((t) => t.date)).max;
   const groups = new Map<string, Txn[]>();
   for (const t of txns) {
     if (t.category === 'cash') continue;

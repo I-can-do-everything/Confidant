@@ -11,6 +11,23 @@ export interface Txn {
 }
 
 export const DAY_MS = 86_400_000;
+
+/**
+ * Longest description kept from an imported row. Real bank lines are well under
+ * this; the cap keeps a hostile or broken file from making every later text step slow.
+ */
+export const MAX_DESCRIPTION = 256;
+
+/** Smallest and largest values in a list without spreading it into arguments (which overflows the stack past ~120k items). */
+export function minMax(xs: Iterable<number>): { min: number; max: number } {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const x of xs) {
+    if (x < min) min = x;
+    if (x > max) max = x;
+  }
+  return { min, max };
+}
 export const dayISO = (d: number) => new Date(d * DAY_MS).toISOString().slice(0, 10);
 export const monthKey = (d: number) => dayISO(d).slice(0, 7);
 export const isoToDay = (s: string) => Math.floor(Date.parse(s + 'T00:00:00Z') / DAY_MS);

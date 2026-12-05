@@ -79,21 +79,26 @@ export function detectAnomalies(txns: Txn[], recurring: Recurring[] = []): Anoma
           merchant: t.merchant,
           amount: t.amount,
           severity: x > p90 * 8 && x > 300 ? 'high' : 'medium',
-          title: `${fmt(x)} is ${(x / p90).toFixed(1)}× a large ${CATEGORY_MAP[cat]?.label.toLowerCase() ?? cat} charge for you`,
-          detail: `90% of your charges in this category are under ${fmt(p90)} (median ${fmt(med)}).`,
+          title: `${fmt(x)} at ${t.merchant} is far above your usual ${CATEGORY_MAP[cat]?.label.toLowerCase() ?? cat} spending`,
+          detail: `Nine in ten of your charges in this category are under ${fmt(p90)} and the typical one is ${fmt(med)}, so this charge is ${(x / p90).toFixed(1)} times that upper mark.`,
         });
       }
     }
   }
 
-  // 2. merchant spikes, 3. new merchant, using only history *before* each charge
+  // 2. merchant spikes, 3. new merchant, using only history *before* each charge.
+  // The usual amount is the median of the most recent charges at that merchant, not of
+  // its whole history: re-sorting the full history for every charge made this quadratic
+  // (seconds of frozen page at 10k transactions), and recent charges are the better yardstick anyway.
+  const WINDOW = 24;
   const history = new Map<string, number[]>();
   const p95 = quantile(spend.map((t) => Math.abs(t.amount)), 0.95);
   for (const t of spend) {
     const prev = history.get(t.merchant) ?? [];
     const x = Math.abs(t.amount);
     if (prev.length >= 3) {
-      const m = median(prev);
+      const recent = prev.length > WINDOW ? prev.slice(-WINDOW) : prev;
+      const m = median(recent);
       if (x > m * 2.5 && x - m > 25) {
         push({
           kind: 'merchant-spike',
@@ -103,7 +108,7 @@ export function detectAnomalies(txns: Txn[], recurring: Recurring[] = []): Anoma
           amount: t.amount,
           severity: x > m * 4 ? 'high' : 'medium',
           title: `${fmt(x)} at ${t.merchant}, ${(x / m).toFixed(1)}× your usual`,
-          detail: `Your previous ${prev.length} charges here had a median of ${fmt(m)}.`,
+          detail: `Your ${prev.length > WINDOW ? `last ${WINDOW}` : `previous ${prev.length}`} charges here had a median of ${fmt(m)}.`,
         });
       }
     } else if (prev.length === 0 && x >= Math.max(200, p95) && t.date > (sorted[0]?.date ?? 0) + 30) {
@@ -136,7 +141,7 @@ export function detectAnomalies(txns: Txn[], recurring: Recurring[] = []): Anoma
           amount: b.amount,
           severity: Math.abs(b.amount) >= 50 ? 'high' : 'medium',
           title: `Charged ${fmt(b.amount)} twice by ${b.merchant}`,
-          detail: `Identical charges ${b.date === a.date ? 'on the same day' : `${b.date - a.date} day(s) apart`}. If you only bought once, dispute the second charge.`,
+          detail: `Identical charges ${b.date === a.date ? 'on the same day' : `${b.date - a.date} day${b.date - a.date === 1 ? '' : 's'} apart`}. If you only bought once, dispute the second charge.`,
         });
       }
     }
@@ -153,7 +158,7 @@ export function detectAnomalies(txns: Txn[], recurring: Recurring[] = []): Anoma
         merchant: t.merchant,
         amount: t.amount,
         severity: overdraft ? 'high' : 'low',
-        title: `${fmt(t.amount)} ${overdraft ? 'overdraft/NSF fee' : 'bank fee'}`,
+        title: `${overdraft ? 'Overdraft or returned-payment fee' : 'Bank fee'} of ${fmt(t.amount)}`,
         detail: overdraft
           ? 'Many banks refund a first overdraft fee if you ask. A low-balance alert or overdraft protection can prevent the next one.'
           : 'Fees and interest are often avoidable: ask for a waiver, or switch to a no-fee account or card.',

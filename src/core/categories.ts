@@ -31,7 +31,14 @@ export const CATEGORIES: CategoryDef[] = [
   { id: 'other', label: 'Other', emoji: '📦' },
 ];
 
-export const CATEGORY_MAP: Record<string, CategoryDef> = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+/**
+ * Lookup by id. It has no prototype, so ids that come from a file or a backup,
+ * such as "constructor" or "toString", find nothing instead of an Object method.
+ */
+export const CATEGORY_MAP: Record<string, CategoryDef> = Object.assign(Object.create(null) as Record<string, CategoryDef>, Object.fromEntries(CATEGORIES.map((c) => [c.id, c])));
+
+export const CATEGORY_IDS: ReadonlySet<string> = new Set(CATEGORIES.map((c) => c.id));
+export const isCategory = (id: unknown): id is string => typeof id === 'string' && CATEGORY_IDS.has(id);
 
 export const isSpending = (cat: string, amount: number) => amount < 0 && !CATEGORY_MAP[cat]?.transfer && !CATEGORY_MAP[cat]?.income;
 export const isIncome = (cat: string, amount: number) => amount > 0 && !CATEGORY_MAP[cat]?.transfer;

@@ -10,6 +10,7 @@
  * pipeline (preview, mapping, de-duplication) works unchanged.
  */
 import type { ColumnMapping, ParsedFile } from './csv';
+import { MAX_DESCRIPTION } from './types';
 
 export function isOfx(text: string): boolean {
   const head = text.slice(0, 4000);
@@ -73,8 +74,13 @@ export function parseOfx(text: string): ParsedFile {
     const memo = f.MEMO ?? '';
     // banks often truncate NAME to 32 chars and put the rest (or a duplicate) in MEMO
     const description = !memo || name.toLowerCase().includes(memo.toLowerCase()) ? name : !name || memo.toLowerCase().startsWith(name.toLowerCase()) ? memo : `${name} ${memo}`;
-    rows.push([date, description || f.TRNTYPE || '(no description)', amount.toFixed(2), (f.TRNTYPE ?? '').toUpperCase()]);
+    rows.push([date, (description || f.TRNTYPE || '(no description)').slice(0, MAX_DESCRIPTION), amount.toFixed(2), (f.TRNTYPE ?? '').toUpperCase()]);
   }
+
+  if (rows.length === 1)
+    throw new Error(
+      `This OFX file lists ${blocks.length} transaction${blocks.length === 1 ? '' : 's'}, but none of them has a readable date and amount. Try downloading it again, or export a CSV from your bank instead.`,
+    );
 
   const all = leaves(text);
   const kind = /<CCSTMTRS>/i.test(text) ? 'Credit card' : 'Bank';

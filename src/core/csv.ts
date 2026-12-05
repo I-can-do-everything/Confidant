@@ -8,6 +8,7 @@
  * OFX/QFX statements are detected and handed to ./ofx.
  */
 import { isOfx, parseOfx } from './ofx';
+import { MAX_DESCRIPTION } from './types';
 
 export type DateFormat = 'YMD' | 'MDY' | 'DMY' | 'TEXT';
 
@@ -67,6 +68,9 @@ export function detectDelimiter(text: string): string {
   return best;
 }
 
+/** Longest cell kept by the parser. Anything past it is dropped, so one huge cell cannot slow down every later step. */
+export const MAX_CELL = 4096;
+
 export function parseCsv(text: string, delimiter = ','): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -77,10 +81,10 @@ export function parseCsv(text: string, delimiter = ','): string[][] {
     if (inQuotes) {
       if (ch === '"') {
         if (text[i + 1] === '"') {
-          field += '"';
+          if (field.length < MAX_CELL) field += '"';
           i++;
         } else inQuotes = false;
-      } else field += ch;
+      } else if (field.length < MAX_CELL) field += ch;
     } else if (ch === '"' && field.trim() === '') {
       inQuotes = true;
       field = '';
@@ -93,7 +97,7 @@ export function parseCsv(text: string, delimiter = ','): string[][] {
       if (row.some((c) => c !== '')) rows.push(row);
       row = [];
       field = '';
-    } else field += ch;
+    } else if (field.length < MAX_CELL) field += ch;
   }
   row.push(field.trim());
   if (row.some((c) => c !== '')) rows.push(row);
@@ -115,7 +119,11 @@ const mk = (y: number, m: number, d: number): number | null => {
 };
 
 export function parseDate(s: string, fmt: DateFormat): number | null {
-  const v = s.trim().replace(/T.*$/, '').replace(/\s+\d{1,2}:\d{2}(:\d{2})?.*$/, '');
+  // Dates are short; the cap and the single search below keep this linear even on hostile input
+  // (the former /\s+\d{1,2}:\d{2}.*$/ backtracked quadratically over long runs of spaces).
+  let v = s.slice(0, 64).trim().replace(/T.*$/, '');
+  const time = v.search(/\s\d{1,2}:\d{2}/);
+  if (time >= 0) v = v.slice(0, time).trim();
   if (!v) return null;
   if (fmt === 'TEXT') {
     let m = v.match(/^(\d{1,2})[\s\-./]+([A-Za-z]{3,9})[\s\-.,/]+(\d{2,4})$/);
@@ -132,7 +140,11 @@ export function parseDate(s: string, fmt: DateFormat): number | null {
   return fmt === 'MDY' ? mk(c, a, b) : mk(c, b, a);
 }
 
-export function inferDateFormat(values: string[]): { format: DateFormat; rate: number; ambiguous: boolean } {
+/**
+ * @param prefer Reading to fall back on when month-first and day-first both fit every value and the
+ *   order of the rows does not settle it. Callers pass 'DMY' for files that look European.
+ */
+export function inferDateFormat(values: string[], prefer: 'MDY' | 'DMY' = 'MDY'): { format: DateFormat; rate: number; ambiguous: boolean } {
   const vals = values.filter((v) => v.trim()).slice(0, 200);
   if (!vals.length) return { format: 'YMD', rate: 0, ambiguous: false };
   const rate = (f: DateFormat) => vals.filter((v) => parseDate(v, f) !== null).length / vals.length;
@@ -147,7 +159,8 @@ export function inferDateFormat(values: string[]): { format: DateFormat; rate: n
     //  1. dotted dates (01.09.2025) are a European convention -> DMY
     //  2. statements are ordered by date, so the reading whose dates move in
     //     small steps (days, not months) is the right one
-    //  3. otherwise MDY, the most common in US bank exports (the UI lets users switch)
+    //  3. otherwise the caller's preference: DMY for files with decimal commas or semicolons,
+    //     else MDY, the most common in US bank exports (the UI lets users switch)
     const steps = (f: DateFormat) => {
       const ds = vals.map((v) => parseDate(v, f)).filter((d): d is number => d !== null);
       let sum = 0;
@@ -161,8 +174,9 @@ export function inferDateFormat(values: string[]): { format: DateFormat; rate: n
       const sd = steps('DMY');
       if (sd < sm * 0.5) f = 'DMY';
       else if (sm < sd * 0.5) f = 'MDY';
-      else f = 'MDY';
-      if (sd < sm * 0.5 || sm < sd * 0.5) ambiguous = false;
+      else f = prefer;
+      // A handful of rows is weak evidence, so short files keep the "check the months" note.
+      if ((sd < sm * 0.5 || sm < sd * 0.5) && vals.length >= 5) ambiguous = false;
     }
     if (f === 'DMY' && vals.every((v) => /\./.test(v))) ambiguous = false;
     best = { f, r: mdy };
@@ -207,13 +221,14 @@ export function inferDecimal(values: string[]): '.' | ',' {
 // Column inference
 // ---------------------------------------------------------------------------
 const H = {
-  date: /^(transaction\s*)?(date|posted|posting date|trans(action)? date|booking date|value date|datum|fecha|time)/i,
-  desc: /(desc|payee|merchant|name|memo|details|narrative|particulars|transaction|reference|beschreibung|concept)/i,
-  amount: /^(amount|amt|value|transaction amount|betrag|importe|sum)/i,
-  debit: /(debit|withdraw|paid out|money out|outflow|spent|charge)/i,
-  credit: /(credit|deposit|paid in|money in|inflow|received)/i,
-  balance: /balance|saldo/i,
-  type: /^(type|dr\/cr|cr\/dr|debit\/credit|transaction type|indicator)$/i,
+  // English first, then the words common in Dutch, German, French, Spanish, Italian and Portuguese exports.
+  date: /^(transaction\s*)?(date|posted|posting date|trans(action)? date|booking date|value date|datum|fecha|time|buchungstag|buchungsdatum|wertstellung|valuta|boekdatum|transactiedatum|data\b)/i,
+  desc: /(desc|payee|merchant|name|memo|details|narrative|particulars|transaction|reference|beschreibung|concept|omschrijving|verwendungszweck|buchungstext|libell|naam|mededeling|causale|tegenpartij|auftraggeber|empf)/i,
+  amount: /^(amount|amt|value|transaction amount|betrag|importe|sum|bedrag|montant|importo|valor)/i,
+  debit: /(debit|d[ée]bit|withdraw|paid out|money out|outflow|spent|charge|soll|uitgaven)/i,
+  credit: /(credit|cr[ée]dit|deposit|paid in|money in|inflow|received|haben|inkomsten)/i,
+  balance: /balance|saldo|solde/i,
+  type: /^(type|dr\/cr|cr\/dr|debit\/credit|transaction type|indicator|af\/bij|af bij|soll\/haben)$/i,
 };
 
 function findHeaderRow(rows: string[][]): number {
@@ -225,7 +240,7 @@ function findHeaderRow(rows: string[][]): number {
   return -1;
 }
 
-export function inferMapping(rows: string[][]): { mapping: ColumnMapping; headers: string[]; notes: string[] } {
+export function inferMapping(rows: string[][], delimiter = ','): { mapping: ColumnMapping; headers: string[]; notes: string[] } {
   const notes: string[] = [];
   const headerRow = findHeaderRow(rows);
   const width = Math.max(...rows.slice(Math.max(0, headerRow), headerRow + 50).map((r) => r.length));
@@ -233,6 +248,10 @@ export function inferMapping(rows: string[][]): { mapping: ColumnMapping; header
   const body = rows.slice(headerRow + 1).filter((r) => r.length >= Math.min(width, 2));
   const col = (i: number) => body.map((r) => r[i] ?? '');
   const byHeader = (re: RegExp, exclude: number[] = []) => headers.findIndex((h, i) => !exclude.includes(i) && re.test(h.trim()));
+
+  // European-looking files (decimal commas, semicolons) prefer day-first when the dates alone cannot tell.
+  const decimal = inferDecimal(body.flatMap((r) => r));
+  const preferDate = decimal === ',' || delimiter === ';' ? 'DMY' : 'MDY';
 
   // date
   let date = byHeader(H.date);
@@ -249,11 +268,13 @@ export function inferMapping(rows: string[][]): { mapping: ColumnMapping; header
     }
     date = best;
   }
-  const df = inferDateFormat(col(date));
-  if (df.ambiguous) notes.push('Dates are ambiguous between MM/DD and DD/MM; assumed MM/DD. Change it below if needed.');
+  const df = inferDateFormat(col(date), preferDate);
+  if (df.ambiguous)
+    notes.push(
+      `Every date in this file could be read either day-first or month-first, so they were read ${df.format === 'DMY' ? 'day-first (31/12)' : 'month-first (12/31)'}. Check that the months in the preview are right, and change the date format if they are not.`,
+    );
 
   // numeric columns
-  const decimal = inferDecimal(body.flatMap((r) => r));
   const numRate = (i: number) => {
     const v = col(i).filter((x) => x.trim());
     return v.length ? v.filter((x) => parseAmount(x, decimal) !== null && !/[a-z]{4,}/i.test(x)).length / v.length : 0;
@@ -315,7 +336,7 @@ export function inferMapping(rows: string[][]): { mapping: ColumnMapping; header
     const pos = vals.filter((v) => v > 0).length / Math.max(vals.length, 1);
     if (pos > 0.75 && vals.length >= 5) {
       mapping.flipSign = true;
-      notes.push('Most amounts are positive, which looks like a credit-card statement, so purchases are treated as money out. Toggle "Flip signs" if that is wrong.');
+      notes.push('Most amounts are positive, which looks like a credit-card statement, so purchases are treated as money out. Untick "Purchases are positive" if that is wrong.');
     }
   }
   if (decimal === ',') notes.push('Detected European number format (1.234,56).');
@@ -327,8 +348,9 @@ export function analyzeFile(text: string): ParsedFile {
   if (isOfx(clean)) return parseOfx(clean);
   const delimiter = detectDelimiter(clean);
   const rows = parseCsv(clean, delimiter);
-  if (rows.length < 2) throw new Error('The file has fewer than 2 rows.');
-  const { mapping, headers, notes } = inferMapping(rows);
+  if (!rows.length) throw new Error('This file is empty.');
+  if (rows.length < 2) throw new Error('This file has only one row, so there are no transactions to read.');
+  const { mapping, headers, notes } = inferMapping(rows, delimiter);
   if (mapping.date < 0) throw new Error('Could not find a date column.');
   if (mapping.amount < 0 && (mapping.debit < 0 || mapping.credit < 0)) throw new Error('Could not find an amount column.');
   return { delimiter, rows, headers, mapping, notes };
@@ -348,14 +370,14 @@ export function extractTransactions(rows: string[][], m: ColumnMapping): { txns:
     }
     if (amount !== null && m.type >= 0) {
       const t = (r[m.type] ?? '').toLowerCase();
-      if (/(?<![a-z])(dr|debit|d|withdrawal|out)(?![a-z])/.test(t)) amount = -Math.abs(amount);
-      else if (/(?<![a-z])(cr|credit|c|deposit|in)(?![a-z])/.test(t)) amount = Math.abs(amount);
+      if (/(?<![a-z])(dr|debit|d|withdrawal|out|af|soll)(?![a-z])/.test(t)) amount = -Math.abs(amount);
+      else if (/(?<![a-z])(cr|credit|c|deposit|in|bij|haben)(?![a-z])/.test(t)) amount = Math.abs(amount);
     }
     if (date === null || amount === null || amount === 0) {
       skipped++;
       continue;
     }
-    const description = (r[m.description] ?? '').replace(/\s+/g, ' ').trim() || '(no description)';
+    const description = (r[m.description] ?? '').slice(0, MAX_DESCRIPTION * 4).replace(/\s+/g, ' ').trim().slice(0, MAX_DESCRIPTION) || '(no description)';
     txns.push({ date, description, amount: Math.round((m.flipSign ? -amount : amount) * 100) / 100 });
   }
   txns.sort((a, b) => a.date - b.date);
