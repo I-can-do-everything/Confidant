@@ -1,0 +1,1046 @@
+{
+  "generated": "scripts/eval/detection/generate.ts",
+  "devSeeds": "1-150",
+  "testSeeds": "100001-100200",
+  "bootstrap": "1,000 resamples of whole ledgers, seed 1",
+  "dev": {
+    "about": {
+      "ledgers": 150,
+      "lines": 114503,
+      "years": 165.8,
+      "series": 2436
+    },
+    "v1": {
+      "headline": {
+        "recurringPrecision": 0.978,
+        "recurringRecall": 0.865,
+        "recurringF1": 0.918,
+        "cadenceAccuracy": 0.952,
+        "amountAccuracy": 0.991,
+        "statusAccuracy": 0.996,
+        "mergedItems": 3,
+        "priceChangePrecision": 0.948,
+        "priceChangeRecall": 0.786,
+        "alertPrecision": 0.101,
+        "alertPrecisionLenient": 0.104,
+        "alertRecall": 0.918,
+        "shownPrecision": 0.05,
+        "shownPrecisionLenient": 0.052,
+        "shownRecall": 0.396,
+        "falseAlarmsPerYear": 66.065,
+        "shownFalseAlarmsPerYear": 64.273
+      },
+      "ci": {
+        "recurringPrecision": [
+          0.972,
+          0.983
+        ],
+        "recurringRecall": [
+          0.848,
+          0.88
+        ],
+        "recurringF1": [
+          0.907,
+          0.927
+        ],
+        "cadenceAccuracy": [
+          0.944,
+          0.961
+        ],
+        "amountAccuracy": [
+          0.987,
+          0.995
+        ],
+        "statusAccuracy": [
+          0.993,
+          0.998
+        ],
+        "mergedItems": [
+          0,
+          7
+        ],
+        "priceChangePrecision": [
+          0.918,
+          0.972
+        ],
+        "priceChangeRecall": [
+          0.736,
+          0.838
+        ],
+        "alertPrecision": [
+          0.085,
+          0.119
+        ],
+        "alertPrecisionLenient": [
+          0.088,
+          0.123
+        ],
+        "alertRecall": [
+          0.903,
+          0.934
+        ],
+        "shownPrecision": [
+          0.043,
+          0.06
+        ],
+        "shownPrecisionLenient": [
+          0.045,
+          0.062
+        ],
+        "shownRecall": [
+          0.351,
+          0.452
+        ],
+        "falseAlarmsPerYear": [
+          56.195,
+          74.843
+        ],
+        "shownFalseAlarmsPerYear": [
+          54.399,
+          73.088
+        ]
+      },
+      "counts": {
+        "seeds": 150,
+        "years": 165.7768651608487,
+        "detected": 1957,
+        "correct": 1913,
+        "eligible": 2180,
+        "found": 1885,
+        "cadenceRight": 1795,
+        "amountRight": 1868,
+        "statusRight": 1877,
+        "merged": 3,
+        "byTruthCadence": {
+          "weekly": {
+            "eligible": 63,
+            "found": 46,
+            "cadenceRight": 46
+          },
+          "biweekly": {
+            "eligible": 165,
+            "found": 151,
+            "cadenceRight": 151
+          },
+          "semimonthly": {
+            "eligible": 31,
+            "found": 29,
+            "cadenceRight": 0
+          },
+          "fourweekly": {
+            "eligible": 66,
+            "found": 60,
+            "cadenceRight": 0
+          },
+          "monthly": {
+            "eligible": 1643,
+            "found": 1389,
+            "cadenceRight": 1388
+          },
+          "quarterly": {
+            "eligible": 131,
+            "found": 129,
+            "cadenceRight": 129
+          },
+          "semiannual": {
+            "eligible": 49,
+            "found": 49,
+            "cadenceRight": 49
+          },
+          "annual": {
+            "eligible": 32,
+            "found": 32,
+            "cadenceRight": 32
+          }
+        },
+        "byDetectedCadence": {
+          "biweekly": {
+            "detected": 181,
+            "correct": 181
+          },
+          "monthly": {
+            "detected": 1475,
+            "correct": 1475
+          },
+          "annual": {
+            "detected": 32,
+            "correct": 32
+          },
+          "semiannual": {
+            "detected": 49,
+            "correct": 49
+          },
+          "quarterly": {
+            "detected": 131,
+            "correct": 130
+          },
+          "weekly": {
+            "detected": 89,
+            "correct": 46
+          }
+        },
+        "priceTruth": 252,
+        "priceFound": 198,
+        "priceFlagged": 229,
+        "priceFlaggedRight": 217,
+        "alerts": {
+          "merchant-spike": {
+            "n": 1753,
+            "right": 94,
+            "neutral": 3,
+            "shown": 1753,
+            "shownRight": 94,
+            "shownNeutral": 3
+          },
+          "outlier": {
+            "n": 732,
+            "right": 62,
+            "neutral": 114,
+            "shown": 732,
+            "shownRight": 62,
+            "shownNeutral": 114
+          },
+          "duplicate": {
+            "n": 8547,
+            "right": 129,
+            "neutral": 0,
+            "shown": 8547,
+            "shownRight": 129,
+            "shownNeutral": 0
+          },
+          "price-increase": {
+            "n": 207,
+            "right": 196,
+            "neutral": 1,
+            "shown": 207,
+            "shownRight": 196,
+            "shownNeutral": 1
+          },
+          "new-merchant": {
+            "n": 343,
+            "right": 46,
+            "neutral": 263,
+            "shown": 296,
+            "shownRight": 38,
+            "shownNeutral": 243
+          },
+          "fee": {
+            "n": 1024,
+            "right": 745,
+            "neutral": 1,
+            "shown": 65,
+            "shownRight": 65,
+            "shownNeutral": 0
+          }
+        },
+        "planted": {
+          "unfamiliar": {
+            "n": 74,
+            "caught": 46,
+            "caughtShown": 39
+          },
+          "overcharge": {
+            "n": 88,
+            "caught": 88,
+            "caughtShown": 88
+          },
+          "duplicate": {
+            "n": 154,
+            "caught": 131,
+            "caughtShown": 130
+          },
+          "price-increase": {
+            "n": 252,
+            "caught": 196,
+            "caughtShown": 196
+          },
+          "fee": {
+            "n": 741,
+            "caught": 741,
+            "caughtShown": 65
+          }
+        }
+      }
+    },
+    "v2": {
+      "headline": {
+        "recurringPrecision": 0.995,
+        "recurringRecall": 0.992,
+        "recurringF1": 0.993,
+        "cadenceAccuracy": 0.996,
+        "amountAccuracy": 0.996,
+        "statusAccuracy": 0.994,
+        "mergedItems": 11,
+        "priceChangePrecision": 0.964,
+        "priceChangeRecall": 0.976,
+        "alertPrecision": 0.751,
+        "alertPrecisionLenient": 0.937,
+        "alertRecall": 0.966,
+        "shownPrecision": 0.597,
+        "shownPrecisionLenient": 0.875,
+        "shownRecall": 0.435,
+        "falseAlarmsPerYear": 0.537,
+        "shownFalseAlarmsPerYear": 0.537
+      },
+      "ci": {
+        "recurringPrecision": [
+          0.992,
+          0.998
+        ],
+        "recurringRecall": [
+          0.988,
+          0.995
+        ],
+        "recurringF1": [
+          0.991,
+          0.996
+        ],
+        "cadenceAccuracy": [
+          0.994,
+          0.999
+        ],
+        "amountAccuracy": [
+          0.993,
+          0.999
+        ],
+        "statusAccuracy": [
+          0.991,
+          0.998
+        ],
+        "mergedItems": [
+          5,
+          18
+        ],
+        "priceChangePrecision": [
+          0.938,
+          0.986
+        ],
+        "priceChangeRecall": [
+          0.954,
+          0.993
+        ],
+        "alertPrecision": [
+          0.717,
+          0.783
+        ],
+        "alertPrecisionLenient": [
+          0.917,
+          0.954
+        ],
+        "alertRecall": [
+          0.955,
+          0.977
+        ],
+        "shownPrecision": [
+          0.566,
+          0.632
+        ],
+        "shownPrecisionLenient": [
+          0.844,
+          0.904
+        ],
+        "shownRecall": [
+          0.387,
+          0.499
+        ],
+        "falseAlarmsPerYear": [
+          0.403,
+          0.696
+        ],
+        "shownFalseAlarmsPerYear": [
+          0.403,
+          0.696
+        ]
+      },
+      "counts": {
+        "seeds": 150,
+        "years": 165.7768651608487,
+        "detected": 2201,
+        "correct": 2190,
+        "eligible": 2180,
+        "found": 2162,
+        "cadenceRight": 2154,
+        "amountRight": 2154,
+        "statusRight": 2150,
+        "merged": 11,
+        "byTruthCadence": {
+          "weekly": {
+            "eligible": 63,
+            "found": 62,
+            "cadenceRight": 62
+          },
+          "biweekly": {
+            "eligible": 165,
+            "found": 165,
+            "cadenceRight": 165
+          },
+          "semimonthly": {
+            "eligible": 31,
+            "found": 31,
+            "cadenceRight": 31
+          },
+          "fourweekly": {
+            "eligible": 66,
+            "found": 64,
+            "cadenceRight": 63
+          },
+          "monthly": {
+            "eligible": 1643,
+            "found": 1628,
+            "cadenceRight": 1621
+          },
+          "quarterly": {
+            "eligible": 131,
+            "found": 131,
+            "cadenceRight": 131
+          },
+          "semiannual": {
+            "eligible": 49,
+            "found": 49,
+            "cadenceRight": 49
+          },
+          "annual": {
+            "eligible": 32,
+            "found": 32,
+            "cadenceRight": 32
+          }
+        },
+        "byDetectedCadence": {
+          "biweekly": {
+            "detected": 167,
+            "correct": 166
+          },
+          "monthly": {
+            "detected": 1653,
+            "correct": 1649
+          },
+          "fourweekly": {
+            "detected": 66,
+            "correct": 65
+          },
+          "annual": {
+            "detected": 32,
+            "correct": 32
+          },
+          "semiannual": {
+            "detected": 49,
+            "correct": 49
+          },
+          "quarterly": {
+            "detected": 133,
+            "correct": 132
+          },
+          "weekly": {
+            "detected": 66,
+            "correct": 62
+          },
+          "semimonthly": {
+            "detected": 35,
+            "correct": 35
+          }
+        },
+        "priceTruth": 252,
+        "priceFound": 246,
+        "priceFlagged": 281,
+        "priceFlaggedRight": 271,
+        "alerts": {
+          "outlier": {
+            "n": 204,
+            "right": 60,
+            "neutral": 114,
+            "shown": 204,
+            "shownRight": 60,
+            "shownNeutral": 114
+          },
+          "merchant-spike": {
+            "n": 124,
+            "right": 76,
+            "neutral": 3,
+            "shown": 124,
+            "shownRight": 76,
+            "shownNeutral": 3
+          },
+          "duplicate": {
+            "n": 131,
+            "right": 127,
+            "neutral": 0,
+            "shown": 124,
+            "shownRight": 120,
+            "shownNeutral": 0
+          },
+          "price-increase": {
+            "n": 253,
+            "right": 244,
+            "neutral": 0,
+            "shown": 253,
+            "shownRight": 244,
+            "shownNeutral": 0
+          },
+          "new-merchant": {
+            "n": 303,
+            "right": 70,
+            "neutral": 232,
+            "shown": 275,
+            "shownRight": 59,
+            "shownNeutral": 215
+          },
+          "fee": {
+            "n": 745,
+            "right": 745,
+            "neutral": 0,
+            "shown": 65,
+            "shownRight": 65,
+            "shownNeutral": 0
+          }
+        },
+        "planted": {
+          "unfamiliar": {
+            "n": 74,
+            "caught": 70,
+            "caughtShown": 60
+          },
+          "overcharge": {
+            "n": 88,
+            "caught": 83,
+            "caughtShown": 83
+          },
+          "duplicate": {
+            "n": 154,
+            "caught": 129,
+            "caughtShown": 120
+          },
+          "price-increase": {
+            "n": 252,
+            "caught": 242,
+            "caughtShown": 242
+          },
+          "fee": {
+            "n": 741,
+            "caught": 741,
+            "caughtShown": 65
+          }
+        }
+      }
+    }
+  },
+  "test": {
+    "about": {
+      "ledgers": 200,
+      "lines": 156347,
+      "years": 228.1,
+      "series": 3265
+    },
+    "v1": {
+      "headline": {
+        "recurringPrecision": 0.974,
+        "recurringRecall": 0.852,
+        "recurringF1": 0.909,
+        "cadenceAccuracy": 0.952,
+        "amountAccuracy": 0.992,
+        "statusAccuracy": 0.998,
+        "mergedItems": 3,
+        "priceChangePrecision": 0.921,
+        "priceChangeRecall": 0.707,
+        "alertPrecision": 0.08,
+        "alertPrecisionLenient": 0.082,
+        "alertRecall": 0.904,
+        "shownPrecision": 0.042,
+        "shownPrecisionLenient": 0.044,
+        "shownRecall": 0.42,
+        "falseAlarmsPerYear": 75.449,
+        "shownFalseAlarmsPerYear": 73.44
+      },
+      "ci": {
+        "recurringPrecision": [
+          0.969,
+          0.978
+        ],
+        "recurringRecall": [
+          0.837,
+          0.865
+        ],
+        "recurringF1": [
+          0.9,
+          0.917
+        ],
+        "cadenceAccuracy": [
+          0.945,
+          0.959
+        ],
+        "amountAccuracy": [
+          0.989,
+          0.995
+        ],
+        "statusAccuracy": [
+          0.996,
+          1
+        ],
+        "mergedItems": [
+          0,
+          7
+        ],
+        "priceChangePrecision": [
+          0.888,
+          0.95
+        ],
+        "priceChangeRecall": [
+          0.656,
+          0.753
+        ],
+        "alertPrecision": [
+          0.069,
+          0.093
+        ],
+        "alertPrecisionLenient": [
+          0.071,
+          0.096
+        ],
+        "alertRecall": [
+          0.883,
+          0.92
+        ],
+        "shownPrecision": [
+          0.037,
+          0.048
+        ],
+        "shownPrecisionLenient": [
+          0.038,
+          0.05
+        ],
+        "shownRecall": [
+          0.371,
+          0.477
+        ],
+        "falseAlarmsPerYear": [
+          68.005,
+          82.997
+        ],
+        "shownFalseAlarmsPerYear": [
+          66.051,
+          80.92
+        ]
+      },
+      "counts": {
+        "seeds": 200,
+        "years": 227.9945242984256,
+        "detected": 2611,
+        "correct": 2542,
+        "eligible": 2936,
+        "found": 2502,
+        "cadenceRight": 2382,
+        "amountRight": 2482,
+        "statusRight": 2497,
+        "merged": 3,
+        "byTruthCadence": {
+          "weekly": {
+            "eligible": 80,
+            "found": 45,
+            "cadenceRight": 45
+          },
+          "biweekly": {
+            "eligible": 239,
+            "found": 218,
+            "cadenceRight": 218
+          },
+          "semimonthly": {
+            "eligible": 42,
+            "found": 40,
+            "cadenceRight": 0
+          },
+          "fourweekly": {
+            "eligible": 94,
+            "found": 78,
+            "cadenceRight": 0
+          },
+          "monthly": {
+            "eligible": 2161,
+            "found": 1810,
+            "cadenceRight": 1809
+          },
+          "quarterly": {
+            "eligible": 184,
+            "found": 178,
+            "cadenceRight": 178
+          },
+          "semiannual": {
+            "eligible": 59,
+            "found": 58,
+            "cadenceRight": 57
+          },
+          "annual": {
+            "eligible": 77,
+            "found": 75,
+            "cadenceRight": 75
+          }
+        },
+        "byDetectedCadence": {
+          "monthly": {
+            "detected": 1923,
+            "correct": 1923
+          },
+          "weekly": {
+            "detected": 113,
+            "correct": 45
+          },
+          "quarterly": {
+            "detected": 182,
+            "correct": 182
+          },
+          "biweekly": {
+            "detected": 259,
+            "correct": 259
+          },
+          "semiannual": {
+            "detected": 58,
+            "correct": 57
+          },
+          "annual": {
+            "detected": 76,
+            "correct": 76
+          }
+        },
+        "priceTruth": 334,
+        "priceFound": 236,
+        "priceFlagged": 278,
+        "priceFlaggedRight": 256,
+        "alerts": {
+          "outlier": {
+            "n": 930,
+            "right": 86,
+            "neutral": 159,
+            "shown": 930,
+            "shownRight": 86,
+            "shownNeutral": 159
+          },
+          "merchant-spike": {
+            "n": 2374,
+            "right": 127,
+            "neutral": 5,
+            "shown": 2374,
+            "shownRight": 127,
+            "shownNeutral": 5
+          },
+          "new-merchant": {
+            "n": 483,
+            "right": 62,
+            "neutral": 370,
+            "shown": 407,
+            "shownRight": 54,
+            "shownNeutral": 328
+          },
+          "fee": {
+            "n": 1288,
+            "right": 854,
+            "neutral": 2,
+            "shown": 81,
+            "shownRight": 81,
+            "shownNeutral": 0
+          },
+          "duplicate": {
+            "n": 13951,
+            "right": 180,
+            "neutral": 0,
+            "shown": 13951,
+            "shownRight": 180,
+            "shownNeutral": 0
+          },
+          "price-increase": {
+            "n": 257,
+            "right": 236,
+            "neutral": 0,
+            "shown": 257,
+            "shownRight": 236,
+            "shownNeutral": 0
+          }
+        },
+        "planted": {
+          "fee": {
+            "n": 853,
+            "caught": 853,
+            "caughtShown": 81
+          },
+          "price-increase": {
+            "n": 334,
+            "caught": 235,
+            "caughtShown": 235
+          },
+          "duplicate": {
+            "n": 210,
+            "caught": 182,
+            "caughtShown": 182
+          },
+          "unfamiliar": {
+            "n": 90,
+            "caught": 62,
+            "caughtShown": 55
+          },
+          "overcharge": {
+            "n": 123,
+            "caught": 123,
+            "caughtShown": 123
+          }
+        }
+      }
+    },
+    "v2": {
+      "headline": {
+        "recurringPrecision": 0.996,
+        "recurringRecall": 0.991,
+        "recurringF1": 0.994,
+        "cadenceAccuracy": 0.998,
+        "amountAccuracy": 0.998,
+        "statusAccuracy": 0.998,
+        "mergedItems": 9,
+        "priceChangePrecision": 0.962,
+        "priceChangeRecall": 0.967,
+        "alertPrecision": 0.727,
+        "alertPrecisionLenient": 0.931,
+        "alertRecall": 0.968,
+        "shownPrecision": 0.591,
+        "shownPrecisionLenient": 0.874,
+        "shownRecall": 0.468,
+        "falseAlarmsPerYear": 0.531,
+        "shownFalseAlarmsPerYear": 0.526
+      },
+      "ci": {
+        "recurringPrecision": [
+          0.994,
+          0.998
+        ],
+        "recurringRecall": [
+          0.987,
+          0.994
+        ],
+        "recurringF1": [
+          0.991,
+          0.996
+        ],
+        "cadenceAccuracy": [
+          0.996,
+          0.999
+        ],
+        "amountAccuracy": [
+          0.996,
+          0.999
+        ],
+        "statusAccuracy": [
+          0.996,
+          0.999
+        ],
+        "mergedItems": [
+          3,
+          16
+        ],
+        "priceChangePrecision": [
+          0.944,
+          0.98
+        ],
+        "priceChangeRecall": [
+          0.945,
+          0.987
+        ],
+        "alertPrecision": [
+          0.697,
+          0.756
+        ],
+        "alertPrecisionLenient": [
+          0.909,
+          0.949
+        ],
+        "alertRecall": [
+          0.958,
+          0.976
+        ],
+        "shownPrecision": [
+          0.561,
+          0.622
+        ],
+        "shownPrecisionLenient": [
+          0.841,
+          0.905
+        ],
+        "shownRecall": [
+          0.416,
+          0.528
+        ],
+        "falseAlarmsPerYear": [
+          0.388,
+          0.694
+        ],
+        "shownFalseAlarmsPerYear": [
+          0.384,
+          0.69
+        ]
+      },
+      "counts": {
+        "seeds": 200,
+        "years": 227.9945242984256,
+        "detected": 2963,
+        "correct": 2952,
+        "eligible": 2936,
+        "found": 2909,
+        "cadenceRight": 2903,
+        "amountRight": 2903,
+        "statusRight": 2902,
+        "merged": 9,
+        "byTruthCadence": {
+          "weekly": {
+            "eligible": 80,
+            "found": 80,
+            "cadenceRight": 80
+          },
+          "biweekly": {
+            "eligible": 239,
+            "found": 239,
+            "cadenceRight": 239
+          },
+          "semimonthly": {
+            "eligible": 42,
+            "found": 42,
+            "cadenceRight": 42
+          },
+          "fourweekly": {
+            "eligible": 94,
+            "found": 91,
+            "cadenceRight": 87
+          },
+          "monthly": {
+            "eligible": 2161,
+            "found": 2139,
+            "cadenceRight": 2138
+          },
+          "quarterly": {
+            "eligible": 184,
+            "found": 184,
+            "cadenceRight": 184
+          },
+          "semiannual": {
+            "eligible": 59,
+            "found": 59,
+            "cadenceRight": 58
+          },
+          "annual": {
+            "eligible": 77,
+            "found": 75,
+            "cadenceRight": 75
+          }
+        },
+        "byDetectedCadence": {
+          "fourweekly": {
+            "detected": 87,
+            "correct": 87
+          },
+          "monthly": {
+            "detected": 2185,
+            "correct": 2181
+          },
+          "quarterly": {
+            "detected": 188,
+            "correct": 188
+          },
+          "semimonthly": {
+            "detected": 44,
+            "correct": 43
+          },
+          "biweekly": {
+            "detected": 241,
+            "correct": 239
+          },
+          "semiannual": {
+            "detected": 60,
+            "correct": 58
+          },
+          "annual": {
+            "detected": 76,
+            "correct": 76
+          },
+          "weekly": {
+            "detected": 82,
+            "correct": 80
+          }
+        },
+        "priceTruth": 334,
+        "priceFound": 323,
+        "priceFlagged": 367,
+        "priceFlaggedRight": 353,
+        "alerts": {
+          "outlier": {
+            "n": 290,
+            "right": 83,
+            "neutral": 159,
+            "shown": 290,
+            "shownRight": 83,
+            "shownNeutral": 159
+          },
+          "price-increase": {
+            "n": 338,
+            "right": 319,
+            "neutral": 1,
+            "shown": 338,
+            "shownRight": 319,
+            "shownNeutral": 1
+          },
+          "new-merchant": {
+            "n": 422,
+            "right": 88,
+            "neutral": 330,
+            "shown": 370,
+            "shownRight": 75,
+            "shownNeutral": 292
+          },
+          "fee": {
+            "n": 854,
+            "right": 854,
+            "neutral": 0,
+            "shown": 81,
+            "shownRight": 81,
+            "shownNeutral": 0
+          },
+          "duplicate": {
+            "n": 183,
+            "right": 182,
+            "neutral": 0,
+            "shown": 163,
+            "shownRight": 162,
+            "shownNeutral": 0
+          },
+          "merchant-spike": {
+            "n": 165,
+            "right": 112,
+            "neutral": 3,
+            "shown": 165,
+            "shownRight": 112,
+            "shownNeutral": 3
+          }
+        },
+        "planted": {
+          "fee": {
+            "n": 853,
+            "caught": 853,
+            "caughtShown": 81
+          },
+          "price-increase": {
+            "n": 334,
+            "caught": 317,
+            "caughtShown": 317
+          },
+          "duplicate": {
+            "n": 210,
+            "caught": 182,
+            "caughtShown": 162
+          },
+          "unfamiliar": {
+            "n": 90,
+            "caught": 88,
+            "caughtShown": 76
+          },
+          "overcharge": {
+            "n": 123,
+            "caught": 118,
+            "caughtShown": 118
+          }
+        }
+      }
+    }
+  }
+}

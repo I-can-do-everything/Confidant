@@ -1,6 +1,8 @@
-# How well Confidant categorizes transactions
+# How well Confidant categorizes, detects and imports
 
-This document describes how Confidant's categorizer was measured on public, labelled bank data, what the baseline (version 1.0) scored, what changed in version 2 and what it scores now. Every number here is produced by `npm run eval` and is written to `scripts/eval/results/`; the full set of tables, including both confusion matrices for both protocols, is in [scripts/eval/results/report.md](../scripts/eval/results/report.md).
+This document covers three measurements: the categorizer (below), the recurring-payment and alert detectors ([Recurring payments and alerts](#recurring-payments-and-alerts)) and the importers ([Import coverage](#import-coverage)).
+
+The first part describes how Confidant's categorizer was measured on public, labelled bank data, what the baseline (version 1.0) scored, what changed in version 2 and what it scores now. Every number here is produced by `npm run eval` and is written to `scripts/eval/results/`; the full set of tables, including both confusion matrices for both protocols, is in [scripts/eval/results/report.md](../scripts/eval/results/report.md).
 
 ## Summary
 
@@ -151,6 +153,51 @@ The largest remaining confusions are unseen fuel brands filed as Shopping, shipp
 
 The test set is small (259 lines, 111 merchants), so a few points either way are within noise, as the intervals show. Most realistic lines come from one benchmark of US small-business accounts, mapped to personal categories, and a large part of the international data is short narrations without amounts, so the figures are a guide to how the model behaves rather than a promise for any one person's statement. No source had Personal care, Gifts, Education or Housing lines in the test folds. The wrapper patterns in the merchant cleaner were written after reading descriptions from the whole ZeraBooks file, including test rows (descriptions only, never their labels or the model's predictions on them). Version 2 ships trained on every source row, test folds included, because that is the most data available; the numbers above come from models that never saw the rows they were scored on.
 
+## Recurring payments and alerts
+
+There is no public dataset of personal bank statements labelled with which lines are subscriptions and which charges are mistakes, so this part is measured on generated ledgers where the truth is known by construction. `npm run eval:detect` builds them, runs the detectors exactly as the app does (the same importer output, merchant cleaner and categorizer), and writes [scripts/eval/results/detection.md](../scripts/eval/results/detection.md) and `detection.json`.
+
+### The generator
+
+`scripts/eval/detection/generate.ts` draws one fictional household per seed and writes 6 to 24 months of bank lines for it, with US or UK public holidays. Income arrives every two weeks, twice a month, every four weeks or monthly; rent, savings transfers, a car loan, utilities, phone and internet, water and HOA dues each quarter, car insurance monthly, every six months or yearly, and three to eleven subscriptions from a catalogue of thirty (weekly to yearly) follow their own schedules. The noise is the part that matters, and each kind is deliberate. Posting dates drift 0 to 3 days after the charge, and on accounts that do not post at weekends or on holidays they move to the next business day (payroll to the business day before). A charge on the 29th to 31st falls on the last day of shorter months. Recurring charges are sometimes skipped, paused for two or three periods, start part-way through with a free or cheap trial, stop part-way through, and change price once or twice, upwards and occasionally downwards. Several plans can share one merchant (two or three Apple plans, two Google plans, a Kindle plan among Amazon orders). Heating and electricity bills follow the seasons, phone bills move by small taxes and card payments vary widely. Ordinary spending has its own traps: a grocery shop on the same weekday every week, the same coffee bought several times a week, transit fares, refunds, December shopping and large legitimate one-offs such as flights or furniture.
+
+Planted problems are duplicate charges (some refunded a few days later), a charge several times what a merchant usually takes, a large charge at a merchant never seen before, bank fees and subscription price rises. "Several times" means 4 to 9 times the merchant's median, and further out for merchants whose charges already vary a lot (exp(3.5 to 4.5 times the spread of their log amounts)), because four times the median is an ordinary basket at a shop that sells anything. Large legitimate one-offs, trial conversions and the first bill of a yearly or half-yearly plan are marked neutral: an alert on them is reasonable but is not counted as a catch.
+
+### How it is scored
+
+A detected recurring item is right when at least half of its lines belong to one true series and it covers at least half of that series; a second item matching the same series counts as wrong. Recall counts only series that could be found at all: at least 4 charges for weekly, 3 for every two weeks, four-weekly and monthly, 2 for quarterly and longer, and at least 3 whenever the amounts differ, since two charges of different amounts cannot be told from two purchases. Card payments, whose amounts swing widely, are optional: finding one is neither credit nor a mistake. An alert is right when the line it points at is a planted problem; a price-increase alert is right when its series rose within ten days of the date it gives. "Precision, all" counts alerts on neutral lines as wrong; "neutral left out" does not. Alerts on the badge are the medium and high ones that the app counts in its navigation. Intervals are 95% percentile intervals from 1,000 resamples of whole ledgers.
+
+Development ledgers (seeds 1 to 150) were used to look at failures and to choose thresholds. The held-out test ledgers (seeds 100001 to 100200) were scored once, after the detectors were final. Both splits come from the same generator, so the test guards against tuning to particular households, not against the generator's own assumptions: a detector tuned to this noise model can still meet statements that behave differently. The baseline is the detector code as it shipped before this work, frozen in `scripts/eval/baseline/recurring.ts` and `anomalies.ts`.
+
+### Results on the held-out ledgers
+
+200 ledgers, 156,347 lines, 228.1 years of history and 3,265 true series.
+
+| Measure | Before | After | After, 95% interval |
+|---|---:|---:|---|
+| Recurring: precision | 97.4% | 99.6% | 99.4% to 99.8% |
+| Recurring: recall | 85.2% | 99.1% | 98.7% to 99.4% |
+| Recurring: schedule right, of those found | 95.2% | 99.8% | 99.6% to 99.9% |
+| Price rises: precision | 92.1% | 96.2% | 94.4% to 98.0% |
+| Price rises: recall | 70.7% | 96.7% | 94.5% to 98.7% |
+| Alerts: precision, all | 8.0% | 72.7% | 69.7% to 75.6% |
+| Alerts: precision, neutral left out | 8.2% | 93.1% | 90.9% to 94.9% |
+| Alerts: planted problems caught, any severity | 90.4% | 96.8% | 95.8% to 97.6% |
+| Alerts on the badge: precision | 4.2% | 59.1% | 56.1% to 62.2% |
+| False alarms per year of history | 75.4 | 0.5 | 0.4 to 0.7 |
+
+The development ledgers gave the same picture (recurring precision 97.8% to 99.5%, recall 86.5% to 99.2%, false alarms per year 66.1 to 0.5), so the thresholds did not overfit those particular seeds. Per-schedule recall and precision, per-detector precision and the catch rate for each kind of planted problem are in [detection.md](../scripts/eval/results/detection.md). Twice-monthly and four-weekly schedules did not exist before, so every such series used to be reported with the wrong schedule; weekly recall rose from 56% to 100% and weekly precision from 40% to 98%.
+
+Not everything improved. Overcharges are caught a little less often (100.0% before, 95.9% after), because "higher than usual" now allows for how much a merchant's charges vary. Duplicates are caught as often as before, but fewer of them reach the badge (86.7% before, 77.1% after): a pair at the price you always pay at a merchant is now low severity or, under $20, not mentioned, so a planted double charge of your usual coffee goes unnoticed. Most fee alerts stay low severity by design, which is why the badge catches only a tenth of planted fees in both versions. Most of the remaining "wrong" alerts are category outliers and first charges on legitimate one-offs, which is what the neutral-left-out column shows.
+
+### What changed in the detectors
+
+Recurring detection now splits a merchant into price tiers when several plans run side by side, checks each tier on its own and joins tiers that follow one another in time, so a price change stays one series. A gap of two or three periods counts as a missed charge rather than a broken schedule, and a stray extra charge is ignored when measuring gaps. For fixed-price series, a charge that posted a few days late is recognised from the pair of gaps around it. Twice-monthly and four-weekly schedules were added, and close schedules are told apart by the average period over the whole run rather than by whichever fits first. Weekly series must keep a steady amount, which removes the Saturday grocery shop, while monthly bills that drift with the seasons are accepted when each bill is close to the one before. A price rise is measured between the last two runs of identical amounts, so an introductory price no longer hides it, and one last charge far from a steady price is treated as a one-off rather than a new price.
+
+Alerts skip charges that are regular instalments of a detected recurring series, which removes, for example, a car loan filed under transport being called an unusual transport charge every month. "Higher than usual" uses a threshold of exp(3.5 times the merchant's spread of log amounts) times its median, at least 2.5 times, with the spread shrunk towards 0.7 with the weight of eight charges while the history is short; these three values were chosen from a grid of 30 on the development ledgers only. Identical charges are not called duplicates when that exact amount appears at least five times at the merchant in the whole history. A fee alert needs a fee word in the description, so a membership filed under fees by the categorizer no longer raises one. A large first payment to a new payee is mentioned even when the categorizer filed it as a transfer, unless the line says it moves money between your own accounts or pays a card.
+
 ## Reproducing
 
 Run `npm run eval`. It downloads the datasets if needed, checks their hashes, runs the cross-validation and the test, and rewrites `scripts/eval/results/` (JSON and `report.md`), `src/core/calibration.json` and `src/core/evaluation.json`, which holds the few numbers the app shows in its method notes. `npm run eval:corpus` rebuilds the shipped training corpus, `src/core/corpus.json`. The split, the mappings and every model are deterministic, so a second run gives the same numbers unless an upstream file changed, in which case the fetch step says so.
+
+`npm run eval:detect` regenerates the detection ledgers, scores both detector versions and rewrites `scripts/eval/results/detection.json` and `detection.md`; it needs no download and takes about half a minute.
