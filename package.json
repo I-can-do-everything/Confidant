@@ -10,7 +10,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "tsx scripts/eval/run.ts",
+    "eval:fetch": "tsx scripts/eval/fetch.ts",
+    "eval:corpus": "tsx scripts/eval/build-corpus.ts"
   },
   "keywords": [
     "personal-finance",
@@ -38,6 +41,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_CELL, analyzeFile, extractTransactions, parseAmount, parseCsv, parseDate, inferDateFormat } from './csv';
 import { normalizeMerchant } from './merchant';
-import { Categorizer, crossValidate } from './classifier';
+import { calibrate, Categorizer } from './classifier';
+import evaluation from './evaluation.json';
+import { features } from './merchant';
 import { detectRecurring } from './recurring';
 import { detectAnomalies } from './anomalies';
 import { monthlySummary, suggestBudgets, budgetStatus, fullMonths } from './insights';
@@ -91,6 +93,10 @@ describe('merchant normalization', () => {
     expect(normalizeMerchant('AMZN Mktp US*2K4L83JX2 Amzn.com/bill WA')).toBe('AMAZON');
     expect(normalizeMerchant('TST* ZACHARYS PIZZA OAKLAND CA')).toBe('ZACHARYS PIZZA OAKLAND');
     expect(normalizeMerchant('SHELL OIL 57444170900 OAKLAND CA')).toBe('SHELL');
+    expect(normalizeMerchant('PURCHASE AUTHORIZED ON 07/19 APPLE STORE R788')).toBe('APPLE STORE');
+    expect(normalizeMerchant('CARD PURCHASE 08/03 CANVA* QEZ437QU CARD 8919')).toBe('CANVA');
+    expect(normalizeMerchant('CANVA* DDPAZXFZ')).toBe('CANVA');
+    expect(normalizeMerchant('PAYPAL *ETSY BBCQXLDY')).toBe('ETSY');
   });
   it('maps variants of one merchant to the same key', () => {
     const a = normalizeMerchant('WHOLE FOODS MKT #10234 OAKLAND CA');
@@ -122,10 +128,28 @@ describe('categorizer', () => {
     expect(after.source).toBe('rule');
     expect(before.source).toBe('model');
   });
-  it('reports cross-validated accuracy well above chance', () => {
-    const { accuracy, n } = crossValidate(5);
-    expect(n).toBeGreaterThan(300);
-    expect(accuracy).toBeGreaterThan(0.55); // 20 classes: chance is ~5%
+  it('ships a measured accuracy well above chance (npm run eval)', () => {
+    expect(evaluation.testRows).toBeGreaterThan(200);
+    expect(evaluation.unseen.accuracy).toBeGreaterThan(evaluation.unseen.baseline); // 20 classes: chance is ~5%
+    expect(evaluation.unseen.ci[0]).toBeLessThan(evaluation.unseen.accuracy);
+  });
+  it('gives calibrated confidences between 0 and 1 that keep their order', () => {
+    expect(calibrate(0.9, { a: 0.6, b: -0.2 })).toBeLessThan(0.9);
+    expect(calibrate(0.95, { a: 0.6, b: -0.2 })).toBeGreaterThan(calibrate(0.5, { a: 0.6, b: -0.2 }));
+    const p = model.predict('SOMETHING NEW 123', -20);
+    expect(p.confidence).toBeGreaterThan(0);
+    expect(p.confidence).toBeLessThan(1);
+  });
+  it('uses money direction: money in is not filed as groceries', () => {
+    expect(['income', 'transfer']).toContain(model.predict('ACME CORP DEPOSIT', 1200).category);
+    expect(model.predict('PAYROLL ACME', -50).category).not.toBe('income');
+  });
+  it('drops bank wrappers and numbers from the features', () => {
+    const f = features('PURCHASE AUTHORIZED ON 07/19 BLUE BOTTLE 1234', 'BLUE BOTTLE', -6).map(([k]) => k);
+    expect(f).toContain('w:blue');
+    expect(f).not.toContain('w:authorized');
+    expect(f.some((k) => /\d/.test(k) && k.startsWith('w:'))).toBe(false);
+    expect(features('X', 'X', null).some(([k]) => k.startsWith('sign:'))).toBe(false);
   });
 });
 

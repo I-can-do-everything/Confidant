@@ -2,6 +2,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowRight, ChartColumn, Table2, Tags, TriangleAlert } from 'lucide-react';
 import { CATEGORY_MAP } from '../core/categories';
+import evaluation from '../core/evaluation.json';
 import { categoryTotals, topMerchants } from '../core/insights';
 import type { Txn } from '../core/types';
 import { monthKey } from '../core/types';
@@ -116,7 +117,7 @@ export default function Dashboard({
             label="Sure of the category"
             value={sureShare(analysis.review, txns.length)}
             detail={analysis.review ? `${analysis.review.toLocaleString()} to check` : 'Nothing left to check'}
-            hint="The share of transactions whose category the on-device model picked with at least 60% confidence, plus every one that follows your own corrections. This is not the same as accuracy: on merchants it has never seen, the model is right about two times in three, which is why the rest are listed to check."
+            hint={`The share of transactions whose category the on-device model picked with at least 60% calibrated confidence, plus every one that follows your own corrections. This is not the same as accuracy: in a held-out test on merchants it had never seen, the model was right ${Math.round(evaluation.unseen.accuracy * 100)}% of the time overall and ${Math.round(evaluation.acceptedAccuracy * 100)}% of the time on the lines it was sure of, which is why the rest are listed to check.`}
           />
         </div>
       </div>

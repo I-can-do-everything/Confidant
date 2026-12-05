@@ -1,0 +1,1129 @@
+{
+  "generated": "2026-12-05",
+  "split": "merchant groups hashed (FNV-1a, salt \"confidant-eval-v1\") into 6 folds; folds 0-3 development, 4-5 test; at most 8 rows per source, merchant group and label",
+  "reviewThreshold": 0.6,
+  "datasetsChanged": [],
+  "sources": [
+    {
+      "id": "zerabooks",
+      "url": "https://github.com/ZeraBooks/transaction-categorization-benchmark",
+      "licence": "CC BY 4.0 (data), MIT (code)",
+      "kind": "txn"
+    },
+    {
+      "id": "alwaysaditya",
+      "url": "https://github.com/AlwaysAditya/Bank-Statement-Processing-and-Classification-System",
+      "licence": "MIT",
+      "kind": "txn"
+    },
+    {
+      "id": "deepamror",
+      "url": "https://github.com/DeepamRor/Banking-Transaction-Text-Categorization-Dataset",
+      "licence": "Apache-2.0",
+      "kind": "txn"
+    },
+    {
+      "id": "expenseflow",
+      "url": "https://github.com/mar1boroman/ExpenseFlow",
+      "licence": "MIT",
+      "kind": "txn"
+    },
+    {
+      "id": "opencount",
+      "url": "https://github.com/zedensix/opencount",
+      "licence": "MIT",
+      "kind": "dict"
+    },
+    {
+      "id": "athar",
+      "url": "https://github.com/wa1939/athar",
+      "licence": "Apache-2.0",
+      "kind": "dict"
+    },
+    {
+      "id": "spiritslo",
+      "url": "https://github.com/SpiritSLO-UK/HomeAssistant-expenses-analytics",
+      "licence": "Apache-2.0",
+      "kind": "dict"
+    },
+    {
+      "id": "opendash",
+      "url": "https://github.com/mahdi1190/opendash",
+      "licence": "MIT",
+      "kind": "dict"
+    }
+  ],
+  "protocol": "lists",
+  "baseline": {
+    "n": 259,
+    "groups": 111,
+    "accuracy": 0.7645,
+    "macroF1": 0.6402,
+    "accuracyCI": [
+      0.6735,
+      0.84
+    ],
+    "macroF1CI": [
+      0.5215,
+      0.7044
+    ],
+    "perClass": [
+      {
+        "category": "cash",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "category": "dining",
+        "support": 22,
+        "precision": 0.7895,
+        "recall": 0.6818,
+        "f1": 0.7317
+      },
+      {
+        "category": "entertainment",
+        "support": 6,
+        "precision": 0.25,
+        "recall": 0.1667,
+        "f1": 0.2
+      },
+      {
+        "category": "gifts",
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "category": "groceries",
+        "support": 10,
+        "precision": 0.4286,
+        "recall": 0.9,
+        "f1": 0.5806
+      },
+      {
+        "category": "health",
+        "support": 8,
+        "precision": 0.8,
+        "recall": 0.5,
+        "f1": 0.6154
+      },
+      {
+        "category": "housing",
+        "support": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "category": "income",
+        "support": 52,
+        "precision": 0.8197,
+        "recall": 0.9615,
+        "f1": 0.885
+      },
+      {
+        "category": "insurance",
+        "support": 17,
+        "precision": 0.8333,
+        "recall": 0.8824,
+        "f1": 0.8571
+      },
+      {
+        "category": "other",
+        "support": 9,
+        "precision": 1,
+        "recall": 0.4444,
+        "f1": 0.6154
+      },
+      {
+        "category": "shopping",
+        "support": 20,
+        "precision": 0.75,
+        "recall": 0.15,
+        "f1": 0.25
+      },
+      {
+        "category": "subscriptions",
+        "support": 19,
+        "precision": 0.8947,
+        "recall": 0.8947,
+        "f1": 0.8947
+      },
+      {
+        "category": "taxes",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "category": "transfer",
+        "support": 20,
+        "precision": 0.7083,
+        "recall": 0.85,
+        "f1": 0.7727
+      },
+      {
+        "category": "transport",
+        "support": 25,
+        "precision": 0.7931,
+        "recall": 0.92,
+        "f1": 0.8519
+      },
+      {
+        "category": "travel",
+        "support": 19,
+        "precision": 0.875,
+        "recall": 0.7368,
+        "f1": 0.8
+      },
+      {
+        "category": "utilities",
+        "support": 23,
+        "precision": 0.9444,
+        "recall": 0.7391,
+        "f1": 0.8293
+      }
+    ],
+    "confusion": {
+      "labels": [
+        "cash",
+        "dining",
+        "entertainment",
+        "gifts",
+        "groceries",
+        "health",
+        "housing",
+        "income",
+        "insurance",
+        "other",
+        "shopping",
+        "subscriptions",
+        "taxes",
+        "transfer",
+        "transport",
+        "travel",
+        "utilities"
+      ],
+      "matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          0,
+          2,
+          1,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          15,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          3,
+          9,
+          0,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          17,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          17,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          23,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          17
+        ]
+      ]
+    },
+    "ece": 0.0768,
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 0,
+        "meanConfidence": 0,
+        "accuracy": 0
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "n": 4,
+        "meanConfidence": 0.1431,
+        "accuracy": 0
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.3,
+        "n": 10,
+        "meanConfidence": 0.2764,
+        "accuracy": 0.1
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 9,
+        "meanConfidence": 0.3505,
+        "accuracy": 0
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 9,
+        "meanConfidence": 0.453,
+        "accuracy": 0.4444
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 24,
+        "meanConfidence": 0.5529,
+        "accuracy": 0.4167
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 9,
+        "meanConfidence": 0.6513,
+        "accuracy": 0.7778
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.8,
+        "n": 15,
+        "meanConfidence": 0.7595,
+        "accuracy": 0.6
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 15,
+        "meanConfidence": 0.8571,
+        "accuracy": 0.6
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 164,
+        "meanConfidence": 0.9858,
+        "accuracy": 0.9634
+      }
+    ],
+    "review": {
+      "threshold": 0.6,
+      "flagged": 0.2162,
+      "acceptedAccuracy": 0.9015,
+      "errorsCaught": 0.6721
+    },
+    "bySource": {
+      "alwaysaditya": {
+        "n": 118,
+        "accuracy": 0.661
+      },
+      "deepamror": {
+        "n": 8,
+        "accuracy": 0.5
+      },
+      "expenseflow": {
+        "n": 22,
+        "accuracy": 0.8182
+      },
+      "zerabooks": {
+        "n": 111,
+        "accuracy": 0.8829
+      }
+    }
+  },
+  "model": {
+    "n": 259,
+    "groups": 111,
+    "accuracy": 0.888,
+    "macroF1": 0.8528,
+    "accuracyCI": [
+      0.8084,
+      0.9472
+    ],
+    "macroF1CI": [
+      0.7228,
+      0.9061
+    ],
+    "perClass": [
+      {
+        "category": "cash",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "category": "dining",
+        "support": 22,
+        "precision": 0.95,
+        "recall": 0.8636,
+        "f1": 0.9048
+      },
+      {
+        "category": "entertainment",
+        "support": 6,
+        "precision": 1,
+        "recall": 0.1667,
+        "f1": 0.2857
+      },
+      {
+        "category": "groceries",
+        "support": 10,
+        "precision": 0.4737,
+        "recall": 0.9,
+        "f1": 0.6207
+      },
+      {
+        "category": "health",
+        "support": 8,
+        "precision": 1,
+        "recall": 0.875,
+        "f1": 0.9333
+      },
+      {
+        "category": "income",
+        "support": 52,
+        "precision": 0.9107,
+        "recall": 0.9808,
+        "f1": 0.9444
+      },
+      {
+        "category": "insurance",
+        "support": 17,
+        "precision": 0.9412,
+        "recall": 0.9412,
+        "f1": 0.9412
+      },
+      {
+        "category": "other",
+        "support": 9,
+        "precision": 1,
+        "recall": 0.8889,
+        "f1": 0.9412
+      },
+      {
+        "category": "shopping",
+        "support": 20,
+        "precision": 0.8182,
+        "recall": 0.45,
+        "f1": 0.5806
+      },
+      {
+        "category": "subscriptions",
+        "support": 19,
+        "precision": 0.9474,
+        "recall": 0.9474,
+        "f1": 0.9474
+      },
+      {
+        "category": "taxes",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "category": "transfer",
+        "support": 20,
+        "precision": 0.8696,
+        "recall": 1,
+        "f1": 0.9302
+      },
+      {
+        "category": "transport",
+        "support": 25,
+        "precision": 0.9259,
+        "recall": 1,
+        "f1": 0.9615
+      },
+      {
+        "category": "travel",
+        "support": 19,
+        "precision": 0.8889,
+        "recall": 0.8421,
+        "f1": 0.8649
+      },
+      {
+        "category": "utilities",
+        "support": 23,
+        "precision": 0.9167,
+        "recall": 0.9565,
+        "f1": 0.9362
+      }
+    ],
+    "confusion": {
+      "labels": [
+        "cash",
+        "dining",
+        "entertainment",
+        "groceries",
+        "health",
+        "income",
+        "insurance",
+        "other",
+        "shopping",
+        "subscriptions",
+        "taxes",
+        "transfer",
+        "transport",
+        "travel",
+        "utilities"
+      ],
+      "matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          19,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          51,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          10,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          16,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          22
+        ]
+      ]
+    },
+    "ece": 0.0648,
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 0,
+        "meanConfidence": 0,
+        "accuracy": 0
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "n": 0,
+        "meanConfidence": 0,
+        "accuracy": 0
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.3,
+        "n": 8,
+        "meanConfidence": 0.2502,
+        "accuracy": 0.25
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 7,
+        "meanConfidence": 0.3545,
+        "accuracy": 0.5714
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 9,
+        "meanConfidence": 0.466,
+        "accuracy": 0.2222
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 21,
+        "meanConfidence": 0.5386,
+        "accuracy": 0.6667
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 9,
+        "meanConfidence": 0.641,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.8,
+        "n": 18,
+        "meanConfidence": 0.7652,
+        "accuracy": 0.8333
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 24,
+        "meanConfidence": 0.861,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 163,
+        "meanConfidence": 0.9658,
+        "accuracy": 0.9816
+      }
+    ],
+    "review": {
+      "threshold": 0.6,
+      "flagged": 0.1737,
+      "acceptedAccuracy": 0.972,
+      "errorsCaught": 0.7931
+    },
+    "bySource": {
+      "alwaysaditya": {
+        "n": 118,
+        "accuracy": 0.8729
+      },
+      "deepamror": {
+        "n": 8,
+        "accuracy": 0.625
+      },
+      "expenseflow": {
+        "n": 22,
+        "accuracy": 1
+      },
+      "zerabooks": {
+        "n": 111,
+        "accuracy": 0.9009
+      }
+    }
+  }
+}

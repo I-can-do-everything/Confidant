@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CodeXml, FlaskConical, Lock } from 'lucide-react';
-import { Categorizer, crossValidate } from '../core/classifier';
+import { Categorizer } from '../core/classifier';
+import evaluation from '../core/evaluation.json';
 import { CATEGORY_MAP } from '../core/categories';
 import { analyzeFile, extractTransactions } from '../core/csv';
 import { generateDemoCsv } from '../core/demo';
@@ -64,25 +65,11 @@ function useSample() {
   return s;
 }
 
-function useAccuracy() {
-  const [acc, setAcc] = useState<number | null>(null);
-  useEffect(() => {
-    let live = true;
-    whenIdle(() => {
-      const cv = crossValidate(5);
-      if (live) setAcc(cv.accuracy);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return acc;
-}
+const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export default function Landing() {
   const sample = useSample();
-  const acc = useAccuracy();
-  const accText = acc == null ? 'roughly two thirds' : `${Math.round(acc * 100)}%`;
+  const ev = evaluation;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -195,12 +182,14 @@ export default function Landing() {
               <div className="space-y-4 text-ink-2">
                 <h3 className="text-base">How the numbers are made</h3>
                 <p>
-                  Categories come from a multinomial Naive Bayes classifier trained in your browser on a built-in set of labelled merchant descriptions. It looks at the words in each description, character fragments of the cleaned-up merchant name, the size of the amount and whether money went in or out. On merchant names it has never seen, it picks the right one of 20 categories{' '}
-                  <span className="num font-medium text-ink" aria-live="polite">
-                    {accText}
-                  </span>{' '}
-                  of the time in a five-fold cross-validation, against 5% for guessing.{' '}
-                  {acc != null && 'That figure was computed by your browser when this page loaded.'}
+                  Categories come from a multinomial Naive Bayes classifier trained in your browser on a built-in list of merchant names and about 1,900 labelled bank lines and merchant keywords from public datasets in several countries and languages. It looks at the words in each description, the cleaned-up merchant name and its character fragments, the size of the amount and whether money went in or out. We tested it on{' '}
+                  <span className="num">{ev.testRows}</span> bank lines from <span className="num">{ev.testMerchants}</span> merchants that were kept out of its training. When the merchant was new to it, it picked the right one of 20 categories{' '}
+                  <span className="num font-medium text-ink">{pct(ev.unseen.accuracy)}</span> of the time (95% interval {pct(ev.unseen.ci[0])} to {pct(ev.unseen.ci[1])}; the previous version managed {pct(ev.unseen.baseline)}), and{' '}
+                  <span className="num font-medium text-ink">{pct(ev.withLists.accuracy)}</span> when well-known merchants were on its built-in lists. Guessing would get 5%. The confidence it shows is calibrated on held-out data, so the lines it is unsure of go to a list for you to check; in the test the rest were right {pct(ev.acceptedAccuracy)} of the time. The data, the method and every number are in the{' '}
+                  <a href={`${REPO_URL}/blob/main/docs/EVALUATION.md`} target="_blank" rel="noreferrer" className="font-medium text-ink underline decoration-line-strong hover:decoration-accent">
+                    evaluation notes
+                  </a>
+                  .
                 </p>
                 <p>
                   Recurring payments are found by measuring the gaps between charges from the same merchant and keeping cadences that explain most of them, from weekly to yearly. Alerts come from simple, explainable rules: identical charges close together, fee keywords, amounts far above what you usually pay a merchant (a robust z-score on log amounts) and large first charges from new merchants.

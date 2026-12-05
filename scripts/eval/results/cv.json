@@ -1,0 +1,238 @@
+{
+  "generated": "2026-12-05",
+  "split": "merchant groups hashed (FNV-1a, salt \"confidant-eval-v1\") into 6 folds; folds 0-3 development, 4-5 test; at most 8 rows per source, merchant group and label",
+  "reviewThreshold": 0.6,
+  "datasetsChanged": [],
+  "sources": [
+    {
+      "id": "zerabooks",
+      "url": "https://github.com/ZeraBooks/transaction-categorization-benchmark",
+      "licence": "CC BY 4.0 (data), MIT (code)",
+      "kind": "txn"
+    },
+    {
+      "id": "alwaysaditya",
+      "url": "https://github.com/AlwaysAditya/Bank-Statement-Processing-and-Classification-System",
+      "licence": "MIT",
+      "kind": "txn"
+    },
+    {
+      "id": "deepamror",
+      "url": "https://github.com/DeepamRor/Banking-Transaction-Text-Categorization-Dataset",
+      "licence": "Apache-2.0",
+      "kind": "txn"
+    },
+    {
+      "id": "expenseflow",
+      "url": "https://github.com/mar1boroman/ExpenseFlow",
+      "licence": "MIT",
+      "kind": "txn"
+    },
+    {
+      "id": "opencount",
+      "url": "https://github.com/zedensix/opencount",
+      "licence": "MIT",
+      "kind": "dict"
+    },
+    {
+      "id": "athar",
+      "url": "https://github.com/wa1939/athar",
+      "licence": "Apache-2.0",
+      "kind": "dict"
+    },
+    {
+      "id": "spiritslo",
+      "url": "https://github.com/SpiritSLO-UK/HomeAssistant-expenses-analytics",
+      "licence": "Apache-2.0",
+      "kind": "dict"
+    },
+    {
+      "id": "opendash",
+      "url": "https://github.com/mahdi1190/opendash",
+      "licence": "MIT",
+      "kind": "dict"
+    }
+  ],
+  "candidates": {
+    "v1: Naive Bayes, seed list only (shipped baseline)": {
+      "raw": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.5412,
+        "accuracyCI": [
+          0.4706,
+          0.6213
+        ],
+        "macroF1": 0.4479,
+        "macroF1CI": [
+          0.3394,
+          0.4956
+        ],
+        "ece": 0.1479,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.4309,
+          "acceptedAccuracy": 0.75,
+          "errorsCaught": 0.6899
+        }
+      },
+      "calibrated": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.5412,
+        "accuracyCI": [
+          0.4706,
+          0.6213
+        ],
+        "macroF1": 0.4479,
+        "macroF1CI": [
+          0.3394,
+          0.4956
+        ],
+        "ece": 0.0809,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.5931,
+          "acceptedAccuracy": 0.866,
+          "errorsCaught": 0.8812
+        }
+      },
+      "seconds": 0.152
+    },
+    "v1 model + new training data": {
+      "raw": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6356,
+        "accuracyCI": [
+          0.5656,
+          0.7061
+        ],
+        "macroF1": 0.5417,
+        "macroF1CI": [
+          0.453,
+          0.6201
+        ],
+        "ece": 0.1853,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.2207,
+          "acceptedAccuracy": 0.7338,
+          "errorsCaught": 0.4307
+        }
+      },
+      "calibrated": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6356,
+        "accuracyCI": [
+          0.5656,
+          0.7061
+        ],
+        "macroF1": 0.5417,
+        "macroF1CI": [
+          0.453,
+          0.6201
+        ],
+        "ece": 0.0619,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.4721,
+          "acceptedAccuracy": 0.8766,
+          "errorsCaught": 0.8212
+        }
+      },
+      "seconds": 0.224
+    },
+    "v2: Naive Bayes, new features and data (raw confidence)": {
+      "raw": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6835,
+        "accuracyCI": [
+          0.6097,
+          0.7604
+        ],
+        "macroF1": 0.5866,
+        "macroF1CI": [
+          0.4993,
+          0.6802
+        ],
+        "ece": 0.0703,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.3378,
+          "acceptedAccuracy": 0.8434,
+          "errorsCaught": 0.6723
+        }
+      },
+      "calibrated": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6835,
+        "accuracyCI": [
+          0.6097,
+          0.7604
+        ],
+        "macroF1": 0.5866,
+        "macroF1CI": [
+          0.4993,
+          0.6802
+        ],
+        "ece": 0.051,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.3803,
+          "acceptedAccuracy": 0.8541,
+          "errorsCaught": 0.7143
+        }
+      },
+      "seconds": 0.272
+    },
+    "logistic regression, same features + word 4-grams": {
+      "raw": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6915,
+        "accuracyCI": [
+          0.6167,
+          0.7672
+        ],
+        "macroF1": 0.5987,
+        "macroF1CI": [
+          0.5241,
+          0.7012
+        ],
+        "ece": 0.1368,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.5133,
+          "acceptedAccuracy": 0.9481,
+          "errorsCaught": 0.9181
+        }
+      },
+      "calibrated": {
+        "n": 752,
+        "groups": 256,
+        "accuracy": 0.6915,
+        "accuracyCI": [
+          0.6167,
+          0.7672
+        ],
+        "macroF1": 0.5987,
+        "macroF1CI": [
+          0.5241,
+          0.7012
+        ],
+        "ece": 0.0764,
+        "review": {
+          "threshold": 0.6,
+          "flagged": 0.3816,
+          "acceptedAccuracy": 0.9075,
+          "errorsCaught": 0.8147
+        }
+      },
+      "seconds": 3.51
+    }
+  }
+}

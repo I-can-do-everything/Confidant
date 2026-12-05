@@ -7,6 +7,9 @@
 import { MAX_DESCRIPTION } from './types';
 
 const PREFIXES = [
+  // Wells Fargo style "PURCHASE AUTHORIZED ON 07/19", Bank of America style "SIGNATURE POS DEBIT"
+  /^(purchase\s+)?authorized\s+on\s+\d{1,2}[/-]\d{1,2}\s+/i,
+  /^signature\s+/i,
   /^(pos|debit|credit|card|dep|visa|mc|mastercard|purchase|recurring|chkcard|checkcard|dbt|crd|pmt|payment|ach|eft|electronic|online|mobile|web|bill|preauthorized|pre-authorized|direct|withdrawal|deposit|transfer|xfer|trx|txn|ppd|ccd|web id|id)\b[\s:*#-]*/i,
   /^(sq|sqc|tst|sp|py|pp|paypal|apple pay|google pay|gpay|ext|in|dd|so|bp)\s*\*\s*/i,
   /^\d{2}[/-]\d{2}([/-]\d{2,4})?\s+/,
@@ -83,6 +86,7 @@ export function normalizeMerchant(description: string): string {
   s = s
     .replace(/\bhttps?:\/\/\S+/gi, '')
     .replace(/\b(WWW\.)?([A-Z0-9-]+)\.(COM|NET|ORG|IO|CO|US)\b\S*/g, '$2')
+    .replace(/\*\s*([A-Z0-9]{6,})\b/g, (m, ref: string) => (/\d/.test(ref) || (ref.match(/[AEIOU]/g)?.length ?? 0) <= 1 ? ' ' : m)) // "CANVA* DDPAZXFZ"
     .replace(/\*\S*/g, ' ') // reference after asterisk: "SPOTIFY*P1234"
     .replace(/#\s*\d+/g, ' ') // store numbers
     .replace(/\b\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?\b/g, ' ') // dates
@@ -94,9 +98,11 @@ export function normalizeMerchant(description: string): string {
     .replace(new RegExp(`\\s(${STATES})\\s*$`), ' ')
     .replace(/[^A-Z&+ ]/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/ CARD$/, ''); // "STAPLES 30955 CARD 8919"
   // drop a trailing city when there are still many words left
-  let words = s.split(' ').filter(Boolean);
+  // after the first word, letter-only reference codes ("ETSY BBCQXLDY"): long and almost without vowels
+  let words = s.split(' ').filter((w, i) => w && (i === 0 || w.length < 7 || (w.match(/[AEIOU]/g)?.length ?? 0) > 1));
   words = words.filter((w, i) => w !== words[i - 1]); // "COURSERA COURSERA"
   if (words.length > 3) words = words.slice(0, 3);
   while (words.length > 1 && /^(OF|THE|DE|DA|DEL|LA|AND|FOR|&|AT|IN)$/.test(words[words.length - 1])) words.pop();
@@ -104,22 +110,38 @@ export function normalizeMerchant(description: string): string {
   return s || description.slice(0, 24).toUpperCase().trim();
 }
 
-/** Tokens used as ML features: words of the merchant + char trigrams. */
-export function featureTokens(description: string, merchant: string, amount: number): string[] {
-  const words = (description + ' ' + merchant)
+/** Bank wrappers that say how a card was used, not where. */
+const WRAPPERS = /\b(purchase authorized on|debit card purchase|card purchase|signature pos debit|pos debit|pos purchase|checkcard|recurring payment|ach debit|ach credit)\b/g;
+const STOPWORDS = new Set('the of and on at to for from with in by an'.split(' '));
+/** Words that appear across every category; they count for less. */
+const GENERIC = new Set('payment payments purchase order bill online card debit credit pos store shop paid pay pmt ach web www com inc llc ltd co corp us usa'.split(' '));
+
+export const FEATURE_WEIGHTS = { word: 1, generic: 0.3, merchant: 2, trigram: 0.15, sign: 1.5, amount: 0.6 };
+
+/**
+ * Weighted features for the categorizer: the words of the description (bank
+ * wrappers, numbers and stop words removed), the cleaned merchant name, its
+ * character trigrams, and, when the amount is known, its direction and size.
+ * Each feature appears once, with the weight it carries at prediction time.
+ */
+export function features(description: string, merchant: string, amount: number | null): [string, number][] {
+  const out = new Map<string, number>();
+  const add = (k: string, w: number) => out.set(k, Math.max(out.get(k) ?? 0, w));
+  const words = description
+    .slice(0, MAX_DESCRIPTION)
     .toLowerCase()
-    .replace(/[^a-z& ]/g, ' ')
+    .replace(WRAPPERS, ' ')
+    .replace(/[^a-z&\u00c0-\u024f0-9 ]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 1);
-  const toks = new Set<string>();
-  for (const w of words) toks.add(`w:${w}`);
+    .filter((w) => w.length > 1 && !/\d/.test(w) && !STOPWORDS.has(w));
+  for (const w of words) add(`w:${w}`, GENERIC.has(w) ? FEATURE_WEIGHTS.generic : FEATURE_WEIGHTS.word);
+  add(`m:${merchant}`, FEATURE_WEIGHTS.merchant);
   const m = ` ${merchant.toLowerCase()} `;
-  for (let i = 0; i < m.length - 2; i++) toks.add(`c:${m.slice(i, i + 3)}`);
-  toks.add(`merchant:${merchant}`);
-  // amount buckets help separate e.g. rent from coffee
-  const a = Math.abs(amount);
-  toks.add(`sign:${amount >= 0 ? 'in' : 'out'}`);
-  toks.add(`amt:${a < 10 ? 'xs' : a < 40 ? 's' : a < 150 ? 'm' : a < 600 ? 'l' : a < 2000 ? 'xl' : 'xxl'}`);
-  if (Math.abs(a - Math.round(a)) < 0.001 && a >= 100) toks.add('amt:round');
-  return [...toks];
+  for (let i = 0; i + 3 <= m.length; i++) add(`c:${m.slice(i, i + 3)}`, FEATURE_WEIGHTS.trigram);
+  if (amount !== null && Number.isFinite(amount)) {
+    const a = Math.abs(amount);
+    add(`sign:${amount >= 0 ? 'in' : 'out'}`, FEATURE_WEIGHTS.sign);
+    add(`amt:${a < 10 ? 'xs' : a < 40 ? 's' : a < 150 ? 'm' : a < 600 ? 'l' : a < 2000 ? 'xl' : 'xxl'}`, FEATURE_WEIGHTS.amount);
+  }
+  return [...out];
 }
