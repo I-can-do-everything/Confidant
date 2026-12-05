@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, FileKey2, KeyRound, LoaderCircle, X } from 'lucide-react';
-import { BACKUP_EXTENSION, MIN_PASSPHRASE, decryptBackup, encryptBackup, passphraseStrength } from '../core/backup';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Eye, EyeOff, FileKey2, KeyRound, LoaderCircle } from 'lucide-react';
+import { BACKUP_EXTENSION, BACKUP_LIMITS, MIN_PASSPHRASE, decryptBackup, encryptBackup, passphraseStrength } from '../core/backup';
 import { dayISO } from '../core/types';
 import { fromBackup, type LedgerState } from '../lib/store';
-import { Button, Field, inputCls } from './ui';
+import { Button, Dialog, Field, Notice, Segmented, inputCls } from './ui';
 
 export type BackupMode = 'save' | 'restore';
 
 const STRENGTH = [
-  { label: 'Too short', color: '#dc3c3d' },
-  { label: 'Fair', color: '#d28e05' },
-  { label: 'Good', color: '#00a888' },
-  { label: 'Strong', color: '#0aac23' },
+  { label: 'Too short', bar: 'bg-bad' },
+  { label: 'Fair', bar: 'bg-warn' },
+  { label: 'Good', bar: 'bg-good' },
+  { label: 'Strong', bar: 'bg-good' },
 ];
 
 export function BackupDialog({
@@ -33,17 +33,32 @@ export function BackupDialog({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-
+  const passRef = useRef<HTMLInputElement>(null);
+  const reasonId = useId();
+  // Closing the dialog during a restore abandons it: a result that arrives later is ignored.
+  const alive = useRef(true);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  // After an error, put focus back in the passphrase field so it can be corrected straight away.
+  useEffect(() => {
+    if (!error || !passRef.current) return;
+    passRef.current.focus();
+    passRef.current.select();
+  }, [error]);
 
   const strength = passphraseStrength(pass);
+  const mismatch = confirm.length > 0 && confirm !== pass;
   const canSave = pass.length >= MIN_PASSPHRASE && pass === confirm && !busy;
-  const canRestore = !!file && pass.length > 0 && !busy;
+  const canRestore = !!file && pass.length > 0 && (!hasData || confirmReplace);
+  const saveReason =
+    pass.length < MIN_PASSPHRASE ? `Use a passphrase of at least ${MIN_PASSPHRASE} characters.` : pass !== confirm ? 'Type the same passphrase in both boxes.' : '';
+  const restoreReason = !file ? 'Choose a backup file.' : !pass ? 'Enter the passphrase used to create it.' : hasData && !confirmReplace ? 'Confirm that the data in this browser may be replaced.' : '';
 
   const save = async () => {
     setBusy(true);
@@ -64,19 +79,23 @@ export function BackupDialog({
 
   const restore = async () => {
     if (!file) return;
-    if (hasData && !window.confirm('Restoring replaces the transactions, corrections and budgets in this browser. Continue?')) return;
     setBusy(true);
     setError(null);
     try {
+      if (file.size > BACKUP_LIMITS.maxFileBytes) throw new Error(`This file is ${(file.size / 1024 / 1024).toFixed(0)} MB, far larger than a Confidant backup can be, so it was not opened.`);
       const { payload, created } = await decryptBackup(await file.text(), pass);
       const next = fromBackup(payload);
       if (!next) throw new Error('The backup opened, but its contents are not valid Confidant data.');
+      if (!alive.current) return;
       onRestore(next, created);
       onClose();
     } catch (e) {
-      setError((e as Error).message);
+      if (!alive.current) return;
+      // Messages written for people pass through; raw engine errors do not.
+      const msg = (e as Error).message;
+      setError(/^(This|The|Wrong|Use)\b/.test(msg) ? msg : 'This backup could not be read. It may be damaged, or it was not made by Confidant.');
     } finally {
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
   };
 
@@ -87,101 +106,143 @@ export function BackupDialog({
     setError(null);
   };
 
-  const passInput = (value: string, set: (v: string) => void, label: string, auto: string) => (
+  const passInput = (value: string, set: (v: string) => void, label: string, auto: string, invalid = false, ref?: React.Ref<HTMLInputElement>) => (
     <Field label={label}>
-      <div className="relative">
-        <input type={show ? 'text' : 'password'} autoComplete={auto} value={value} onChange={(e) => set(e.target.value)} className={`${inputCls} pr-9`} />
-        <button type="button" onClick={() => setShow(!show)} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink" aria-label={show ? 'Hide passphrase' : 'Show passphrase'}>
-          {show ? <EyeOff size={14} /> : <Eye size={14} />}
+      <span className="relative block">
+        <input
+          ref={ref}
+          type={show ? 'text' : 'password'}
+          autoComplete={auto}
+          value={value}
+          onChange={(e) => set(e.target.value)}
+          aria-invalid={invalid || undefined}
+          className={`${inputCls} pr-10 ${invalid ? 'border-bad' : ''}`}
+        />
+        <button
+          type="button"
+          onClick={() => setShow(!show)}
+          className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 hover:text-ink"
+          aria-label={show ? 'Hide passphrase' : 'Show passphrase'}
+          aria-pressed={show}
+        >
+          {show ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
         </button>
-      </div>
+      </span>
     </Field>
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="backup-title" className="w-full max-w-md rounded-2xl border border-line bg-panel p-5 shadow-2xl">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-lg bg-s3/15 p-2 text-s3">
-              <KeyRound size={16} />
+    <Dialog title="Encrypted backup" description="Move your data to another device, or keep a safe copy, without any server involved." onClose={onClose} locked={busy && mode === 'save'}>
+      <Segmented
+        label="Backup action"
+        size="md"
+        value={mode}
+        onChange={switchTo}
+        fill
+        options={[
+          { value: 'save', label: 'Create a backup', disabled: !hasData, title: hasData ? undefined : 'There is no imported data to back up yet' },
+          { value: 'restore', label: 'Restore' },
+        ]}
+      />
+
+      {mode === 'save' ? (
+        <form
+          className="mt-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canSave) void save();
+          }}
+        >
+          <p className="text-sm text-ink-2">
+            All {state.txns.length.toLocaleString()} transactions, your corrections and your budgets go into one file, encrypted with AES-256 under a key derived from your passphrase. You can keep that file anywhere, such as a cloud drive, a USB stick or an email to yourself.
+          </p>
+          {passInput(pass, setPass, 'Passphrase', 'new-password', false, passRef)}
+          <div className="flex items-center gap-3">
+            <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className={`h-1.5 rounded-full ${pass && i <= strength ? STRENGTH[strength].bar : 'bg-surface-2 ring-1 ring-line ring-inset'}`} />
+              ))}
+            </div>
+            <span className="w-28 text-right text-xs text-ink-2" aria-live="polite">
+              {pass ? `Strength: ${STRENGTH[strength].label.toLowerCase()}` : `${MIN_PASSPHRASE} characters or more`}
             </span>
-            <div>
-              <h2 id="backup-title" className="font-medium text-ink">
-                Encrypted backup
-              </h2>
-              <p className="text-xs text-ink-2">Move your data to another device, privately.</p>
-            </div>
           </div>
-          <button onClick={onClose} disabled={busy} className="text-ink-3 hover:text-ink" aria-label="Close">
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 rounded-lg border border-line bg-bg p-0.5 text-sm" role="tablist">
-          {(['save', 'restore'] as const).map((m) => (
+          {passInput(confirm, setConfirm, 'Repeat the passphrase', 'new-password', mismatch)}
+          {mismatch && (
+            <p className="text-sm text-bad" role="alert">
+              The two passphrases do not match yet.
+            </p>
+          )}
+          <Notice tone="warn">There is no reset. If you forget the passphrase, nobody can open the backup, including the people who wrote this app.</Notice>
+          <Button type="submit" variant="primary" disabled={!canSave} className="w-full" aria-describedby={saveReason ? reasonId : undefined}>
+            {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <FileKey2 size={15} aria-hidden />}
+            {busy ? 'Encrypting…' : 'Download encrypted backup'}
+          </Button>
+          {saveReason && !busy && (
+            <p id={reasonId} className="text-center text-xs text-ink-3">
+              {saveReason}
+            </p>
+          )}
+        </form>
+      ) : (
+        <form
+          className="mt-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canRestore && !busy) void restore();
+          }}
+        >
+          <div>
+            <span className="mb-1 block text-sm font-medium text-ink-2">Backup file</span>
             <button
-              key={m}
-              role="tab"
-              aria-selected={mode === m}
-              disabled={m === 'save' && !hasData}
-              onClick={() => switchTo(m)}
-              className={`rounded-md py-1.5 transition disabled:opacity-40 ${mode === m ? 'bg-panel-2 text-ink' : 'text-ink-2 hover:text-ink'}`}
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="flex min-h-11 w-full items-center gap-2 rounded-md border border-dashed border-line-strong px-3 text-left text-sm text-ink hover:border-accent"
             >
-              {m === 'save' ? 'Create backup' : 'Restore'}
-            </button>
-          ))}
-        </div>
-
-        {mode === 'save' ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-xs text-ink-2">
-              Saves all {state.txns.length.toLocaleString()} transactions, your corrections and budgets in one file, encrypted with AES-256 using a key derived from your passphrase. Keep the file anywhere: cloud drive, USB stick, email to yourself.
-            </p>
-            {passInput(pass, setPass, 'Passphrase', 'new-password')}
-            <div className="flex items-center gap-2">
-              <div className="grid flex-1 grid-cols-4 gap-1">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-1 rounded-full" style={{ background: pass && i <= strength ? STRENGTH[strength].color : '#2c2c2c' }} />
-                ))}
-              </div>
-              <span className="w-16 text-right text-[11px] text-ink-2">{pass ? STRENGTH[strength].label : `${MIN_PASSPHRASE}+ chars`}</span>
-            </div>
-            {passInput(confirm, setConfirm, 'Repeat passphrase', 'new-password')}
-            {confirm && confirm !== pass && <p className="text-xs text-[#eb6263]">The passphrases don't match.</p>}
-            <p className="rounded-lg border border-s4/30 bg-s4/5 p-2.5 text-xs text-ink-2">
-              There is no reset. If you forget the passphrase, nobody can open the backup, including the people who wrote this app.
-            </p>
-            <Button variant="primary" onClick={save} disabled={!canSave} className="w-full">
-              {busy ? <LoaderCircle size={14} className="animate-spin" /> : <FileKey2 size={14} />} Download encrypted backup
-            </Button>
-          </div>
-        ) : (
-          <div className="mt-4 space-y-3">
-            <button onClick={() => fileInput.current?.click()} className="flex w-full items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-left text-sm text-ink-2 hover:border-ink-3 hover:text-ink">
-              <FileKey2 size={16} className="shrink-0 text-s3" />
-              <span className="truncate">{file ? file.name : `Choose a ${BACKUP_EXTENSION} backup file`}</span>
+              <FileKey2 size={16} className="shrink-0 text-accent" aria-hidden />
+              <span className="truncate">{file ? file.name : `Choose a ${BACKUP_EXTENSION} file`}</span>
             </button>
             <input
               ref={fileInput}
               type="file"
               accept={`${BACKUP_EXTENSION},application/json,application/octet-stream`}
-              className="hidden"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
               onChange={(e) => {
                 setFile(e.target.files?.[0] ?? null);
                 setError(null);
                 e.target.value = '';
               }}
             />
-            {passInput(pass, setPass, 'Passphrase', 'current-password')}
-            {hasData && <p className="text-xs text-ink-2">Restoring replaces what is stored in this browser now.</p>}
-            <Button variant="primary" onClick={restore} disabled={!canRestore} className="w-full">
-              {busy ? <LoaderCircle size={14} className="animate-spin" /> : <KeyRound size={14} />} Decrypt and restore
-            </Button>
           </div>
+          {passInput(pass, setPass, 'Passphrase', 'current-password', false, passRef)}
+          {hasData && (
+            <label className="flex items-start gap-2 text-sm text-ink">
+              <input type="checkbox" checked={confirmReplace} onChange={(e) => setConfirmReplace(e.target.checked)} className="mt-1 h-4 w-4" />
+              Replace the {state.txns.length.toLocaleString()} transactions, corrections and budgets currently in this browser.
+            </label>
+          )}
+          {/* aria-disabled while busy keeps focus on the button instead of dropping it to the page. */}
+          <Button type="submit" variant="primary" disabled={!canRestore} aria-disabled={busy || undefined} className={`w-full ${busy ? 'cursor-progress opacity-70' : ''}`} aria-describedby={restoreReason ? reasonId : undefined}>
+            {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <KeyRound size={15} aria-hidden />}
+            {busy ? 'Decrypting…' : 'Decrypt and restore'}
+          </Button>
+          {busy && <p className="text-center text-xs text-ink-3">Closing this dialog cancels the restore.</p>}
+          {restoreReason && !busy && (
+            <p id={reasonId} className="text-center text-xs text-ink-3">
+              {restoreReason}
+            </p>
+          )}
+        </form>
+      )}
+      <div role="alert" className="empty:hidden">
+        {error && (
+          <Notice tone="bad" className="mt-3">
+            {error}
+          </Notice>
         )}
-        {error && <p className="mt-3 text-xs text-[#eb6263]">{error}</p>}
       </div>
-    </div>
+    </Dialog>
   );
 }

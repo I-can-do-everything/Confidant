@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, BrainCircuit, CalendarClock, Code2, Download, FileUp, FlaskConical, KeyRound, LayoutDashboard, ListChecks, Lock, PiggyBank, Repeat, ShieldCheck, Trash2, X } from 'lucide-react';
-import { Categorizer, crossValidate } from './core/classifier';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, CodeXml, Download, FileUp, FlaskConical, KeyRound, LayoutDashboard, ListChecks, LoaderCircle, PiggyBank, Repeat, Settings2, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
+import { Categorizer } from './core/classifier';
 import { CATEGORY_MAP } from './core/categories';
 import { analyzeFile, extractTransactions, type RawTxn } from './core/csv';
 import { generateDemoCsv } from './core/demo';
@@ -9,86 +9,251 @@ import { buildTxns, mergeTxns, recategorize, toCsv } from './core/pipeline';
 import type { Txn } from './core/types';
 import { analyze } from './lib/analysis';
 import { CURRENCIES, setCurrency } from './lib/format';
-import { EMPTY, useLedger } from './lib/store';
+import { EMPTY, STORAGE_CHARS, charsPerTxn, useLedger } from './lib/store';
 import { Alerts } from './components/Alerts';
 import { BackupDialog, type BackupMode } from './components/BackupDialog';
+import { BuiltBy, REPO_URL, Wordmark } from './components/Brand';
 import { Budgets } from './components/Budgets';
-import { Dashboard } from './components/Dashboard';
-import { DropZone, ImportReview, useFileReader, type Pending } from './components/Importer';
+import { DashboardSkeleton } from './components/DashboardSkeleton';
+import { DropZone, ImportReview, clearSavedPending, loadSavedPending, useFileReader, type Pending } from './components/Importer';
 import { RecurringView } from './components/Recurring';
-import { Transactions, type TxnView } from './components/Transactions';
-import { Button, Tabs } from './components/ui';
-import logo from './logo.svg';
+import { Transactions, type TxnFilter, type TxnView } from './components/Transactions';
+import type { Period } from './components/Dashboard';
+import { Button, ConfirmDialog, Field, Notice, ThemeSwitch, buttonCls, inputCls } from './components/ui';
 
-export const REPO_URL = 'https://github.com/I-can-do-everything/confidant';
+const Dashboard = lazy(() => import('./components/Dashboard'));
 
-type Tab = 'dashboard' | 'transactions' | 'recurring' | 'alerts' | 'budgets' | 'import';
+export { REPO_URL };
+
+const TABS = ['dashboard', 'transactions', 'recurring', 'alerts', 'budgets', 'import'] as const;
+type Tab = (typeof TABS)[number];
+
+const SECTION: Record<Tab, { title: string; lead: string; icon: typeof LayoutDashboard; nav: string }> = {
+  dashboard: { nav: 'Overview', title: 'Overview', icon: LayoutDashboard, lead: 'Where your money came from and where it went, month by month. Transfers between your own accounts and card payments are left out so nothing is counted twice.' },
+  transactions: { nav: 'Transactions', title: 'Transactions', icon: ListChecks, lead: 'Search, filter and correct categories here. When you fix one transaction, Confidant learns that merchant and updates every other transaction from it.' },
+  recurring: { nav: 'Recurring', title: 'Recurring payments', icon: Repeat, lead: 'Subscriptions and bills found by looking for merchants that charge on a regular schedule, with what each one costs you in a year.' },
+  alerts: { nav: 'Alerts', title: 'Alerts', icon: TriangleAlert, lead: 'Charges that fall outside your usual pattern. Each alert explains why it was raised, so you can check it against your bank and dismiss it if it is fine.' },
+  budgets: { nav: 'Budgets', title: 'Budgets', icon: PiggyBank, lead: 'Monthly limits per category, suggested from what you actually spend. For the current month, a marker shows where you are heading at your current pace.' },
+  import: { nav: 'Import', title: 'Import statements', icon: FileUp, lead: 'Add CSV, OFX or QFX exports from your bank or card provider. You will see a preview with the detected columns before anything is saved.' },
+};
+
+const EMPTY_VIEW: TxnView = { query: '', category: '', filter: 'all' };
+const FILTERS: TxnFilter[] = ['all', 'review', 'in', 'out'];
+
+/**
+ * The URL hash holds the section and, for Transactions, the search and filters
+ * (#transactions?q=coffee&cat=dining&show=review), so reloads, Back and shared links keep them.
+ */
+const readHash = (): { tab: Tab; demo: boolean; view: TxnView } => {
+  const [h, q = ''] = window.location.hash.slice(1).split('?');
+  const demo = h === 'demo' || new URLSearchParams(window.location.search).has('demo');
+  const p = new URLSearchParams(q);
+  const show = p.get('show') as TxnFilter | null;
+  const view: TxnView = { query: p.get('q') ?? '', category: CATEGORY_MAP[p.get('cat') ?? ''] ? p.get('cat')! : '', filter: show && FILTERS.includes(show) ? show : 'all' };
+  return { tab: (TABS as readonly string[]).includes(h) ? (h as Tab) : 'dashboard', demo, view };
+};
+
+const hashFor = (tab: Tab, view: TxnView) => {
+  if (tab !== 'transactions') return `#${tab}`;
+  const p = new URLSearchParams();
+  if (view.query) p.set('q', view.query);
+  if (view.category) p.set('cat', view.category);
+  if (view.filter !== 'all') p.set('show', view.filter);
+  const q = p.toString();
+  return `#transactions${q ? `?${q}` : ''}`;
+};
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 export default function App() {
-  const { state, setState, saveError } = useLedger();
+  const { state, setState, saveError, staleNotice, dismissStale } = useLedger();
   setCurrency(state.currency);
-  const [tab, setTab] = useState<Tab>('dashboard');
-  const [view, setView] = useState<TxnView>({ query: '', category: '', filter: 'all' });
-  const [pending, setPending] = useState<Pending[] | null>(null);
+  const [tab, setTabState] = useState<Tab>(() => readHash().tab);
+  const [view, setViewState] = useState<TxnView>(() => (readHash().tab === 'transactions' ? readHash().view : EMPTY_VIEW));
+  const [period, setPeriod] = useState<Period>('12');
+  const [pending, setPending] = useState<Pending[] | null>(() => (readHash().tab === 'import' ? loadSavedPending() : null));
+  const [importError, setImportError] = useState<string | null>(null);
+  const [working, setWorking] = useState<string | null>(null);
+  const [navTick, setNavTick] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
+  const [reading, setReading] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [backup, setBackup] = useState<BackupMode | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const userNav = useRef(false);
 
   const model = useMemo(() => new Categorizer(state.corrections), [state.corrections]);
   const analysis = useMemo(() => analyze(state.txns), [state.txns]);
-  const openAlerts = analysis.anomalies.filter((a) => !state.dismissed.includes(a.id) && a.severity !== 'low').length;
+  // One definition of "open alerts", shared by the nav badge, the Overview card and the Alerts page.
+  const dismissedSet = useMemo(() => new Set(state.dismissed), [state.dismissed]);
+  const openAlerts = analysis.anomalies.filter((a) => !dismissedSet.has(a.id) && a.severity !== 'low').length;
+  const hasData = state.txns.length > 0;
 
-  const flash = (msg: string) => {
+  const flash = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 4500);
-  };
+    // Start the timer after the next paint, so a message raised before heavy work is not gone before anyone sees it.
+    requestAnimationFrame(() => window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 8000));
+  }, []);
 
-  const readFiles = useFileReader((p, errs) => {
-    setErrors(errs);
-    if (p.length) {
-      setPending(p);
-      setTab('import');
+  // Sections live in the URL hash so the back button, reloads and shared links work.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const go = useCallback((t: Tab, nextView?: TxnView) => {
+    userNav.current = true;
+    if (nextView) setViewState(nextView);
+    const target = hashFor(t, nextView ?? viewRef.current);
+    if (window.location.hash !== target) window.location.hash = target.slice(1);
+    else setTabState(t);
+    setNavTick((n) => n + 1);
+  }, []);
+
+  // Search and filters update the URL in place (no history entry per keystroke).
+  const setView = useCallback((v: TxnView) => {
+    setViewState(v);
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hashFor('transactions', v)}`);
+  }, []);
+
+  /** Run heavy work after the browser has painted a "working" message, so the page never looks frozen without a reason. */
+  const later = useCallback((label: string, work: () => void) => {
+    setWorking(label);
+    requestAnimationFrame(() =>
+      window.setTimeout(() => {
+        try {
+          work();
+        } finally {
+          setWorking(null);
+        }
+      }, 0),
+    );
+  }, []);
+
+
+  // After a section change, move focus to its heading so keyboard and screen reader users land in the right place.
+  useEffect(() => {
+    if (tab === 'import' && !pending) {
+      const saved = loadSavedPending();
+      if (saved) setPending(saved);
     }
-  });
+    if (tab !== 'import') setPending(null);
+    if (!userNav.current) return;
+    userNav.current = false;
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+    // pending is read but not a dependency: this runs on navigation only.
+  }, [tab, navTick]);
 
-  const loadDemo = () => {
+  // Keep --header-h in sync with the sticky header so sticky toolbars sit right under it.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const readFiles = useFileReader(
+    (n) => {
+      setReading(n);
+      setErrors([]);
+    },
+    (p, errs) => {
+      setReading(0);
+      setErrors(errs);
+      if (p.length) {
+        setImportError(null);
+        setPending(p);
+        if (tab !== 'import') go('import');
+      }
+    },
+  );
+
+  const loadDemo = useCallback(() => {
     const f = analyzeFile(generateDemoCsv());
     const { txns: raw } = extractTransactions(f.rows, f.mapping);
-    const fresh = new Categorizer();
-    const txns = buildTxns(raw, fresh, 'Sample checking');
+    const txns = buildTxns(raw, new Categorizer(), 'Sample checking');
     const full = fullMonths(monthlySummary(txns), txns);
-    setState({ ...EMPTY, currency: state.currency, txns, demo: true, budgets: suggestBudgets(full) });
-    setTab('dashboard');
+    setState((s) => ({ ...EMPTY, currency: s.currency, txns, demo: true, budgets: suggestBudgets(full) }));
+  }, [setState]);
+
+  // The sample year always opens on the Overview, with focus on its heading, whatever section the URL named.
+  const openDemo = () => {
+    loadDemo();
+    go('dashboard', EMPTY_VIEW);
   };
 
+  // "/app/#demo" (the landing page's secondary action) opens the sample year, but never over real data.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const openDemoFromUrl = useCallback(() => {
+    const s = stateRef.current;
+    if (s.txns.length && !s.demo) flash('Sample data was not loaded because this browser already holds your own transactions.');
+    else if (!s.demo) loadDemo();
+    history.replaceState(null, '', `${window.location.pathname}#dashboard`);
+    setTabState('dashboard');
+  }, [flash, loadDemo]);
+
+  useEffect(() => {
+    if (readHash().demo) openDemoFromUrl();
+    const on = () => {
+      userNav.current = true;
+      const h = readHash();
+      if (h.demo) openDemoFromUrl();
+      else {
+        setTabState(h.tab);
+        if (h.tab === 'transactions') setViewState(h.view);
+        setNavTick((n) => n + 1);
+      }
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, [openDemoFromUrl]);
+
   const doImport = (batches: { raw: RawTxn[]; account: string }[]) => {
-    let txns = state.demo ? [] : state.txns;
-    let added = 0;
-    let dupes = 0;
-    for (const b of batches) {
-      const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined));
-      txns = r.txns;
-      added += r.added;
-      dupes += r.duplicates;
-    }
-    const budgets = state.demo || !Object.keys(state.budgets).length ? suggestBudgets(fullMonths(monthlySummary(txns), txns)) : state.budgets;
-    setState({ ...state, txns, demo: false, budgets, dismissed: state.demo ? [] : state.dismissed, corrections: state.demo ? [] : state.corrections });
-    setPending(null);
-    setTab('dashboard');
-    flash(`Imported ${added} transactions${dupes ? `, skipped ${dupes} already imported` : ''}${state.demo ? '. Sample data removed.' : '.'}`);
+    const rows = batches.reduce((n, b) => n + b.raw.length, 0);
+    setImportError(null);
+    later(`Categorizing ${plural(rows, 'transaction')}…`, () => {
+      try {
+        let txns = state.demo ? [] : state.txns;
+        let added = 0;
+        let dupes = 0;
+        for (const b of batches) {
+          const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined));
+          txns = r.txns;
+          added += r.added;
+          dupes += r.duplicates;
+        }
+        const budgets = state.demo || !Object.keys(state.budgets).length ? suggestBudgets(fullMonths(monthlySummary(txns), txns)) : state.budgets;
+        setState({ ...state, txns, demo: false, budgets, dismissed: state.demo ? [] : state.dismissed, corrections: state.demo ? [] : state.corrections });
+        setPending(null);
+        clearSavedPending();
+        go('dashboard');
+        flash(`Imported ${plural(added, 'transaction')}${dupes ? ` and skipped ${dupes.toLocaleString()} you had already imported` : ''}.${state.demo ? ' The sample data has been removed.' : ''}`);
+      } catch (e) {
+        console.error(e);
+        setImportError(`The import stopped before anything was saved: ${(e as Error).message || 'an unexpected error'}. Your existing data is unchanged. If the file is very large, try importing it in smaller parts.`);
+      }
+    });
   };
 
   const categorize = (t: Txn, category: string) => {
     if (t.category === category && t.source !== 'model') return;
-    const corrections = [...state.corrections.filter((c) => c.merchant !== t.merchant), { merchant: t.merchant, category }];
-    const next = new Categorizer(corrections);
-    const txns = recategorize(
-      state.txns.map((x) => (x.id === t.id ? { ...x, category, confidence: 1, source: 'user' as const } : x)),
-      next,
-    );
-    const same = txns.filter((x) => x.merchant === t.merchant && x.id !== t.id && x.source === 'rule').length;
-    setState({ ...state, corrections, txns });
-    flash(`Learned: ${t.merchant} → ${CATEGORY_MAP[category]?.label}.${same ? ` Updated ${same} other transaction${same > 1 ? 's' : ''} from this merchant.` : ''}`);
+    const confirmOnly = t.category === category;
+    later(confirmOnly ? 'Saving your confirmation…' : 'Updating categories…', () => {
+      const corrections = [...state.corrections.filter((c) => c.merchant !== t.merchant), { merchant: t.merchant, category }];
+      const next = new Categorizer(corrections);
+      const txns = recategorize(
+        state.txns.map((x) => (x.id === t.id ? { ...x, category, confidence: 1, source: 'user' as const } : x)),
+        next,
+      );
+      const same = txns.filter((x) => x.merchant === t.merchant && x.id !== t.id && x.source === 'rule').length;
+      setState({ ...state, corrections, txns });
+      const label = CATEGORY_MAP[category]?.label ?? category;
+      flash(
+        `${t.merchant} ${confirmOnly ? 'is confirmed as' : 'is now filed under'} ${label}.${same ? ` ${plural(same, 'other transaction')} from this merchant ${same === 1 ? 'follows' : 'follow'} it.` : ''}`,
+      );
+    });
   };
 
   const exportCsv = () => {
@@ -96,115 +261,174 @@ export default function App() {
     a.href = URL.createObjectURL(new Blob([toCsv(state.txns, (c) => CATEGORY_MAP[c]?.label ?? c)], { type: 'text/csv' }));
     a.download = 'confidant-transactions.csv';
     a.click();
+    flash(`Downloaded ${plural(state.txns.length, 'transaction')} as confidant-transactions.csv. Text that starts like a spreadsheet formula is saved with a leading apostrophe so it cannot run.`);
   };
 
   const clearAll = () => {
-    if (window.confirm('Delete all transactions, corrections and budgets stored in this browser?')) {
-      setState({ ...EMPTY, currency: state.currency });
-      setTab('dashboard');
-    }
+    setState({ ...EMPTY, currency: state.currency });
+    go('dashboard');
+    flash('Everything stored by Confidant in this browser has been deleted.');
   };
 
-  const hasData = state.txns.length > 0;
+  const S = SECTION[tab];
+  const showOnboarding = !hasData && tab !== 'import';
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3">
-          <button onClick={() => setTab('dashboard')} className="flex items-center gap-3 text-left">
-            <img src={logo} alt="" className="h-9 w-9 drop-shadow-[0_4px_14px_rgba(0,168,136,0.35)]" />
-            <span className="hidden min-[380px]:block">
-              <span className="brand-wordmark block text-[26px]">Confidant</span>
-              <span className="mt-0.5 hidden text-[10px] uppercase tracking-[0.18em] text-ink-3 md:block">Your money, in confidence</span>
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(e) => {
+          // The hash holds the current section, so move focus without touching it.
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-bg">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <a href="/" className="rounded-md" title="About Confidant">
+            <Wordmark size={30} sub="Statements analyzed on this device" compact />
+            <span className="sr-only"> (about this tool)</span>
+          </a>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <ThemeSwitch />
+            <DataMenu
+              currency={state.currency}
+              onCurrency={(currency) => setState({ ...state, currency })}
+              hasData={hasData}
+              isDemo={state.demo}
+              onBackup={() => setBackup('save')}
+              onRestore={() => setBackup('restore')}
+              onExport={exportCsv}
+              onClear={() => setConfirmClear(true)}
+            />
+            <span className="hidden sm:block">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className={`${buttonCls('ghost', 'sm')} w-8 px-0`} title="Source code on GitHub">
+                <CodeXml size={16} aria-hidden />
+                <span className="sr-only">Source code on GitHub (opens in a new tab)</span>
+              </a>
             </span>
-            <span className="hidden items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-[11px] text-good lg:inline-flex">
-              <Lock size={11} /> On-device
-            </span>
-          </button>
-          <div className="flex items-center gap-2">
-            <select aria-label="Currency" value={state.currency} onChange={(e) => setState({ ...state, currency: e.target.value })} className="rounded-lg border border-line bg-bg px-2 py-1.5 text-xs text-ink-2">
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            {hasData && (
-              <>
-                {!state.demo && (
-                  <Button onClick={() => setBackup('save')} title="Create or restore an encrypted backup">
-                    <KeyRound size={14} /> <span className="hidden md:inline">Backup</span>
-                  </Button>
-                )}
-                <Button onClick={exportCsv} title="Download all transactions with categories as CSV">
-                  <Download size={14} /> <span className="hidden md:inline">Export</span>
-                </Button>
-                <Button onClick={clearAll} title="Delete everything stored in this browser">
-                  <Trash2 size={14} /> <span className="hidden md:inline">Clear data</span>
-                </Button>
-              </>
-            )}
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-ink-2 hover:text-ink" aria-label="Source code">
-              <Code2 size={15} />
-            </a>
           </div>
         </div>
+        {hasData && (
+          <nav aria-label="Sections" className="mx-auto max-w-[1280px] px-1 sm:px-4">
+            {/* Phones: all six sections fit across, icon over label, so none hides off-screen. */}
+            <ul className="-mb-px flex justify-between gap-0.5 sm:justify-start sm:gap-1">
+              {TABS.map((t) => {
+                const Icon = SECTION[t].icon;
+                const badge = t === 'transactions' ? analysis.review : t === 'alerts' ? openAlerts : 0;
+                const on = t === tab;
+                return (
+                  <li key={t} className="min-w-0">
+                    <a
+                      href={hashFor(t, view)}
+                      aria-current={on ? 'page' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        go(t);
+                      }}
+                      className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-2 px-1 text-[11px] font-medium leading-tight transition-colors duration-150 min-[360px]:px-1.5 sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
+                        on ? 'border-accent text-ink' : 'border-transparent text-ink-2 hover:border-line-strong hover:text-ink'
+                      }`}
+                    >
+                      <span className="relative">
+                        <Icon size={16} aria-hidden className={on ? 'text-accent' : ''} />
+                        {badge > 0 && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brass ring-2 ring-bg sm:hidden" aria-hidden />}
+                      </span>
+                      {SECTION[t].nav}
+                      {badge > 0 && (
+                        <span aria-hidden className="num hidden rounded-sm bg-surface-2 px-1.5 text-xs text-ink-2 sm:inline">
+                          {badge.toLocaleString()}
+                        </span>
+                      )}
+                      {badge > 0 && <span className="sr-only">{t === 'alerts' ? `, ${plural(badge, 'open alert')}` : `, ${badge.toLocaleString()} to check`}</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
       </header>
 
       {state.demo && (
-        <div className="border-b border-[#d28e05]/30 bg-[#d28e05]/10">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-[#e8c27a]">
-            <span className="flex items-center gap-1.5">
-              <FlaskConical size={13} /> You are viewing <b>synthetic sample data</b> for a fictional person. Import your own CSV to replace it.
-            </span>
-            <button onClick={() => setTab('import')} className="underline hover:text-ink">
+        <section aria-label="Sample data notice" className="border-b border-brass/30 bg-brass-soft">
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm text-ink sm:px-6">
+            <p className="flex items-center gap-2">
+              <FlaskConical size={15} className="shrink-0 text-brass" aria-hidden />
+              <span>
+                You are looking at <strong className="font-semibold">synthetic sample data</strong> for a fictional person.<span className="hidden sm:inline"> Importing your own statements replaces it.</span>
+              </span>
+            </p>
+            <button onClick={() => go('import')} className="min-h-8 font-medium text-ink underline decoration-brass underline-offset-4 hover:decoration-2">
               Import my statements
             </button>
           </div>
+        </section>
+      )}
+      {saveError && (
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-4 sm:px-6">
+          <Notice tone="bad" role="alert">
+            {saveError}
+          </Notice>
         </div>
       )}
-      {saveError && <div className="bg-[#dc3c3d]/15 px-4 py-2 text-center text-xs text-[#eb6263]">{saveError}</div>}
+      {staleNotice && !saveError && (
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-4 sm:px-6">
+          <Notice tone="warn" role="status">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <span className="flex-1">
+                The last changes made in this browser could not be saved because its storage was full, so what you see is the copy from before them. If you kept an encrypted backup, restore it from Data and settings.
+              </span>
+              <button onClick={dismissStale} className="min-h-6 font-medium text-ink underline underline-offset-4">
+                Understood
+              </button>
+            </div>
+          </Notice>
+        </div>
+      )}
 
-      <main className="mx-auto max-w-[1400px] px-4 py-5">
-        {!hasData && tab !== 'import' ? (
-          <Landing onFiles={readFiles} onDemo={loadDemo} onRestore={() => setBackup('restore')} errors={errors} />
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 outline-none sm:px-6">
+        {showOnboarding ? (
+          <Onboarding onFiles={readFiles} reading={reading} onDemo={openDemo} onRestore={() => setBackup('restore')} errors={errors} headingRef={headingRef} />
         ) : (
-          <div className="space-y-4">
-            <Tabs<Tab>
-              value={tab}
-              onChange={(t) => {
-                setTab(t);
-                if (t !== 'import') setPending(null);
-              }}
-              items={[
-                { key: 'dashboard', label: <TabLabel icon={LayoutDashboard} text="Dashboard" /> },
-                { key: 'transactions', label: <TabLabel icon={ListChecks} text="Transactions" badge={analysis.review || undefined} /> },
-                { key: 'recurring', label: <TabLabel icon={Repeat} text="Recurring" /> },
-                { key: 'alerts', label: <TabLabel icon={AlertTriangle} text="Alerts" badge={openAlerts || undefined} /> },
-                { key: 'budgets', label: <TabLabel icon={PiggyBank} text="Budgets" /> },
-                { key: 'import', label: <TabLabel icon={FileUp} text="Import" /> },
-              ]}
-            />
+          <>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <div className="max-w-3xl">
+                <h1 ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
+                  {S.title}
+                </h1>
+                <p className="mt-1 text-sm text-ink-2 sm:text-base">{S.lead}</p>
+              </div>
+              {tab !== 'import' && (
+                <Button size="sm" onClick={() => go('import')}>
+                  <Upload size={15} aria-hidden /> Import more
+                </Button>
+              )}
+            </div>
+
             {tab === 'dashboard' && (
-              <Dashboard
-                txns={state.txns}
-                analysis={analysis}
-                onOpenCategory={(category) => {
-                  setView({ query: '', category, filter: 'all' });
-                  setTab('transactions');
-                }}
-                onGo={(t) => {
-                  if (t === 'transactions-review') {
-                    setView({ query: '', category: '', filter: 'review' });
-                    setTab('transactions');
-                  } else setTab(t);
-                }}
-              />
+              <Suspense fallback={<DashboardSkeleton />}>
+                <Dashboard
+                  txns={state.txns}
+                  analysis={analysis}
+                  openAlerts={openAlerts}
+                  period={period}
+                  setPeriod={setPeriod}
+                  onOpenCategory={(category) => go('transactions', { query: '', category, filter: 'all' })}
+                  onGo={(t) => (t === 'transactions-review' ? go('transactions', { query: '', category: '', filter: 'review' }) : go(t))}
+                />
+              </Suspense>
             )}
-            {tab === 'transactions' && <Transactions txns={state.txns} view={view} setView={setView} onCategorize={categorize} />}
+            {tab === 'transactions' && <Transactions txns={state.txns} view={view} setView={setView} onCategorize={categorize} busy={!!working} />}
             {tab === 'recurring' && <RecurringView items={analysis.recurring} />}
             {tab === 'alerts' && (
               <Alerts
                 anomalies={analysis.anomalies}
                 dismissed={state.dismissed}
+                openCount={openAlerts}
                 onDismiss={(id) => setState({ ...state, dismissed: [...state.dismissed, id] })}
                 onRestore={(id) => setState({ ...state, dismissed: state.dismissed.filter((x) => x !== id) })}
               />
@@ -212,33 +436,52 @@ export default function App() {
             {tab === 'budgets' && <Budgets txns={state.txns} analysis={analysis} budgets={state.budgets} setBudgets={(budgets) => setState({ ...state, budgets })} />}
             {tab === 'import' &&
               (pending ? (
-                <ImportReview pending={pending} onCancel={() => setPending(null)} onImport={doImport} />
+                <ImportReview
+                  pending={pending}
+                  replacesDemo={state.demo}
+                  existing={state.demo ? 0 : state.txns.length}
+                  capacity={Math.floor(STORAGE_CHARS / charsPerTxn(state))}
+                  busy={working}
+                  error={importError}
+                  onCancel={() => {
+                    setPending(null);
+                    clearSavedPending();
+                    setImportError(null);
+                  }}
+                  onImport={doImport}
+                />
               ) : (
-                <div className="space-y-3">
-                  <DropZone onFiles={readFiles} />
-                  {errors.map((e) => (
-                    <p key={e} className="text-sm text-[#eb6263]">
-                      {e}
-                    </p>
-                  ))}
-                  <p className="text-xs text-ink-2">
+                <div className="max-w-3xl space-y-4">
+                  <DropZone onFiles={readFiles} reading={reading} />
+                  <FileErrors errors={errors} />
+                  <p className="text-sm text-ink-2">
                     {state.demo
-                      ? 'Importing replaces the sample data.'
-                      : 'New files merge with what you already have. Rows imported before are skipped automatically, so overlapping exports are safe.'}
+                      ? 'Importing your own statements removes the sample data first, so the two never mix.'
+                      : hasData
+                        ? 'New files are merged with what you already have. Rows you imported before are recognised and skipped, so overlapping exports are safe.'
+                        : 'Nothing is saved until you confirm the preview.'}
                   </p>
                   {!hasData && (
-                    <Button onClick={loadDemo}>
-                      <FlaskConical size={14} /> Or explore with sample data
+                    <Button onClick={openDemo}>
+                      <FlaskConical size={15} aria-hidden /> Explore with sample data instead
                     </Button>
                   )}
                 </div>
               ))}
-          </div>
+          </>
         )}
       </main>
 
-      <footer className="mx-auto max-w-[1400px] px-4 pb-8 pt-4 text-xs text-ink-3">
-        Confidant runs entirely in your browser. Your statements are never uploaded; data is kept in this browser's local storage until you clear it. Open source under the MIT license.
+      <footer className="border-t border-line">
+        <div className="mx-auto grid max-w-[1280px] gap-3 px-4 py-6 text-sm text-ink-2 sm:px-6 md:grid-cols-2 md:gap-8">
+          <p>
+            Confidant runs entirely in your browser. Your statements are never uploaded, and what you import stays in this browser's local storage until you delete it. It is open source under the MIT license, and it is an analysis tool rather than financial advice.{' '}
+            <a href="/" className="font-medium text-ink underline decoration-line-strong hover:decoration-accent">
+              About Confidant
+            </a>
+          </p>
+          <BuiltBy />
+        </div>
       </footer>
 
       {backup && (
@@ -248,90 +491,215 @@ export default function App() {
           onClose={() => setBackup(null)}
           onRestore={(next, created) => {
             setState(next);
-            setTab('dashboard');
-            flash(`Restored ${next.txns.length.toLocaleString()} transactions from a backup made ${new Date(created).toLocaleDateString()}.`);
+            go('dashboard');
+            const made = created && !Number.isNaN(Date.parse(created)) ? ` from a backup made on ${new Date(created).toLocaleDateString()}` : ' from the backup';
+            flash(`Restored ${plural(next.txns.length, 'transaction')}${made}.`);
           }}
         />
       )}
-
-      {toast && (
-        <div role="status" className="fixed bottom-4 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-panel-2 px-4 py-2.5 text-sm shadow-2xl">
-          <BrainCircuit size={16} className="shrink-0 text-s1" />
-          {toast}
-          <button aria-label="Dismiss" onClick={() => setToast(null)} className="text-ink-3 hover:text-ink">
-            <X size={14} />
-          </button>
-        </div>
+      {confirmClear && (
+        <ConfirmDialog
+          title="Delete all data in this browser?"
+          body={
+            <p>
+              This removes {plural(state.txns.length, 'transaction')}, your category corrections, budgets and dismissed alerts from this browser. It cannot be undone, so if you might want them later, download an encrypted backup or a CSV first.
+            </p>
+          }
+          confirmLabel="Delete everything"
+          onConfirm={clearAll}
+          onClose={() => setConfirmClear(false)}
+        />
       )}
+
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+        {working && (
+          <div className="flex max-w-xl items-center gap-2.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm text-ink shadow-[var(--shadow-pop)]">
+            <LoaderCircle size={15} className="shrink-0 animate-spin text-accent" aria-hidden />
+            {working}
+          </div>
+        )}
+        {toast && !working && (
+          <div className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink shadow-[var(--shadow-pop)]">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+            <span className="flex-1">{toast}</span>
+            <button aria-label="Dismiss message" onClick={() => setToast(null)} className="-m-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:text-ink">
+              <X size={15} aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function TabLabel({ icon: Icon, text, badge }: { icon: typeof LayoutDashboard; text: string; badge?: number }) {
+function FileErrors({ errors }: { errors: string[] }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <Icon size={14} />
-      {text}
-      {badge ? <span className="rounded-full bg-panel-2 px-1.5 font-mono text-[10px] text-ink-2 ring-1 ring-line">{badge}</span> : null}
-    </span>
+    <div role="alert" className="space-y-2 empty:hidden">
+      {errors.map((e) => (
+        <Notice key={e} tone="bad">
+          {e}
+        </Notice>
+      ))}
+    </div>
   );
 }
 
+/** Header disclosure with display settings and everything that touches the stored data. */
+function DataMenu({
+  currency,
+  onCurrency,
+  hasData,
+  isDemo,
+  onBackup,
+  onRestore,
+  onExport,
+  onClear,
+}: {
+  currency: string;
+  onCurrency: (c: string) => void;
+  hasData: boolean;
+  isDemo: boolean;
+  onBackup: () => void;
+  onRestore: () => void;
+  onExport: () => void;
+  onClear: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
 
-function Landing({ onFiles, onDemo, onRestore, errors }: { onFiles: (f: File[]) => void; onDemo: () => void; onRestore: () => void; errors: string[] }) {
-  const cv = useMemo(() => crossValidate(5), []);
-  const features = [
-    { icon: BrainCircuit, title: 'Learns your merchants', body: `A Naive Bayes model trained in your browser sorts transactions into 20 categories (${Math.round(cv.accuracy * 100)}% accuracy on merchants it has never seen). Every correction you make teaches it.` },
-    { icon: Repeat, title: 'Finds every subscription', body: 'Detects weekly to yearly charges on its own, projects the next one, totals the yearly cost, and spots price increases and subscriptions that stopped.' },
-    { icon: AlertTriangle, title: 'Catches odd charges', body: 'Duplicate charges, overdraft and foreign-transaction fees, spending far outside your usual pattern, and large charges from new merchants.' },
-    { icon: CalendarClock, title: 'Budgets that fill themselves', body: 'Suggested from your real averages, tracked month by month, with a pace projection that warns before you go over.' },
-    { icon: FileUp, title: 'Any bank, any export', body: 'Reads CSV, OFX and QFX. Auto-detects delimiters, header rows, date formats, EU decimals, debit/credit columns and card-statement signs. Merge several accounts; overlaps are de-duplicated.' },
-    { icon: ShieldCheck, title: 'Private by design', body: 'No accounts, no bank logins, no servers. Everything runs and stays on your device. Move it to another device with an encrypted backup, or export a CSV any time.' },
-  ];
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        btn.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  // Close the panel and park focus on its toggle first, so a dialog opened from here returns focus to a visible control.
+  const run = (f: () => void) => () => {
+    setOpen(false);
+    btn.current?.focus();
+    f();
+  };
+  const item = 'flex w-full min-h-10 items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-ink hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:bg-transparent';
+  const backupReason = !hasData ? 'Import statements first.' : isDemo ? 'Sample data is not backed up.' : '';
+
   return (
-    <div className="mx-auto max-w-5xl py-6">
-      <div className="text-center">
-        <img src={logo} alt="" className="mx-auto mb-5 h-16 w-16 drop-shadow-[0_8px_30px_rgba(0,168,136,0.35)]" />
-        <h1 className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-ink sm:text-6xl">
-          Tell it everything.
-          <br /> <span className="brand-accent italic">It tells no one.</span>
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-ink-2">
-          A private analyst for your bank statements. Drop in the CSV your bank already gives you and Confidant categorizes every transaction with on-device machine learning, finds your subscriptions and flags charges you should look at. Nothing leaves your browser.
-        </p>
-      </div>
-      <div className="mx-auto mt-8 max-w-2xl space-y-3">
-        <DropZone onFiles={onFiles} />
-        {errors.map((e) => (
-          <p key={e} className="text-sm text-[#eb6263]">
-            {e}
-          </p>
-        ))}
-        <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-ink-2">
-          <Button variant="primary" onClick={onDemo}>
-            <FlaskConical size={14} /> Try it with sample data
-          </Button>
-          <span className="text-xs">12 months for a fictional person, clearly labelled as synthetic</span>
+    <div
+      ref={wrap}
+      className="relative"
+      onBlur={(e) => {
+        // Close when keyboard focus leaves the panel, so it never covers what is focused next (WCAG 2.4.11).
+        if (open && e.relatedTarget && !wrap.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button ref={btn} type="button" aria-expanded={open} aria-controls="data-menu" onClick={() => setOpen(!open)} className={buttonCls('secondary', 'sm')}>
+        <Settings2 size={15} aria-hidden />
+        <span className="hidden sm:inline">Data and settings</span>
+        <span className="sr-only sm:hidden">Data and settings</span>
+        <ChevronDown size={14} aria-hidden className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div id="data-menu" hidden={!open} className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-2 shadow-[var(--shadow-pop)]">
+        <div className="px-2.5 pb-3 pt-1.5">
+          <Field label="Currency for display">
+            <select value={currency} onChange={(e) => onCurrency(e.target.value)} className={inputCls}>
+              {CURRENCIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
         </div>
-        <p className="text-center text-xs text-ink-3">
-          Moving from another device?{' '}
-          <button onClick={onRestore} className="inline-flex items-center gap-1 text-ink-2 underline decoration-ink-3 underline-offset-2 hover:text-ink">
-            <KeyRound size={11} /> Restore an encrypted backup
+        <div className="border-t border-line pt-2">
+          <button className={item} onClick={run(onBackup)} disabled={!!backupReason} aria-describedby={backupReason ? 'backup-reason' : undefined}>
+            <KeyRound size={16} aria-hidden className="text-ink-3" />
+            <span>
+              Download an encrypted backup
+              {backupReason && (
+                <span id="backup-reason" className="block text-xs text-ink-3">
+                  {backupReason}
+                </span>
+              )}
+            </span>
           </button>
+          <button className={item} onClick={run(onRestore)}>
+            <Upload size={16} aria-hidden className="text-ink-3" /> Restore from a backup file
+          </button>
+          <button className={item} onClick={run(onExport)} disabled={!hasData}>
+            <Download size={16} aria-hidden className="text-ink-3" /> Export all transactions as CSV
+          </button>
+        </div>
+        <div className="mt-2 border-t border-line pt-2">
+          <button className={`${item} text-bad`} onClick={run(onClear)} disabled={!hasData}>
+            <Trash2 size={16} aria-hidden /> Delete all data in this browser
+          </button>
+          {!hasData && <p className="px-2.5 pb-1 pt-1 text-xs text-ink-3">Export and delete become available once there is data here.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Onboarding({
+  onFiles,
+  reading,
+  onDemo,
+  onRestore,
+  errors,
+  headingRef,
+}: {
+  onFiles: (f: File[]) => void;
+  reading: number;
+  onDemo: () => void;
+  onRestore: () => void;
+  errors: string[];
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
+}) {
+  return (
+    <div className="mx-auto grid max-w-5xl gap-8 py-4 lg:grid-cols-[1fr_20rem] lg:gap-12 lg:py-10">
+      <div>
+        <h1 ref={headingRef} tabIndex={-1} className="text-3xl outline-none">
+          Start with a statement export
+        </h1>
+        <p className="mt-3 max-w-2xl text-ink-2">
+          Download a CSV, OFX or QFX file from your online banking and drop it below. Confidant reads it in this browser, shows you a preview of the columns it detected, and only saves the transactions once you confirm. You can add more accounts afterwards.
         </p>
+        <div className="mt-6 space-y-3">
+          <DropZone onFiles={onFiles} reading={reading} />
+          <FileErrors errors={errors} />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Button onClick={onDemo}>
+            <FlaskConical size={15} aria-hidden /> Explore a sample year first
+          </Button>
+          <button onClick={onRestore} className="min-h-10 text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+            Restore an encrypted backup from another device
+          </button>
+        </div>
       </div>
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((f) => (
-          <div key={f.title} className="rounded-xl border border-line bg-panel p-4">
-            <f.icon size={18} className="text-s1" />
-            <h3 className="mt-2 font-medium text-ink">{f.title}</h3>
-            <p className="mt-1 text-sm text-ink-2">{f.body}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-8 text-center text-xs text-ink-3">
-        Where to find your export: in online banking look for “Download”, “Export” or “Statements”, then choose CSV (sometimes called “Excel” or “spreadsheet”) or OFX/QFX (“Quicken” or “Money”).
-      </p>
+      <aside className="space-y-4 border-line text-sm text-ink-2 lg:border-l lg:pl-8" aria-labelledby="where-title">
+        <h2 id="where-title" className="text-base">
+          Where to find your export
+        </h2>
+        <p>
+          In your bank's website or app, look for an option called Download, Export or Statements. Choose CSV, which is sometimes labelled Excel or spreadsheet, or OFX and QFX, which may be called Quicken or Money. Card providers usually offer the same.
+        </p>
+        <p>
+          Twelve months of history gives the best results, because subscriptions and unusual charges are found by comparing each month with the ones before it.
+        </p>
+        <p>
+          The sample year belongs to a fictional person and is clearly labelled while you explore it. Importing your own file removes it.
+        </p>
+      </aside>
     </div>
   );
 }

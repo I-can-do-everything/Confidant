@@ -1,76 +1,261 @@
 @import 'tailwindcss';
 
+/*
+  Confidant design system.
+
+  Every colour is a semantic token with a light and a dark value, written with
+  light-dark() so the page follows the operating system with no script at all.
+  The build (Tailwind's Lightning CSS step) rewrites light-dark() into
+  var(--lightningcss-light/dark) pairs driven by color-scheme, so browsers
+  without light-dark() support (Safari before 17.5) get the same tokens.
+  public/theme.js stamps data-theme="light" or "dark" on <html> before first
+  paint when the person has picked one explicitly, which pins color-scheme and
+  therefore every token below.
+
+  Contrast (WCAG 2.2, measured against bg, surface and surface-2 in both modes):
+  ink, ink-2, ink-3, accent, brass and the three status inks are all >= 4.5:1;
+  line-strong (form control borders) and focus are >= 3:1.
+*/
+
 @theme {
-  --color-bg: #0f0f10;
-  --color-panel: #191919;
-  --color-panel-2: #212121;
-  --color-line: #2c2c2c;
-  --color-ink: #efefef;
-  --color-ink-2: #9c9c9c;
-  --color-ink-3: #6b6b6b;
-  --color-s1: #338ced;
-  --color-s2: #e76624;
-  --color-s3: #00a888;
-  --color-s4: #d28e05;
-  --color-s5: #e24d8b;
-  --color-s6: #0aac23;
-  --color-s7: #9887ef;
-  --color-s8: #eb6263;
-  --color-good: #0aac23;
-  --color-bad: #dc3c3d;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Surfaces */
+  --color-bg: light-dark(#faf8f3, #0f1512);
+  --color-surface: light-dark(#ffffff, #151d19);
+  --color-surface-2: light-dark(#f3f0e7, #1c2621);
+  --color-line: light-dark(#e4dfd3, #26322c);
+  --color-line-strong: light-dark(#8c877b, #6b7a71);
+
+  /* Text */
+  --color-ink: light-dark(#1b1f1c, #e8ece7);
+  --color-ink-2: light-dark(#474e49, #b4bdb6);
+  --color-ink-3: light-dark(#636a64, #949e97);
+
+  /* Brand: forest primary, brass secondary */
+  --color-accent: light-dark(#1f6b4f, #5cc49a);
+  --color-accent-hover: light-dark(#185a42, #74d1aa);
+  --color-accent-soft: light-dark(#e5efe8, #18302a);
+  --color-on-accent: light-dark(#ffffff, #0b1a13);
+  --color-brass: light-dark(#8a5a00, #d4a24a);
+  --color-brass-soft: light-dark(#f6eedd, #2a2314);
+  --color-focus: light-dark(#8a5a00, #d4a24a);
+
+  /* Status: always paired with an icon and a word, never colour alone */
+  --color-good: light-dark(#1e6e3f, #6fcf8f);
+  --color-good-soft: light-dark(#e6f1e9, #16291e);
+  --color-warn: light-dark(#94510a, #e9a95a);
+  --color-warn-soft: light-dark(#f8ecd9, #2d2414);
+  --color-bad: light-dark(#b3261e, #f2867e);
+  --color-bad-soft: light-dark(#fae6e3, #321b19);
+
+  /* Chart chrome and the validated categorical palette (see src/lib/theme.ts) */
+  --color-grid: light-dark(#ece7dc, #24302a);
+  --color-axis: light-dark(#c9c2b2, #4a5750);
+  --color-series-1: light-dark(#16805a, #2fa07f);
+  --color-series-2: light-dark(#b8790f, #c8902e);
+  --color-series-3: light-dark(#3d6fc4, #6b9be8);
+
+  /* Type */
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 3.125rem;
+
+  /* Radius: modest corners, never pills for containers */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Elevation is reserved for things that float (popovers, dialogs) */
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root {
+  color-scheme: light dark;
+  --header-h: 7rem;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
   color-scheme: dark;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 6.75rem;
+  }
 }
 
-body {
-  @apply bg-bg text-ink antialiased;
-  font-feature-settings: 'tnum' 1, 'cv11' 1;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    @apply bg-bg font-sans text-base text-ink antialiased;
+    font-feature-settings: 'kern' 1;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+  }
+
+  /* One focus style everywhere: a brass ring with a gap, visible on every surface. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 1px;
+  }
+
+  button,
+  [role='button'],
+  summary,
+  select,
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--color-accent);
+  }
+
+  dialog {
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(10 14 12 / 0.55);
+  }
 }
 
+@layer components {
+  /* Figures: amounts and code-like values use the mono face with aligned digits. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1, 'zero' 0;
+    letter-spacing: -0.01em;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skeleton {
+    background: var(--color-surface-2);
+    border-radius: var(--radius-md);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Hide the scrollbar on the horizontally scrolling section nav without hiding the content. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Recharts chrome follows the tokens, so charts re-theme with the page. */
 .recharts-cartesian-grid line {
-  stroke: #2c2c2c;
+  stroke: var(--color-grid);
 }
 .recharts-text {
-  fill: #9c9c9c;
+  fill: var(--color-ink-2);
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 .recharts-cartesian-axis-line,
 .recharts-cartesian-axis-tick-line {
-  stroke: #3a3a3a;
+  stroke: var(--color-axis);
+}
+.recharts-surface:focus,
+.recharts-wrapper:focus,
+.recharts-layer:focus {
+  outline: none;
 }
 
-input[type='range'] {
-  accent-color: #338ced;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: #2c2c2c;
-  border-radius: 8px;
-}
-
-.brand-wordmark {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  background: linear-gradient(180deg, #ffffff 0%, #e3ece9 55%, #8fd9c6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.brand-accent {
-  background: linear-gradient(90deg, #2fc4a3 0%, #338ced 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@media (forced-colors: active) {
+  .skeleton {
+    border: 1px solid CanvasText;
+  }
 }

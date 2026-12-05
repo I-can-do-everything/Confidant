@@ -2,16 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="/legacy-redirect.js"></script>
+    <script src="/theme.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Confidant: a private analyst for your bank statements</title>
-    <meta name="description" content="Import any bank CSV and get on-device ML categorization, subscription detection, unusual-charge alerts and budgets. Nothing is uploaded. Free and open source." />
-    <meta property="og:title" content="Confidant: a private analyst for your bank statements" />
-    <meta property="og:description" content="Tell it everything. It tells no one. Understand your bank statements without handing them to anyone; it runs entirely in your browser." />
-    <meta name="theme-color" content="#0f0f10" />
+    <title>Confidant: understand your bank statements without sharing them</title>
+    <meta name="description" content="Confidant reads the CSV, OFX or QFX export your bank already gives you, sorts every transaction into categories, finds subscriptions and flags charges worth a second look. It runs entirely in your browser and uploads nothing." />
+    <meta property="og:title" content="Confidant: understand your bank statements without sharing them" />
+    <meta property="og:description" content="A private, on-device analyzer for bank and card statements. No account, no bank login, nothing uploaded. Free and open source." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1512" />
+    <meta name="color-scheme" content="light dark" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/landing/main.tsx"></script>
   </body>
 </html>
