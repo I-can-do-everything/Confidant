@@ -44,21 +44,42 @@ export interface Figure {
 
 /**
  * The view's headline numbers: serif figures with one plain line beneath, divided by vertical hairlines.
- * On phones they stack, divided by horizontal hairlines.
+ * On phones they stack, divided by horizontal hairlines. A figure is never cut short: when the column is
+ * too narrow for the widest amount, every figure in the row steps down to one shared smaller size.
  */
 export function Figures({ items, className = '' }: { items: Figure[]; className?: string }) {
+  const ref = useRef<HTMLDListElement>(null);
+  const fitKey = items.map((f) => `${f.value}|${f.unit ?? ''}`).join('/');
+  useLayoutEffect(() => {
+    const dl = ref.current;
+    if (!dl) return;
+    const fit = () => fitFigures(dl);
+    fit();
+    let width = dl.clientWidth;
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => dl.clientWidth !== width && ((width = dl.clientWidth), fit()));
+    ro?.observe(dl);
+    // The serif arrives after first paint, and its digits are wider than the fallback's.
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro?.disconnect();
+  }, [fitKey]);
   return (
-    <dl className={`grid grid-cols-1 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] ${className}`} style={{ ['--n' as string]: items.length }}>
+    <dl ref={ref} className={`grid grid-cols-1 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] ${className}`} style={{ ['--n' as string]: items.length }}>
       {items.map((f, i) => (
         <div key={f.label} className={`min-w-0 py-4 first:pt-0 sm:py-0 sm:pr-6 ${i ? 'border-t border-rule sm:border-l sm:border-t-0 sm:pl-6' : ''}`}>
           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
             {f.label}
             {f.hint && <Hint label={f.label} text={f.hint} />}
           </dt>
-          <dd className="m-0">
-            <span className="fig mt-2 block truncate text-ink max-sm:text-[2.5rem] max-sm:leading-[3rem]">
-              {f.value}
-              {f.unit && <span className="ml-1 font-sans text-sm tracking-normal text-ink-2">{f.unit}</span>}
+          <dd className="m-0 min-w-0" data-fig-cell>
+            <span className="mt-2 block whitespace-nowrap">
+              <span data-fig className="fig text-ink max-sm:text-[2.5rem] max-sm:leading-[3rem]">
+                {f.value}
+              </span>
+              {f.unit && (
+                <span data-fig-unit className="ml-1 text-sm text-ink-2">
+                  {f.unit}
+                </span>
+              )}
             </span>
             {f.detail && (
               <span className={`mt-1 block text-sm ${f.tone === 'good' ? 'text-good' : f.tone === 'bad' ? 'text-bad' : 'text-ink-3'}`}>
@@ -72,6 +93,36 @@ export function Figures({ items, className = '' }: { items: Figure[]; className?
       ))}
     </dl>
   );
+}
+
+/** Smallest size a headline figure may step down to before it is allowed to run wider than its column. */
+const FIG_MIN_PX = 22;
+
+/**
+ * Sizes every figure in a row to the largest size at which the widest one fits its column. Widths scale
+ * with font size, so one measurement at the full size gives the answer without a search.
+ */
+export function fitFigures(dl: HTMLElement) {
+  const figs = [...dl.querySelectorAll<HTMLElement>('[data-fig]')];
+  for (const el of figs) el.style.removeProperty('font-size'), el.style.removeProperty('line-height');
+  let scale = 1;
+  let base = 0;
+  for (const el of figs) {
+    const cell = el.closest<HTMLElement>('[data-fig-cell]');
+    if (!cell) continue;
+    const unit = cell.querySelector<HTMLElement>('[data-fig-unit]');
+    const unitW = unit ? unit.getBoundingClientRect().width + 4 : 0;
+    const w = el.getBoundingClientRect().width;
+    if (!w) continue;
+    base = parseFloat(getComputedStyle(el).fontSize) || base;
+    scale = Math.min(scale, (cell.clientWidth - unitW) / w);
+  }
+  if (scale >= 1 || !base) return;
+  const size = Math.max(FIG_MIN_PX, Math.floor(base * scale * 0.98));
+  for (const el of figs) {
+    el.style.fontSize = `${size}px`;
+    el.style.lineHeight = `${Math.round(size * 1.17)}px`;
+  }
 }
 
 /** A colour swatch: carries a category's identity beside its name, never instead of it. */

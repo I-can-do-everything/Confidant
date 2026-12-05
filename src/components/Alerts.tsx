@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Info, OctagonAlert, TriangleAlert } from 'lucide-react';
 import { ANOMALY_LABELS, type Anomaly } from '../core/anomalies';
-import { dateLabel, withDisplayName } from '../lib/format';
+import { dateLabel, plural, withDisplayName } from '../lib/format';
 import { EmptyState, SectionHead, TextButton } from './ui';
 
 const SEVERITY = {
@@ -10,7 +10,6 @@ const SEVERITY = {
   low: { label: 'Low', icon: Info, cls: 'text-ink-3' },
 } as const;
 
-const plural = (n: number, one: string) => `${n.toLocaleString()} ${n === 1 ? one : `${one}s`}`;
 
 export function Alerts({
   anomalies,

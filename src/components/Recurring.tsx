@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, CircleCheck, CircleSlash, Clock } from 'lucide-react';
 import type { Recurring as Rec } from '../core/recurring';
-import { dateLabel, displayName, money, shortDate } from '../lib/format';
+import { dateLabel, displayName, money, plural, shortDate } from '../lib/format';
 import { CategoryLabel } from './CategoryPicker';
 import { EmptyState, Figures, SectionHead } from './ui';
 
@@ -11,7 +11,6 @@ const STATUS = {
   stopped: { icon: CircleSlash, label: 'Stopped', cls: 'text-ink-3' },
 } as const;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 export function RecurringView({ items }: { items: Rec[] }) {
   const [showIncome, setShowIncome] = useState(false);
@@ -100,11 +99,11 @@ function Status({ r }: { r: Rec }) {
 
 function RecurringTable({ rows, caption }: { rows: Rec[]; caption: string }) {
   return (
-    <>
-      <table className="mt-3 hidden w-full text-sm lg:table">
+    <div className="@container">
+      <table className="mt-3 hidden w-full text-sm @min-[46rem]:table">
         <caption className="sr-only">{caption}: cadence, amount, yearly cost, last and next charge, and status</caption>
         <thead>
-          <tr className="border-b border-rule text-left text-xs text-ink-3">
+          <tr className="whitespace-nowrap border-b border-rule text-left text-xs text-ink-3">
             <th scope="col" className="py-2 pr-4 font-normal">Merchant</th>
             <th scope="col" className="py-2 pr-4 font-normal">Every</th>
             <th scope="col" className="py-2 pr-4 text-right font-normal">Amount</th>
@@ -122,7 +121,7 @@ function RecurringTable({ rows, caption }: { rows: Rec[]; caption: string }) {
                   {displayName(r.merchant)}
                   <Increase r={r} />
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
+                <div className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-xs text-ink-3">
                   <CategoryLabel id={r.category} /> <span aria-hidden>·</span> {plural(r.count, 'charge')}
                 </div>
               </td>
@@ -151,7 +150,7 @@ function RecurringTable({ rows, caption }: { rows: Rec[]; caption: string }) {
         </tbody>
       </table>
 
-      <ul className="mt-3 border-t border-rule lg:hidden">
+      <ul className="mt-3 border-t border-rule @min-[46rem]:hidden">
         {rows.map((r) => (
           <li key={r.merchant + r.direction + r.amount} className="border-b border-rule py-3">
             <div className="flex items-baseline justify-between gap-3">
@@ -171,6 +170,6 @@ function RecurringTable({ rows, caption }: { rows: Rec[]; caption: string }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

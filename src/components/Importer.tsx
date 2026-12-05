@@ -4,7 +4,7 @@ import { analyzeFile, extractTransactions, type ColumnMapping, type DateFormat, 
 import { rate, type FxTable } from '../core/currency';
 import { isStructured } from '../core/formats';
 import { median } from '../core/types';
-import { CURRENCIES, dateLabel, moneyIn, signedMoneyIn } from '../lib/format';
+import { CURRENCIES, dateLabel, moneyIn, plural, signedMoneyIn } from '../lib/format';
 import { Button, Field, IconButton, Notice, TextButton, inputCls, selectCls } from './ui';
 
 interface Pending {
@@ -70,7 +70,6 @@ export function DropZone({ onFiles, reading = 0 }: { onFiles: (files: File[]) =>
 /** Far larger than any bank export; checked before a file is read so a wrong pick cannot stall the page. */
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 export function useFileReader(onStart: (count: number) => void, onReady: (p: Pending[], errors: string[]) => void) {
   return async (files: File[]) => {
@@ -183,6 +182,8 @@ export function ImportReview({
     <div>
       <p className="max-w-3xl text-sm text-ink-2">
         Check that the first rows of each file look right. If a date or an amount is wrong, change the column or the format under Columns and formats and the preview updates straight away. Nothing is saved until you choose Import.
+        {/* On phones the bar at the bottom keeps only the actions, so what importing does is said here instead. */}
+        {total > 0 && <span className="sm:hidden"> Rows you imported before will be skipped.{replacesDemo ? ' The sample data will be removed.' : ''}</span>}
       </p>
       {items.map((p, i) => {
         const r = results[i];
@@ -386,8 +387,8 @@ export function ImportReview({
       <div role="alert" className="mt-4 empty:hidden">
         {error && <Notice tone="bad">{error}</Notice>}
       </div>
-      <div className="sticky bottom-0 z-20 -mx-4 mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule bg-bg px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-14 lg:px-14">
-        <p className="flex items-center gap-2 text-sm text-ink-2">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule bg-bg px-4 py-3 sm:-mx-8 sm:py-4 sm:px-8 lg:-mx-10 xl:-mx-14 lg:px-10 xl:px-14">
+        <p className={`flex items-center gap-2 text-sm text-ink-2 ${total ? 'max-sm:hidden' : ''}`}>
           <Lock size={14} strokeWidth={1.5} className="shrink-0 text-ink-3" aria-hidden />
           {total
             ? `${plural(total, 'transaction')} ready. Rows you imported before will be skipped.${replacesDemo ? ' The sample data will be removed.' : ''}`
@@ -395,7 +396,7 @@ export function ImportReview({
               ? 'Nothing to import yet: fix the column settings above so the preview shows transactions, or remove the file.'
               : 'All files were removed from this import.'}
         </p>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-6 max-sm:w-full max-sm:justify-between">
           <TextButton onClick={onCancel} disabled={!!busy} className="text-ink-2">
             Cancel
           </TextButton>

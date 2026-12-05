@@ -118,7 +118,13 @@
 
 :root {
   color-scheme: light dark;
-  --side-w: 16rem;
+  /* The sidebar gives up 32px between 1024 and 1280px, where every pixel of the content column counts. */
+  --side-w: 14rem;
+}
+@media (width >= 80rem) {
+  :root {
+    --side-w: 16rem;
+  }
 }
 :root[data-theme='light'] {
   color-scheme: light;

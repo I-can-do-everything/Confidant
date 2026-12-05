@@ -90,6 +90,9 @@ const BRAND_CASE: Record<string, string> = {
   HBO: 'HBO',
   BBC: 'BBC',
   ATT: 'AT&T',
+  // Company suffixes with no vowel that are words, not initialisms.
+  LTD: 'Ltd',
+  PTY: 'Pty',
 };
 /** Short words kept lower case inside a name ("Trattoria da Romano", "GoFundMe for Marias"). */
 const SMALL = new Set(['a', 'an', 'and', 'at', 'by', 'da', 'de', 'del', 'der', 'di', 'du', 'for', 'in', 'of', 'on', 'the', 'to', 'van', 'von', 'y']);
@@ -129,4 +132,17 @@ export function displayName(name: string): string {
 export function withDisplayName(text: string, merchant: string): string {
   if (!merchant || !text.includes(merchant)) return text;
   return text.split(merchant).join(displayName(merchant));
+}
+
+/** A count with its noun: "1 alert", "8 alerts". */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+
+/** The link from the overview to the Alerts tab, worded for the number of open alerts. */
+export const allAlertsLabel = (n: number) => (n === 1 ? 'See the alert' : `All ${plural(n, 'alert')}`);
+
+/** The message after a category is confirmed or changed, naming the merchant as it is shown on the row. */
+export function correctionMessage(merchant: string, label: string, confirmOnly: boolean, followers: number): string {
+  const head = `${displayName(merchant)} ${confirmOnly ? 'is confirmed as' : 'is now filed under'} ${label}.`;
+  if (!followers) return head;
+  return `${head} ${plural(followers, 'other transaction')} from this merchant ${followers === 1 ? 'follows' : 'follow'} it.`;
 }

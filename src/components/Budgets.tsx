@@ -6,7 +6,7 @@ import type { Txn } from '../core/types';
 import type { Analysis } from '../lib/analysis';
 import { money, monthLabel } from '../lib/format';
 import { CategoryLabel } from './CategoryPicker';
-import { Button, EmptyState, Field, Figures, IconButton, SectionHead, fieldCls, selectCls } from './ui';
+import { Button, EmptyState, Field, Figures, IconButton, SectionHead, TextButton, selectCls } from './ui';
 
 export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; analysis: Analysis; budgets: Record<string, number>; setBudgets: (b: Record<string, number>) => void }) {
   const monthKeys = analysis.months.map((m) => m.month);
@@ -29,7 +29,23 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
   const totalSpent = rows.reduce((s, r) => s + r.spent, 0);
   const over = rows.filter((r) => r.spent > r.limit).length;
   const available = CATEGORIES.filter((c) => !c.income && !c.transfer && !(c.id in budgets));
+  // The category being added, or empty while the add row is folded away behind its link.
   const [adding, setAdding] = useState('');
+  const addRef = useRef<HTMLSelectElement>(null);
+  const reopen = useRef(false);
+  const closeAdd = () => {
+    reopen.current = true;
+    setAdding('');
+  };
+  // Opening the row moves focus to its menu; closing it returns focus to the link that opened it.
+  const open = adding !== '';
+  useEffect(() => {
+    if (open) addRef.current?.focus();
+    else if (reopen.current) {
+      reopen.current = false;
+      (document.getElementById('add-budget') ?? document.getElementById('budget-list'))?.focus();
+    }
+  }, [open]);
   const listRef = useRef<HTMLUListElement>(null);
   const refocus = useRef<number | null>(null);
   const count = Object.keys(budgets).length;
@@ -167,32 +183,36 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
             );
           })}
         </ul>
-        {available.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-end gap-3">
-            <Field label="Add a budget for" className="w-60">
-              <select id="add-budget" className={selectCls} value={adding} onChange={(e) => setAdding(e.target.value)}>
-                <option value="">Choose a category</option>
-                {available.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Button
-              disabled={!adding}
-              title={adding ? undefined : 'Choose a category first'}
-              onClick={() => {
-                const avg = analysis.full.length ? analysis.full.reduce((s, x) => s + (x.byCategory[adding] ?? 0), 0) / analysis.full.length : 0;
-                setBudgets({ ...budgets, [adding]: Math.max(10, Math.ceil(avg / 10) * 10) });
-                setAdding('');
-              }}
-            >
-              <Plus size={16} strokeWidth={1.5} aria-hidden /> Add budget
-            </Button>
-            {!adding && <span className="pb-3 text-xs text-ink-3">Choose a category to enable this.</span>}
-          </div>
-        )}
+        {available.length > 0 &&
+          (adding ? (
+            <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
+              <Field label="Add a budget for" className="w-60">
+                <select id="add-budget-category" ref={addRef} className={selectCls} value={adding} onChange={(e) => setAdding(e.target.value)}>
+                  {available.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Button
+                onClick={() => {
+                  const avg = analysis.full.length ? analysis.full.reduce((s, x) => s + (x.byCategory[adding] ?? 0), 0) / analysis.full.length : 0;
+                  setBudgets({ ...budgets, [adding]: Math.max(10, Math.ceil(avg / 10) * 10) });
+                  closeAdd();
+                }}
+              >
+                <Plus size={16} strokeWidth={1.5} aria-hidden /> Add budget
+              </Button>
+              <TextButton onClick={closeAdd} className="mb-1 text-ink-2">
+                Cancel
+              </TextButton>
+            </div>
+          ) : (
+            <TextButton id="add-budget" onClick={() => setAdding(available[0].id)} className="mt-4 text-ink-2">
+              <Plus size={14} strokeWidth={1.5} aria-hidden /> {rows.length ? 'Add a budget for another category' : 'Add a budget for one category'}
+            </TextButton>
+          ))}
       </section>
     </div>
   );
@@ -222,7 +242,7 @@ function LimitInput({ name, value, onCommit }: { name: string; value: number; on
           aria-label={`Monthly limit for ${name}`}
           aria-invalid={invalid || undefined}
           aria-describedby={draft !== null ? errId : undefined}
-          className={`${fieldCls} num w-28 text-[0.8125rem] ${invalid ? 'border-bad' : ''}`}
+          className={`num min-h-8 w-24 rounded-none border-0 border-b bg-transparent px-1 text-right text-[0.8125rem] text-ink transition-colors duration-150 hover:border-ink-3 focus-visible:border-ink ${invalid ? 'border-bad' : 'border-control'}`}
           value={draft ?? String(value)}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}

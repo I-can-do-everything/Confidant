@@ -128,8 +128,9 @@ export default function Landing() {
       </header>
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        <section aria-labelledby="hero-title" className="grid grid-cols-[minmax(0,1fr)] lg:min-h-[46.5rem] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-[minmax(0,1fr)_37.5rem]">
-          <div className="flex flex-col px-6 pb-14 pt-12 md:px-8 lg:pb-14 lg:pl-[max(2rem,calc((100vw-75rem)/2+2rem))] lg:pr-16 lg:pt-[6.5rem] xl:pr-24">
+        {/* Copy and sheet sit side by side only from 1280px; narrower, the sheet's figures and ledger need the full width under the copy. */}
+        <section aria-labelledby="hero-title" className="grid grid-cols-[minmax(0,1fr)] xl:min-h-[46.5rem] xl:grid-cols-[minmax(0,1fr)_37.5rem]">
+          <div className="flex flex-col px-6 pb-14 pt-12 md:px-8 lg:pt-20 xl:pb-14 xl:pl-[max(2rem,calc((100vw-75rem)/2+2rem))] xl:pr-24 xl:pt-[6.5rem]">
             <h1 id="hero-title" className="serif max-w-[40rem] text-[3.25rem] font-[360] leading-[3.5rem] tracking-[-0.025em] lg:text-hero lg:leading-[5.25rem]">
               Your bank statements, read in confidence.
             </h1>
@@ -149,7 +150,7 @@ export default function Landing() {
               Free and open source. Reads CSV, OFX, QFX, QIF, CAMT.053 and MT940.
             </p>
           </div>
-          <div className="relative flex items-center bg-plum px-4 pb-12 pt-14 lg:px-0 lg:py-[4.5rem]">
+          <div className="relative flex items-center justify-center bg-plum px-4 pb-12 pt-14 md:px-8 md:pb-16 md:pt-20 xl:justify-start xl:px-0 xl:py-[4.5rem]">
             <SampleSheet s={s} />
           </div>
         </section>
@@ -277,13 +278,13 @@ export default function Landing() {
 
         <section id="steps" aria-labelledby="steps-title" className="py-24 md:py-36">
           <div className={`${WRAP} md:grid md:grid-cols-12 md:gap-x-8`}>
-            <div className="md:col-span-4">
+            <div className="md:col-span-12 xl:col-span-4">
               <h2 id="steps-title" className={H2}>
                 Five minutes, start to finish.
               </h2>
               <p className="mt-6 max-w-80 text-[1.0625rem] leading-7 text-ink-2">A year of history works best, and you can add checking, savings and card accounts one after another.</p>
             </div>
-            <ol className="mt-10 md:col-span-7 md:col-start-6 md:mt-0">
+            <ol className="mt-10 md:col-span-12 md:mt-14 xl:col-span-7 xl:col-start-6 xl:mt-0">
               {[
                 ['I', 'Download a statement', 'In your online banking, look for Download, Export or Statements and choose CSV, OFX, QFX or QIF. Many European banks also offer CAMT.053 or MT940, which work just as well.'],
                 ['II', 'Drop it in and check the preview', 'Columns, date format, decimal style and signs are detected for you, and exports in 48 tested bank layouts need no setup at all. Accounts in another currency keep it, and totals use exchange rates you enter yourself.'],
@@ -404,7 +405,7 @@ export default function Landing() {
 function SampleSheet({ s }: { s: Sample | null }) {
   const peak = s?.months.length ? s.months.reduce((a, b) => (b.spending > a.spending ? b : a)) : null;
   return (
-    <figure aria-label="A sample year, as Confidant shows it" aria-busy={!s} className="sheet relative m-0 w-full min-w-0 rounded-xs bg-sheet px-5 pb-5 pt-7 text-ink shadow-sheet md:px-12 md:pb-8 md:pt-10 lg:-ml-12 lg:w-[calc(100%-2.5rem)]">
+    <figure aria-label="A sample year, as Confidant shows it" aria-busy={!s} className="sheet relative m-0 w-full min-w-0 rounded-xs bg-sheet px-5 pb-5 pt-7 text-ink shadow-sheet md:max-w-[40rem] md:px-12 md:pb-8 md:pt-10 xl:-ml-12 xl:w-[calc(100%-2.5rem)] xl:max-w-none">
       <WaxSeal className="absolute -right-1.5 -top-10 h-20 w-20 -rotate-[8deg] md:-right-11 md:-top-11 md:h-28 md:w-28" />
       <div className="flex items-center justify-between border-b border-rule pb-6">
         <Wordmark size={22} textClassName="text-xl" />
@@ -431,7 +432,7 @@ function SampleSheet({ s }: { s: Sample | null }) {
             <dt className="text-xs text-ink-3">{label}</dt>
             <dd className="serif m-0 mt-1 text-[1.3125rem] leading-7 tracking-[-0.01em] tabular-nums md:text-[1.75rem] md:leading-8">
               {value ?? <Skeleton className="mt-1 h-7 w-20 max-w-full" />}
-              {value && unit && <small className="block font-sans text-xs tracking-normal text-ink-3 sm:ml-1 sm:inline">{unit}</small>}
+              {value && unit && <small className="block whitespace-nowrap font-sans text-xs tracking-normal text-ink-3 sm:ml-1 sm:inline">{unit}</small>}
             </dd>
           </div>
         ))}
@@ -460,9 +461,9 @@ function SampleSheet({ s }: { s: Sample | null }) {
             {c ? (
               <>
                 <Swatch color={c.color} />
-                {c.category}
-                <span className="num ml-auto text-xs text-ink">{money(c.total)}</span>
-                <span className="num w-8 text-right text-xs text-ink-3">{pct(c.share)}</span>
+                <span className="min-w-0 flex-1 truncate whitespace-nowrap">{c.category}</span>
+                <span className="num shrink-0 text-xs text-ink">{money(c.total)}</span>
+                <span className="num w-8 shrink-0 text-right text-xs text-ink-3">{pct(c.share)}</span>
               </>
             ) : (
               <Skeleton className="h-3 w-full" />

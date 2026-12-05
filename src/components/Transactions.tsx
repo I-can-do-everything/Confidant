@@ -102,7 +102,7 @@ export function Transactions({
 
   return (
     <div>
-      <div className="z-30 -mx-4 bg-bg px-4 pb-4 sm:-mx-8 sm:px-8 md:sticky md:top-0 md:pt-4 lg:-mx-14 lg:px-14">
+      <div className="z-30 -mx-4 bg-bg px-4 pb-4 sm:-mx-8 sm:px-8 md:sticky md:top-0 md:pt-4 lg:-mx-10 xl:-mx-14 lg:px-10 xl:px-14">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="relative min-w-[14rem] flex-[2_1_18rem]">
             <label htmlFor="txn-search" className="sr-only">
@@ -185,16 +185,16 @@ export function Transactions({
         {pages > 1 && `. Showing ${(p * PAGE + 1).toLocaleString()} to ${Math.min(rows.length, (p + 1) * PAGE).toLocaleString()}.`}
       </p>
 
-      <div ref={listRef} className={`mt-3 transition-opacity duration-150 ${stale ? 'opacity-60' : ''}`}>
-        {/* Wide screens: a table */}
-        <table className="hidden w-full table-fixed text-sm md:table">
+      <div ref={listRef} className={`@container mt-3 transition-opacity duration-150 ${stale ? 'opacity-60' : ''}`}>
+        {/* A table once the content column can give the merchant real room; the sidebar takes 224px at 1024, so this follows the column, not the screen. */}
+        <table className="hidden w-full table-fixed text-sm @min-[44rem]:table">
           <caption className="sr-only">Transactions. Each row has a category picker; changing it teaches Confidant that merchant.</caption>
           <thead>
             <tr className="border-b border-rule text-left text-xs text-ink-3">
-              <th scope="col" className="w-32 py-2 pr-4 font-normal">Date</th>
-              <th scope="col" className="py-2 pr-4 font-normal">Merchant and description</th>
-              <th scope="col" className="w-[19rem] py-2 pr-4 font-normal lg:w-[21rem]">Category</th>
-              <th scope="col" className="w-32 py-2 text-right font-normal">Amount</th>
+              <th scope="col" className="w-28 whitespace-nowrap py-2 pr-4 font-normal">Date</th>
+              <th scope="col" className="whitespace-nowrap py-2 pr-4 font-normal">Merchant and description</th>
+              <th scope="col" className="w-[17rem] py-2 pr-4 font-normal @min-[60rem]:w-[21rem]">Category</th>
+              <th scope="col" className="w-28 py-2 text-right font-normal">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -229,8 +229,8 @@ export function Transactions({
           </tbody>
         </table>
 
-        {/* Phones: one compact row per transaction */}
-        <ul className="border-t border-rule md:hidden">
+        {/* Narrow columns: one compact row per transaction */}
+        <ul className="border-t border-rule @min-[44rem]:hidden">
           {pageRows.map((t, i) => (
             <li key={t.id} data-row={i} className="border-b border-rule py-3">
               <div className="flex items-baseline justify-between gap-3">

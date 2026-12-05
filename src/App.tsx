@@ -9,7 +9,7 @@ import { suggestBudgets, fullMonths, monthlySummary } from './core/insights';
 import { buildTxns, mergeTxns, recategorize, toCsv } from './core/pipeline';
 import type { Txn } from './core/types';
 import { analyze } from './lib/analysis';
-import { CURRENCIES, money, setCurrency } from './lib/format';
+import { CURRENCIES, correctionMessage, money, plural, setCurrency } from './lib/format';
 import { EMPTY, STORAGE_CHARS, charsPerTxn, useLedger } from './lib/store';
 import { Alerts } from './components/Alerts';
 import { BackupDialog, type BackupMode } from './components/BackupDialog';
@@ -65,7 +65,6 @@ const hashFor = (tab: Tab, view: TxnView) => {
   return `#transactions${q ? `?${q}` : ''}`;
 };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 /** "a, b and c" */
 const listJoin = (xs: string[], word = 'and') => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} ${word} ${xs[xs.length - 1]}`);
 
@@ -267,9 +266,7 @@ export default function App() {
       const same = txns.filter((x) => x.merchant === t.merchant && x.id !== t.id && x.source === 'rule').length;
       setState({ ...state, corrections, txns });
       const label = CATEGORY_MAP[category]?.label ?? category;
-      flash(
-        `${t.merchant} ${confirmOnly ? 'is confirmed as' : 'is now filed under'} ${label}.${same ? ` ${plural(same, 'other transaction')} from this merchant ${same === 1 ? 'follows' : 'follow'} it.` : ''}`,
-      );
+      flash(correctionMessage(t.merchant, label, confirmOnly, same));
     });
   };
 
@@ -387,8 +384,8 @@ export default function App() {
             </nav>
           )}
           {state.demo && <div className="border-t border-plum-rule px-4 py-2.5 lg:mt-auto lg:px-2 lg:pb-0 lg:pt-6">{sampleNote}</div>}
-          <div className={`hidden items-center gap-2 border-t border-plum-rule px-2 pt-4 text-xs text-on-plum-2 lg:flex ${state.demo ? 'mt-6' : 'mt-auto'}`}>
-            <Lock size={16} strokeWidth={1.5} className="text-champagne/70" aria-hidden />
+          <div className={`hidden items-center gap-2 whitespace-nowrap border-t border-plum-rule px-2 pt-4 text-xs text-on-plum-2 lg:flex ${state.demo ? 'mt-6' : 'mt-auto'}`}>
+            <Lock size={16} strokeWidth={1.5} className="shrink-0 text-champagne/70" aria-hidden />
             Stored locally
             <span className="ml-auto flex items-center">
               <ThemeToggle className={`h-8 w-8 ${utilButton}`} />
@@ -400,12 +397,12 @@ export default function App() {
         </header>
 
         <div className="flex min-h-screen min-w-0 flex-col">
-          <main id="main" tabIndex={-1} className="w-full flex-1 px-4 pb-16 pt-6 outline-none sm:px-8 lg:px-14 lg:pt-8">
+          <main id="main" tabIndex={-1} className="w-full flex-1 px-4 pb-16 pt-6 outline-none sm:px-8 lg:px-10 xl:px-14 lg:pt-8">
             {showOnboarding ? (
               <Onboarding onFiles={readFiles} reading={reading} onDemo={openDemo} onRestore={() => setBackup('restore')} errors={errors} headingRef={headingRef} />
             ) : (
               <>
-                <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-8 gap-y-3">
+                <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-3">
                   <div className="min-w-0 text-sm text-ink-2">
                     <h1 ref={headingRef} tabIndex={-1} className={`inline outline-none ${tab === 'dashboard' ? '' : 'font-semibold text-ink'}`}>
                       {tab === 'dashboard' ? (
@@ -422,7 +419,7 @@ export default function App() {
                     </span>
                     <span className="text-ink-3 max-sm:mt-0.5 max-sm:block">{detail[tab]}</span>
                   </div>
-                  <div className="flex max-w-full flex-wrap items-center gap-x-8 gap-y-3">
+                  <div className="flex max-w-full flex-wrap items-center gap-x-6 gap-y-3">
                     {tab === 'dashboard' && (
                       <>
                         <Choice
@@ -658,7 +655,7 @@ function FileErrors({ errors }: { errors: string[] }) {
 
 function AppFooter() {
   return (
-    <footer className="mx-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-rule py-6 text-xs text-ink-3 sm:mx-8 lg:mx-14">
+    <footer className="mx-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-rule py-6 text-xs text-ink-3 sm:mx-8 lg:mx-10 xl:mx-14">
       <p>Everything here stays in this browser. An analysis tool, not financial advice.</p>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>Designed and built by {AUTHOR.name}</span>
