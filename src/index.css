@@ -1,145 +1,185 @@
 @import 'tailwindcss';
 
 /*
-  Confidant design system.
+  Confidant design system: "private bank".
 
-  Every colour is a semantic token with a light and a dark value, written with
-  light-dark() so the page follows the operating system with no script at all.
-  The build (Tailwind's Lightning CSS step) rewrites light-dark() into
-  var(--lightningcss-light/dark) pairs driven by color-scheme, so browsers
-  without light-dark() support (Safari before 17.5) get the same tokens.
-  public/theme.js stamps data-theme="light" or "dark" on <html> before first
-  paint when the person has picked one explicitly, which pins color-scheme and
-  therefore every token below.
+  Warm paper, aubergine ink, champagne on aubergine and a rose wax seal. Separation comes from
+  space first, then 1px hairlines, then tonal surfaces; nothing on a page is boxed unless it floats.
 
-  Contrast (WCAG 2.2, measured against bg, surface and surface-2 in both modes):
-  ink, ink-2, ink-3, accent, brass and the three status inks are all >= 4.5:1;
-  line-strong (form control borders) and focus are >= 3:1.
+  Every colour is a semantic token with a light and a dark value, written with light-dark() so the
+  page follows the operating system with no script. The build (Lightning CSS) rewrites light-dark()
+  into color-scheme driven variables, so older Safari gets the same tokens. public/theme.js stamps
+  data-theme="light" or "dark" on <html> before first paint when the person picked one, which pins
+  color-scheme and therefore every token below.
+
+  Contrast, WCAG 2.2, against paper and raised surfaces in both themes:
+    ink 15:1+, ink-2 7.3:1 (light) / 9:1 (dark), ink-3 5.3:1 / 6.5:1, rose-ink 5.5:1 / 7.6:1,
+    status inks 4.5:1 or more, control borders and the focus ring 3:1 or more.
+  On aubergine: on-plum 13:1, on-plum-2 9:1, champagne 11:1.
 */
 
-@theme {
+@theme static {
   /* Surfaces */
-  --color-bg: light-dark(#faf8f3, #0f1512);
-  --color-surface: light-dark(#ffffff, #151d19);
-  --color-surface-2: light-dark(#f3f0e7, #1c2621);
-  --color-line: light-dark(#e4dfd3, #26322c);
-  --color-line-strong: light-dark(#8c877b, #6b7a71);
+  --color-bg: light-dark(#faf6ef, #170d1a);
+  --color-bg-2: light-dark(#f2ebdf, #1f1323);
+  --color-raised: light-dark(#fffcf8, #251829);
+  --color-sheet: light-dark(#fffcf8, #33233a);
+  --color-rule: light-dark(#e6dccd, #33243a);
+  --color-rule-2: light-dark(#d8cab8, #433248);
+  --color-control: light-dark(#8c7985, #7a667e);
 
-  /* Text */
-  --color-ink: light-dark(#1b1f1c, #e8ece7);
-  --color-ink-2: light-dark(#474e49, #b4bdb6);
-  --color-ink-3: light-dark(#636a64, #949e97);
+  /* Ink */
+  --color-ink: light-dark(#2a1530, #f4ebdf);
+  --color-ink-2: light-dark(#5f4b62, #c9b8c4);
+  --color-ink-3: light-dark(#73607a, #a592a2);
 
-  /* Brand: forest primary, brass secondary */
-  --color-accent: light-dark(#1f6b4f, #5cc49a);
-  --color-accent-hover: light-dark(#185a42, #74d1aa);
-  --color-accent-soft: light-dark(#e5efe8, #18302a);
-  --color-on-accent: light-dark(#ffffff, #0b1a13);
-  --color-brass: light-dark(#8a5a00, #d4a24a);
-  --color-brass-soft: light-dark(#f6eedd, #2a2314);
-  --color-focus: light-dark(#8a5a00, #d4a24a);
+  /* Brand: aubergine, champagne, rose */
+  --color-plum: light-dark(#2a1530, #2a1631);
+  --color-side: light-dark(#2a1530, #241429);
+  --color-foot: light-dark(#1d0f22, #0f0811);
+  --color-plum-hover: light-dark(#3b2142, #36203e);
+  --color-on-plum: light-dark(#f6ecdc, #f4ebdf);
+  --color-on-plum-2: light-dark(#cdb9c9, #cbb7c7);
+  --color-plum-rule: rgb(232 213 176 / 0.18);
+  --color-champagne: #e8d5b0;
+  --color-on-champagne: #1d0f21;
+  --color-rose: light-dark(#c4807f, #d49896);
+  --color-rose-ink: light-dark(#9a4c4b, #e3a6a3);
+  --color-accent: light-dark(#2a1530, #e8d5b0);
+  --color-accent-hover: light-dark(#3b2142, #f1e3c7);
+  --color-on-accent: light-dark(#faf6ef, #1d0f21);
+  --color-focus: light-dark(#2a1530, #e8d5b0);
 
   /* Status: always paired with an icon and a word, never colour alone */
-  --color-good: light-dark(#1e6e3f, #6fcf8f);
-  --color-good-soft: light-dark(#e6f1e9, #16291e);
-  --color-warn: light-dark(#94510a, #e9a95a);
-  --color-warn-soft: light-dark(#f8ecd9, #2d2414);
-  --color-bad: light-dark(#b3261e, #f2867e);
-  --color-bad-soft: light-dark(#fae6e3, #321b19);
+  --color-good: light-dark(#2f6a48, #8fcaa4);
+  --color-warn: light-dark(#8a5a14, #e2b56c);
+  --color-bad: light-dark(#a2363c, #ec9195);
 
-  /* Chart chrome and the validated categorical palette (see src/lib/theme.ts) */
-  --color-grid: light-dark(#ece7dc, #24302a);
-  --color-axis: light-dark(#c9c2b2, #4a5750);
-  --color-series-1: light-dark(#16805a, #2fa07f);
-  --color-series-2: light-dark(#b8790f, #c8902e);
-  --color-series-3: light-dark(#3d6fc4, #6b9be8);
+  /*
+    Chart palette, fixed order, assigned by entity and never by rank. Validated with the dataviz
+    skill's validate_palette.js: light on #faf6ef, #fffcf8 and #f2ebdf (worst adjacent CVD ΔE 12.0, normal
+    vision 15.9, every slot 3:1 or more), dark on #170d1a, #1f1323, #251829 and #33233a (CVD 10.6, normal 15.9,
+    3:1 or more). c0 is the neutral "Everything else", not a slot.
+  */
+  --color-c1: light-dark(#7f4289, #a762b1);
+  --color-c2: light-dark(#a47b35, #bc8d3f);
+  --color-c3: light-dark(#9e343c, #c24d54);
+  --color-c4: light-dark(#159699, #1dacb0);
+  --color-c5: light-dark(#5c7a07, #769826);
+  --color-c6: light-dark(#90456b, #b35e88);
+  --color-c7: light-dark(#4365b5, #6c93ee);
+  --color-c8: light-dark(#b9734d, #ca7c52);
+  --color-c0: light-dark(#b4a7b0, #65566a);
+  --color-grid: light-dark(#ebe3d6, #2c1f31);
+  --color-base: light-dark(#c9bcac, #4d3d52);
+  --color-inc: light-dark(#2a1530, #e8d5b0);
 
-  /* Type */
+  /* Wax seal: rose in both themes */
+  --color-wax: #b4605e;
+  --color-wax-2: light-dark(#a35452, #9d4f4d);
+  --color-wax-hi: #c98a87;
+  --color-wax-lo: light-dark(rgb(70 12 24 / 0.38), rgb(30 4 10 / 0.5));
+
+  /* Type: Newsreader (roman only) for display and figures, Public Sans for text, Spline Sans Mono for amounts */
+  --font-serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* The app holds to three sizes per screen: fig (48/56 serif), sm (14/20) and xs (12/16). */
   --text-xs: 0.75rem;
-  --text-xs--line-height: 1.125rem;
+  --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.375rem;
+  --text-sm--line-height: 1.25rem;
   --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.625rem;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.875rem;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 2.25rem;
-  --text-3xl: 2.25rem;
-  --text-3xl--line-height: 2.625rem;
-  --text-4xl: 2.75rem;
-  --text-4xl--line-height: 3.125rem;
+  --text-base--line-height: 1.625rem;
+  --text-fig: 3rem;
+  --text-fig--line-height: 3.5rem;
+  /* Landing scale */
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 2rem;
+  --text-sub: 1.75rem;
+  --text-sub--line-height: 2.25rem;
+  --text-h2: 3.5rem;
+  --text-h2--line-height: 4rem;
+  --text-band: 4.5rem;
+  --text-band--line-height: 5rem;
+  --text-hero: 5rem;
+  --text-hero--line-height: 5.25rem;
 
-  /* Radius: modest corners, never pills for containers */
+  --radius-xs: 2px;
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
 
-  /* Elevation is reserved for things that float (popovers, dialogs) */
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+  /* Shadows only for things that float: the hero sheet, tooltips, dialogs, toasts */
+  --shadow-sheet: 0 1px 2px rgb(29 10 34 / 0.18), 0 32px 64px -24px rgb(12 3 15 / 0.55);
+  --shadow-pop: 0 1px 2px rgb(29 10 34 / 0.08), 0 12px 32px -8px rgb(29 10 34 / 0.22);
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root {
   color-scheme: light dark;
-  --header-h: 7rem;
+  --side-w: 16rem;
 }
 :root[data-theme='light'] {
   color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.5), 0 32px 64px -24px rgb(0 0 0 / 0.8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+    --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.5), 0 32px 64px -24px rgb(0 0 0 / 0.8);
   }
 }
-@media (min-width: 768px) {
-  :root {
-    --header-h: 6.75rem;
-  }
-}
-
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--header-h) + 1rem);
+    scroll-padding-top: 1.5rem;
   }
   body {
     @apply bg-bg font-sans text-base text-ink antialiased;
     font-feature-settings: 'kern' 1;
+    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
   h3,
   h4 {
-    @apply text-ink;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: inherit;
+    font-style: normal;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
   a {
-    text-underline-offset: 0.2em;
+    color: inherit;
+    text-underline-offset: 0.3em;
     text-decoration-thickness: 1px;
   }
+  /* Headings are never italic, whatever a browser default or a font fallback would do. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  em,
+  i,
+  cite,
+  dfn {
+    font-style: normal;
+  }
   ::selection {
-    background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+    background: color-mix(in oklab, var(--color-champagne) 70%, transparent);
+    color: var(--color-on-champagne);
   }
 
-  /* One focus style everywhere: a brass ring with a gap, visible on every surface. */
+  /* One focus style everywhere: a 2px ring with a gap, ink on paper and champagne on aubergine. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -149,12 +189,17 @@
   textarea:focus-visible {
     outline-offset: 1px;
   }
+  /* Focused things are never hidden under the sticky import bar (WCAG 2.4.11). */
+  main :focus-visible {
+    scroll-margin-bottom: 6rem;
+  }
 
   button,
   [role='button'],
   summary,
   select,
-  label:has(input[type='checkbox']) {
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']) {
     cursor: pointer;
   }
   button:disabled {
@@ -162,8 +207,7 @@
   }
 
   input[type='checkbox'],
-  input[type='radio'],
-  input[type='range'] {
+  input[type='radio'] {
     accent-color: var(--color-accent);
   }
 
@@ -171,26 +215,74 @@
     color: inherit;
   }
   dialog::backdrop {
-    background: rgb(10 14 12 / 0.55);
+    background: rgb(23 9 27 / 0.55);
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
   }
 }
 
 @layer components {
-  /* Figures: amounts and code-like values use the mono face with aligned digits. */
+  /* Display and figures: Newsreader, always roman, lining figures. */
+  .serif {
+    font-family: var(--font-serif);
+    font-style: normal;
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+  }
+  .fig {
+    font-family: var(--font-serif);
+    font-style: normal;
+    font-weight: 360;
+    font-size: var(--text-fig);
+    line-height: var(--text-fig--line-height);
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Amounts in lists and tables: the mono face with aligned digits. */
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1, 'zero' 0;
-    letter-spacing: -0.01em;
   }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Small caps-style label, used only for "Prepared on this device" and footer column heads. */
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  /* The landing hero's sheet sits higher than the page in dark mode, so its hairlines step up with it. */
+  .sheet {
+    --color-rule: light-dark(#e6dccd, #4a3850);
+  }
+  /* Region that sits on aubergine: the focus ring turns champagne so it stays visible. */
+  .on-plum {
+    --color-focus: #e8d5b0;
+  }
+
+  /* Underlined text link, the secondary action everywhere. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.4em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
 
   .skeleton {
-    background: var(--color-surface-2);
-    border-radius: var(--radius-md);
-    animation: skeleton-pulse 1.4s ease-in-out infinite;
+    background: var(--color-bg-2);
+    border-radius: var(--radius-xs);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
   }
 
   .skip-link {
@@ -199,22 +291,34 @@
     top: -4rem;
     z-index: 100;
     padding: 0.5rem 0.875rem;
-    border-radius: var(--radius-md);
-    background: var(--color-ink);
-    color: var(--color-bg);
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 500;
     font-size: var(--text-sm);
   }
   .skip-link:focus {
     top: 0.75rem;
   }
 
-  /* Hide the scrollbar on the horizontally scrolling section nav without hiding the content. */
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Native select with a drawn chevron, so it matches the text fields in both themes. */
+  .select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2373607a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    padding-right: 2rem;
+  }
+  .select option {
+    background: var(--color-raised);
+    color: var(--color-ink);
   }
 }
 
@@ -223,24 +327,14 @@
     opacity: 0.55;
   }
 }
-
-/* Recharts chrome follows the tokens, so charts re-theme with the page. */
-.recharts-cartesian-grid line {
-  stroke: var(--color-grid);
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
-.recharts-text {
-  fill: var(--color-ink-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-.recharts-cartesian-axis-line,
-.recharts-cartesian-axis-tick-line {
-  stroke: var(--color-axis);
-}
-.recharts-surface:focus,
-.recharts-wrapper:focus,
-.recharts-layer:focus {
-  outline: none;
+.animate-rise {
+  animation: rise 220ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -257,5 +351,8 @@
 @media (forced-colors: active) {
   .skeleton {
     border: 1px solid CanvasText;
+  }
+  .chart-bar {
+    forced-color-adjust: none;
   }
 }

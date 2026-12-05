@@ -1,65 +1,91 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
-import { CircleCheck, Info, Monitor, Moon, OctagonAlert, Sun, TriangleAlert, X } from 'lucide-react';
+import { CircleCheck, Info, Moon, OctagonAlert, Sun, TriangleAlert, X } from 'lucide-react';
 import { useTheme, type ThemePref } from '../lib/theme';
 
-/* ---------- Layout ---------- */
+/* ---------- Type and structure ---------- */
 
-export function Card({
-  title,
-  description,
-  actions,
-  children,
-  className = '',
-  id,
-  headingLevel = 2,
-  inlineActions = false,
-}: {
-  title?: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  id?: string;
-  headingLevel?: 2 | 3;
-  /** Keep small actions (a close button) beside the title instead of letting them wrap below it. */
-  inlineActions?: boolean;
-}) {
-  const H = headingLevel === 2 ? 'h2' : 'h3';
+/**
+ * A section label over a hairline list: 14px semibold, with an optional quiet link or control on the right.
+ * Sections are separated by space and hairlines, never by boxes.
+ */
+export function SectionHead({ id, title, children, className = '', as: H = 'h2' }: { id?: string; title: ReactNode; children?: ReactNode; className?: string; as?: 'h2' | 'h3' }) {
   return (
-    <section id={id} className={`rounded-lg border border-line bg-surface p-4 sm:p-5 ${className}`} aria-labelledby={title && id ? `${id}-title` : undefined}>
-      {(title || actions) && (
-        <header className={`mb-4 flex items-start justify-between gap-x-4 gap-y-2 ${inlineActions ? '' : 'flex-wrap'}`}>
-          <div className="min-w-0">
-            {title && (
-              <H id={id ? `${id}-title` : undefined} className="text-base">
-                {title}
-              </H>
-            )}
-            {description && <p className="mt-0.5 max-w-prose text-sm text-ink-2">{description}</p>}
-          </div>
-          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-        </header>
-      )}
-      {children}
-    </section>
+    <div className={`flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1 ${className}`}>
+      <H id={id} tabIndex={id ? -1 : undefined} className="text-sm font-semibold text-ink outline-none">
+        {title}
+      </H>
+      {children && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">{children}</div>}
+    </div>
   );
 }
 
-export function Stat({ label, value, detail, tone, hint }: { label: string; value: ReactNode; detail?: ReactNode; tone?: 'good' | 'bad'; hint?: string }) {
+/** A quiet text link or button that sits beside a section label ("All 8 alerts"). */
+export function QuietAction({ children, onClick, href, className = '' }: { children: ReactNode; onClick?: () => void; href?: string; className?: string }) {
+  const cls = `inline-flex min-h-6 items-center rounded-xs text-xs text-ink-3 transition-colors duration-150 hover:text-ink ${className}`;
+  return href ? (
+    <a href={href} onClick={onClick} className={cls}>
+      {children}
+    </a>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>
+      {children}
+    </button>
+  );
+}
+
+export interface Figure {
+  label: string;
+  hint?: string;
+  value: ReactNode;
+  unit?: string;
+  detail?: ReactNode;
+  tone?: 'good' | 'bad';
+}
+
+/**
+ * The view's headline numbers: serif figures with one plain line beneath, divided by vertical hairlines.
+ * On phones they stack, divided by horizontal hairlines.
+ */
+export function Figures({ items, className = '' }: { items: Figure[]; className?: string }) {
   return (
-    <div className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3">
-      <div className="flex items-center gap-1 text-sm text-ink-2">
-        {label}
-        {hint && <Hint label={label} text={hint} />}
-      </div>
-      <div className="num mt-1 truncate text-xl font-medium text-ink sm:text-2xl">{value}</div>
-      {detail && (
-        <div className={`mt-0.5 text-sm ${tone === 'good' ? 'text-good' : tone === 'bad' ? 'text-bad' : 'text-ink-2'}`}>
-          {tone === 'good' && <span className="sr-only">Positive: </span>}
-          {tone === 'bad' && <span className="sr-only">Negative: </span>}
-          {detail}
+    <dl className={`grid grid-cols-1 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] ${className}`} style={{ ['--n' as string]: items.length }}>
+      {items.map((f, i) => (
+        <div key={f.label} className={`min-w-0 py-4 first:pt-0 sm:py-0 sm:pr-6 ${i ? 'border-t border-rule sm:border-l sm:border-t-0 sm:pl-6' : ''}`}>
+          <dt className="flex items-center gap-1.5 text-sm text-ink-2">
+            {f.label}
+            {f.hint && <Hint label={f.label} text={f.hint} />}
+          </dt>
+          <dd className="m-0">
+            <span className="fig mt-2 block truncate text-ink max-sm:text-[2.5rem] max-sm:leading-[3rem]">
+              {f.value}
+              {f.unit && <span className="ml-1 font-sans text-sm tracking-normal text-ink-2">{f.unit}</span>}
+            </span>
+            {f.detail && (
+              <span className={`mt-1 block text-sm ${f.tone === 'good' ? 'text-good' : f.tone === 'bad' ? 'text-bad' : 'text-ink-3'}`}>
+                {f.tone === 'good' && <span className="sr-only">Good: </span>}
+                {f.tone === 'bad' && <span className="sr-only">Needs attention: </span>}
+                {f.detail}
+              </span>
+            )}
+          </dd>
         </div>
-      )}
+      ))}
+    </dl>
+  );
+}
+
+/** A colour swatch: carries a category's identity beside its name, never instead of it. */
+export function Swatch({ color, className = '' }: { color: string; className?: string }) {
+  return <span aria-hidden className={`inline-block h-2 w-2 shrink-0 rounded-[2px] ${className}`} style={{ background: color }} />;
+}
+
+/** An empty or finished state: one sentence of what is going on and, at most, one way forward. */
+export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="border-y border-rule py-12 text-center">
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      {children && <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">{children}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -75,8 +101,7 @@ export function Hint({ text, label = 'this' }: { text: string; label?: string })
   const touch = useRef(false);
   const id = useId();
 
-  // Keep the open tip inside the viewport (icons near the screen edge on a phone), and let Escape close it
-  // even when it was opened by hovering rather than focus (WCAG 1.4.13).
+  // Keep the open tip inside the viewport, and let Escape close it even when it was opened by hovering (WCAG 1.4.13).
   useLayoutEffect(() => {
     if (!open) return setShift(0);
     const el = tip.current;
@@ -121,16 +146,16 @@ export function Hint({ text, label = 'this' }: { text: string; label?: string })
         onClick={() => setOpen((o) => !o)}
         onFocus={() => !touch.current && setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="-m-1 inline-flex h-6 w-6 items-center justify-center rounded-sm text-ink-3 hover:text-ink"
+        className="-m-1 inline-flex h-6 w-6 items-center justify-center rounded-xs text-ink-3 transition-colors duration-150 hover:text-ink"
       >
-        <Info size={14} aria-hidden />
+        <Info size={14} aria-hidden strokeWidth={1.75} />
       </button>
       <span
         ref={tip}
         id={id}
         role="tooltip"
         style={{ transform: `translateX(calc(-50% + ${shift}px))` }}
-        className={`absolute left-1/2 top-7 z-50 w-64 max-w-[calc(100vw-1rem)] rounded-md border border-line bg-surface p-2.5 text-xs font-normal normal-case leading-5 tracking-normal text-ink shadow-[var(--shadow-pop)] ${open ? '' : 'hidden'}`}
+        className={`absolute left-1/2 top-7 z-50 w-72 max-w-[calc(100vw-1rem)] rounded-sm border border-rule bg-raised px-4 py-3 text-left text-xs font-normal normal-case tracking-normal text-ink-2 shadow-[var(--shadow-pop)] ${open ? '' : 'hidden'}`}
       >
         {text}
       </span>
@@ -140,27 +165,40 @@ export function Hint({ text, label = 'this' }: { text: string; label?: string })
 
 /* ---------- Controls ---------- */
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' };
+type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
+type Size = 'sm' | 'md' | 'lg';
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size };
 
 const BTN_BASE =
-  'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:shrink-0';
-const BTN_VARIANT = {
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:shrink-0';
+const BTN_VARIANT: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover disabled:hover:bg-accent',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-surface-2',
-  ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-  danger: 'border border-bad/60 bg-surface text-bad hover:bg-bad-soft',
+  secondary: 'border border-rule-2 text-ink hover:border-control hover:bg-bg-2',
+  quiet: 'text-ink-2 hover:bg-bg-2 hover:text-ink',
+  danger: 'border border-bad/50 text-bad hover:border-bad hover:bg-bg-2',
 };
-const BTN_SIZE = { sm: 'min-h-8 px-2.5 text-sm', md: 'min-h-10 px-4 text-sm' };
+const BTN_SIZE: Record<Size, string> = { sm: 'min-h-8 px-3 text-sm', md: 'min-h-10 px-4 text-sm', lg: 'min-h-12 px-6 text-[0.9375rem] leading-6' };
 
-export const buttonCls = (variant: keyof typeof BTN_VARIANT = 'secondary', size: keyof typeof BTN_SIZE = 'md') => `${BTN_BASE} ${BTN_VARIANT[variant]} ${BTN_SIZE[size]}`;
+export const buttonCls = (variant: Variant = 'secondary', size: Size = 'md') => `${BTN_BASE} ${BTN_VARIANT[variant]} ${BTN_SIZE[size]}`;
 
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...rest }: ButtonProps) {
   return <button type={type} className={`${buttonCls(variant, size)} ${className}`} {...rest} />;
 }
 
+/** An underlined text action: the secondary action everywhere in Confidant. */
+export function TextButton({ className = '', type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} className={`link inline-flex min-h-8 items-center gap-1.5 rounded-xs text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-45 ${className}`} {...rest} />;
+}
+
 export function IconButton({ label, children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button type="button" aria-label={label} title={label} className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink disabled:opacity-40 ${className}`} {...rest}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-3 transition-colors duration-150 hover:bg-bg-2 hover:text-ink disabled:opacity-40 ${className}`}
+      {...rest}
+    >
       {children}
     </button>
   );
@@ -169,37 +207,43 @@ export function IconButton({ label, children, className = '', ...rest }: ButtonH
 export function Field({ label, children, hint, description, className = '' }: { label: string; children: ReactNode; hint?: string; description?: ReactNode; className?: string }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="mb-1 flex items-center gap-1 text-sm font-medium text-ink-2">
+      <span className="mb-1.5 flex items-center gap-1 text-xs font-medium text-ink-2">
         {label}
         {hint && <Hint label={label} text={hint} />}
       </span>
       {children}
-      {description && <span className="mt-1 block text-xs text-ink-3">{description}</span>}
+      {description && <span className="mt-1.5 block text-xs text-ink-3">{description}</span>}
     </label>
   );
 }
 
+/** Text fields and selects: a 3:1 control border on paper, a raised fill, 40px tall. */
 export const fieldCls =
-  'min-h-9 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-ink-3 focus-visible:border-accent';
+  'min-h-10 rounded-sm border border-control bg-raised px-3 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-ink-3 focus-visible:border-ink';
 export const inputCls = `w-full ${fieldCls}`;
+export const selectCls = `select w-full ${fieldCls} pr-8`;
 
-/** A single-choice segmented control, built as a radio group with roving focus. */
-export function Segmented<T extends string>({
+/**
+ * A single choice among a few options, drawn as text buttons with a tonal fill on the chosen one.
+ * Built as a radio group with roving focus, so arrow keys move between options.
+ */
+export function Choice<T extends string>({
   label,
   value,
   onChange,
   options,
-  size = 'sm',
   className = '',
   fill = false,
+  quiet = false,
 }: {
   label: string;
-  fill?: boolean;
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: ReactNode; title?: string; disabled?: boolean }[];
-  size?: 'sm' | 'md';
   className?: string;
+  fill?: boolean;
+  /** A view switch inside a section: the chosen option is set in ink, without a surface. */
+  quiet?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const enabled = options.filter((o) => !o.disabled);
@@ -213,7 +257,7 @@ export function Segmented<T extends string>({
     refs.current[options.indexOf(next)]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className={`${fill ? 'flex w-full' : 'inline-flex max-w-full'} rounded-md border border-line-strong bg-surface p-0.5 ${className}`}>
+    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className={`${fill ? 'flex w-full' : 'inline-flex max-w-full'} gap-1 ${className}`}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -229,9 +273,9 @@ export function Segmented<T extends string>({
             title={o.title}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
-            className={`relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] ${fill ? 'flex-1' : ''} font-medium transition-colors duration-150 disabled:opacity-40 ${
-              size === 'sm' ? 'min-h-7 px-2.5 text-sm' : 'min-h-9 px-3 text-sm'
-            } ${on ? 'bg-accent-soft text-ink shadow-[inset_0_0_0_1px_var(--color-accent)]' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'}`}
+            className={`inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm text-sm transition-colors duration-150 disabled:opacity-40 ${quiet ? 'px-2' : 'px-3'} ${fill ? 'flex-1' : ''} ${
+              on ? (quiet ? 'font-semibold text-ink' : 'bg-bg-2 font-medium text-ink') : 'text-ink-3 hover:text-ink'
+            }`}
           >
             {o.label}
           </button>
@@ -241,48 +285,52 @@ export function Segmented<T extends string>({
   );
 }
 
-export function ThemeSwitch({ className = '' }: { className?: string }) {
-  const { pref, setPref } = useTheme();
-  const opts: { value: ThemePref; icon: typeof Sun; text: string }[] = [
-    { value: 'system', icon: Monitor, text: 'System' },
-    { value: 'light', icon: Sun, text: 'Light' },
-    { value: 'dark', icon: Moon, text: 'Dark' },
-  ];
+/** One button that flips between light and dark. The settings dialog also offers "follow the system". */
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const { mode, setPref } = useTheme();
+  const next = mode === 'dark' ? 'light' : 'dark';
   return (
-    <Segmented
-      label="Colour theme"
-      value={pref}
-      onChange={setPref}
-      className={className}
-      options={opts.map((o) => ({
-        value: o.value,
-        title: `${o.text} theme`,
-        label: (
-          <>
-            <o.icon size={14} aria-hidden />
-            <span className="sr-only">{o.text}</span>
-          </>
-        ),
-      }))}
-    />
+    <button
+      type="button"
+      onClick={() => setPref(next)}
+      aria-label={`Switch to the ${next} theme`}
+      title={`Switch to the ${next} theme`}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-sm transition-colors duration-150 ${className}`}
+    >
+      {mode === 'dark' ? <Sun size={16} strokeWidth={1.5} aria-hidden /> : <Moon size={16} strokeWidth={1.5} aria-hidden />}
+    </button>
   );
+}
+
+export function ThemeChoice() {
+  const { pref, setPref } = useTheme();
+  const opts: { value: ThemePref; label: string }[] = [
+    { value: 'system', label: 'Follow the system' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  return <Choice label="Colour theme" value={pref} onChange={setPref} options={opts} />;
 }
 
 /* ---------- Feedback ---------- */
 
 const NOTICE = {
-  info: { icon: Info, cls: 'border-line bg-surface-2 text-ink', ic: 'text-accent' },
-  good: { icon: CircleCheck, cls: 'border-good/30 bg-good-soft text-ink', ic: 'text-good' },
-  warn: { icon: TriangleAlert, cls: 'border-warn/30 bg-warn-soft text-ink', ic: 'text-warn' },
-  bad: { icon: OctagonAlert, cls: 'border-bad/30 bg-bad-soft text-ink', ic: 'text-bad' },
+  info: { icon: Info, ic: 'text-ink-3', word: '' },
+  good: { icon: CircleCheck, ic: 'text-good', word: 'Done: ' },
+  warn: { icon: TriangleAlert, ic: 'text-warn', word: 'Note: ' },
+  bad: { icon: OctagonAlert, ic: 'text-bad', word: 'Problem: ' },
 };
 
+/** A tonal strip with a status icon. The icon carries a spoken word, so tone never rests on colour alone. */
 export function Notice({ tone = 'info', children, className = '', role }: { tone?: keyof typeof NOTICE; children: ReactNode; className?: string; role?: 'alert' | 'status' }) {
   const N = NOTICE[tone];
   return (
-    <div role={role} className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm ${N.cls} ${className}`}>
-      <N.icon size={16} className={`mt-0.5 shrink-0 ${N.ic}`} aria-hidden />
-      <div className="min-w-0 flex-1">{children}</div>
+    <div role={role} className={`flex items-start gap-3 rounded-sm bg-bg-2 px-4 py-3 text-sm text-ink-2 ${className}`}>
+      <N.icon size={16} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${N.ic}`} aria-hidden />
+      <div className="min-w-0 flex-1">
+        {N.word && <span className="sr-only">{N.word}</span>}
+        {children}
+      </div>
     </div>
   );
 }
@@ -345,25 +393,25 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onMouseDown={(e) => e.target === e.currentTarget && !locked && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-xl border border-line bg-surface p-0 text-ink shadow-[var(--shadow-pop)]`}
+      className={`animate-rise m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${width} overflow-y-auto rounded-sm border border-rule bg-raised p-0 text-ink shadow-[var(--shadow-pop)]`}
     >
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
+      <div className="px-6 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg">
+            <h2 id={titleId} className="serif text-sub font-normal tracking-[-0.01em] text-ink">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-1 text-sm text-ink-2">
+              <p id={descId} className="mt-2 text-sm text-ink-2">
                 {description}
               </p>
             )}
           </div>
-          <IconButton label="Close" onClick={onClose} disabled={locked} className="-mr-1.5 -mt-1">
-            <X size={18} aria-hidden />
+          <IconButton label="Close" onClick={onClose} disabled={locked} className="-mr-2 -mt-1 h-10 w-10">
+            <X size={18} strokeWidth={1.5} aria-hidden />
           </IconButton>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="mt-6">{children}</div>
       </div>
     </dialog>
   );
@@ -385,8 +433,8 @@ export function ConfirmDialog({
   return (
     <Dialog title={title} onClose={onClose}>
       <div className="text-sm text-ink-2">{body}</div>
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button onClick={onClose} data-autofocus>
+      <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+        <Button variant="quiet" onClick={onClose} data-autofocus>
           Keep my data
         </Button>
         <Button
@@ -405,30 +453,13 @@ export function ConfirmDialog({
 
 /* ---------- Chart helpers ---------- */
 
-/** Shared tooltip shell for Recharts `content`. Values lead, labels follow; rows keyed with a short line. */
-export function TooltipBox({ title, rows }: { title: ReactNode; rows: { color?: string; label: string; value: string }[] }) {
+/** Legend row: a swatch or a short line key beside each name, in text ink. */
+export function Legend({ items, className = '' }: { items: { color: string; label: string; line?: boolean }[]; className?: string }) {
   return (
-    <div className="min-w-44 rounded-md border border-line bg-surface px-3 py-2 text-xs shadow-[var(--shadow-pop)]">
-      <div className="mb-1.5 font-medium text-ink">{title}</div>
-      {rows.map((r) => (
-        <div key={r.label} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-ink-2">
-            {r.color ? <span className="inline-block h-0.5 w-3 rounded-full" style={{ background: r.color }} /> : <span className="inline-block w-3" />}
-            {r.label}
-          </span>
-          <span className="num font-medium text-ink">{r.value}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function Legend({ items }: { items: { color: string; label: string }[] }) {
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2" aria-label="Legend">
+    <ul className={`flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-2 ${className}`} aria-label="Legend">
       {items.map((it) => (
         <li key={it.label} className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: it.color }} aria-hidden />
+          {it.line ? <span aria-hidden className="inline-block h-0.5 w-3.5 rounded-[1px]" style={{ background: it.color }} /> : <Swatch color={it.color} />}
           {it.label}
         </li>
       ))}

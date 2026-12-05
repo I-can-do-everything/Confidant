@@ -3,7 +3,7 @@ import { Eye, EyeOff, FileKey2, KeyRound, LoaderCircle } from 'lucide-react';
 import { BACKUP_EXTENSION, BACKUP_LIMITS, MIN_PASSPHRASE, decryptBackup, encryptBackup, passphraseStrength } from '../core/backup';
 import { dayISO } from '../core/types';
 import { fromBackup, type LedgerState } from '../lib/store';
-import { Button, Dialog, Field, Notice, Segmented, inputCls } from './ui';
+import { Button, Choice, Dialog, Field, Notice, inputCls } from './ui';
 
 export type BackupMode = 'save' | 'restore';
 
@@ -116,12 +116,12 @@ export function BackupDialog({
           value={value}
           onChange={(e) => set(e.target.value)}
           aria-invalid={invalid || undefined}
-          className={`${inputCls} pr-10 ${invalid ? 'border-bad' : ''}`}
+          className={`${inputCls} pr-11 ${invalid ? 'border-bad' : ''}`}
         />
         <button
           type="button"
           onClick={() => setShow(!show)}
-          className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 hover:text-ink"
+          className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-sm text-ink-3 hover:text-ink"
           aria-label={show ? 'Hide passphrase' : 'Show passphrase'}
           aria-pressed={show}
         >
@@ -132,13 +132,12 @@ export function BackupDialog({
   );
 
   return (
-    <Dialog title="Encrypted backup" description="Move your data to another device, or keep a safe copy, without any server involved." onClose={onClose} locked={busy && mode === 'save'}>
-      <Segmented
+    <Dialog title="A sealed backup" description="Move your data to another device, or keep a safe copy, without any server involved." onClose={onClose} locked={busy && mode === 'save'}>
+      <Choice
         label="Backup action"
-        size="md"
         value={mode}
         onChange={switchTo}
-        fill
+        className="-ml-3"
         options={[
           { value: 'save', label: 'Create a backup', disabled: !hasData, title: hasData ? undefined : 'There is no imported data to back up yet' },
           { value: 'restore', label: 'Restore' },
@@ -147,7 +146,7 @@ export function BackupDialog({
 
       {mode === 'save' ? (
         <form
-          className="mt-4 space-y-3"
+          className="mt-6 space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (canSave) void save();
@@ -160,10 +159,10 @@ export function BackupDialog({
           <div className="flex items-center gap-3">
             <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden>
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={`h-1.5 rounded-full ${pass && i <= strength ? STRENGTH[strength].bar : 'bg-surface-2 ring-1 ring-line ring-inset'}`} />
+                <div key={i} className={`h-1 rounded-[2px] ${pass && i <= strength ? STRENGTH[strength].bar : 'bg-rule'}`} />
               ))}
             </div>
-            <span className="w-28 text-right text-xs text-ink-2" aria-live="polite">
+            <span className="w-32 text-right text-xs text-ink-3" aria-live="polite">
               {pass ? `Strength: ${STRENGTH[strength].label.toLowerCase()}` : `${MIN_PASSPHRASE} characters or more`}
             </span>
           </div>
@@ -186,20 +185,20 @@ export function BackupDialog({
         </form>
       ) : (
         <form
-          className="mt-4 space-y-3"
+          className="mt-6 space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (canRestore && !busy) void restore();
           }}
         >
           <div>
-            <span className="mb-1 block text-sm font-medium text-ink-2">Backup file</span>
+            <span className="mb-1.5 block text-xs font-medium text-ink-2">Backup file</span>
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
-              className="flex min-h-11 w-full items-center gap-2 rounded-md border border-dashed border-line-strong px-3 text-left text-sm text-ink hover:border-accent"
+              className="flex min-h-11 w-full items-center gap-3 rounded-sm border border-dashed border-control bg-bg-2 px-3 text-left text-sm text-ink transition-colors duration-150 hover:border-ink-3"
             >
-              <FileKey2 size={16} className="shrink-0 text-accent" aria-hidden />
+              <FileKey2 size={16} strokeWidth={1.5} className="shrink-0 text-ink-3" aria-hidden />
               <span className="truncate">{file ? file.name : `Choose a ${BACKUP_EXTENSION} file`}</span>
             </button>
             <input
@@ -218,7 +217,7 @@ export function BackupDialog({
           </div>
           {passInput(pass, setPass, 'Passphrase', 'current-password', false, passRef)}
           {hasData && (
-            <label className="flex items-start gap-2 text-sm text-ink">
+            <label className="flex items-start gap-3 text-sm text-ink">
               <input type="checkbox" checked={confirmReplace} onChange={(e) => setConfirmReplace(e.target.checked)} className="mt-1 h-4 w-4" />
               Replace the {state.txns.length.toLocaleString()} transactions, corrections and budgets currently in this browser.
             </label>

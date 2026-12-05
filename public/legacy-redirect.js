@@ -7,7 +7,7 @@
 */
 (function () {
   var l = window.location;
-  var landingAnchors = /^#(main|how-it-works|method|privacy|author|top)?$/;
+  var landingAnchors = /^#(main|notices|steps|how-it-works|method|privacy|author|top)?$/;
   var ignored = /^(utm_.*|ref|fbclid|gclid)$/;
   var appQuery = false;
   if (l.search.length > 1) {

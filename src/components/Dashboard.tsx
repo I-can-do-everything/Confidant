@@ -1,48 +1,75 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowRight, ChartColumn, Table2, Tags, TriangleAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, ChevronRight, Tag, TriangleAlert } from 'lucide-react';
+import type { Anomaly } from '../core/anomalies';
 import { CATEGORY_MAP } from '../core/categories';
-import evaluation from '../core/evaluation.json';
 import { categoryTotals, topMerchants } from '../core/insights';
+import type { Recurring } from '../core/recurring';
 import type { Txn } from '../core/types';
 import { monthKey } from '../core/types';
 import type { Analysis } from '../lib/analysis';
-import { compactMoney, money, monthLabel, monthTick, pct, shortDate } from '../lib/format';
-import { useChartColors } from '../lib/theme';
-import { CategoryIcon, CategoryLabel } from './CategoryPicker';
-import { Card, Legend, Segmented, Stat, TooltipBox } from './ui';
+import { displayName, money, monthLabel, pct, shortDate, withDisplayName } from '../lib/format';
+import { CategoryLabel, CategorySwatch, categoryLabel } from './CategoryPicker';
+import { SpendingChart, type Series } from './charts';
+import { fullMonth, periodMonths, type Period } from '../lib/period';
+import { Choice, Figures, Legend, QuietAction, SectionHead } from './ui';
 
-export type Period = 'all' | '12' | '6' | '3' | '1';
-const PERIODS: { value: Period; label: string; title: string }[] = [
-  { value: '1', label: '1 mo', title: 'Latest month' },
-  { value: '3', label: '3 mo', title: 'Last 3 months' },
-  { value: '6', label: '6 mo', title: 'Last 6 months' },
-  { value: '12', label: '12 mo', title: 'Last 12 months' },
-  { value: 'all', label: 'All', title: 'All months' },
-];
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
-const signed = (x: number) => `${x < 0 ? '−' : ''}${compactMoney(Math.abs(x))}`;
+/** The rail's one-line version of an alert: a short title and a plain reason under it. */
+function alertRow(a: Anomaly, recurring: Recurring[]): { title: string; reason: string } {
+  const name = displayName(a.merchant);
+  const amount = money(a.amount, true);
+  switch (a.kind) {
+    case 'outlier': {
+      const usual = a.title.split(' is far above your usual ')[1];
+      return { title: `${amount} at ${name}`, reason: usual ? `Far above your usual ${usual}` : 'Far above your usual spending' };
+    }
+    case 'merchant-spike':
+      return { title: `${amount} at ${name}`, reason: 'Higher than you usually pay here' };
+    case 'new-merchant':
+      return { title: `${amount} at ${name}`, reason: 'A large first charge from somewhere new' };
+    case 'duplicate':
+      return { title: withDisplayName(a.title, a.merchant), reason: 'Possible duplicate' };
+    case 'fee':
+      return { title: withDisplayName(a.title, a.merchant).replace('Overdraft or returned-payment fee', 'Overdraft fee'), reason: 'A bank fee, often refunded if you ask' };
+    case 'price-increase': {
+      const r = recurring.find((x) => x.merchant === a.merchant && x.priceChange);
+      const extra = r?.priceChange ? (r.priceChange.to - r.priceChange.from) * (365.25 / r.periodDays) : 0;
+      return { title: withDisplayName(a.title, a.merchant), reason: extra > 0 ? `Price increase, adds ${money(extra, true)} a year` : 'Price increase' };
+    }
+  }
+}
 
-const savedDetail = (net: number, income: number) => {
-  if (income <= 0) return net < 0 ? 'Nothing came in during this period' : 'No money came in';
-  const r = net / income;
-  if (r < -10) return 'Spending was more than ten times what came in';
-  return `${pct(r)} of what came in`;
-};
-
-/** Rounded down, so "100%" only appears when there really is nothing left to check. */
-const sureShare = (review: number, total: number) => {
-  if (!total) return '–';
-  const share = Math.floor(((total - review) / total) * 100);
-  return review > 0 && share === 100 ? 'over 99%' : `${share}%`;
-};
+/** One sentence that says what the chart shows, worked out from the months in view. */
+function chartCaption(shown: Analysis['months'], all: Analysis['full']): string {
+  if (!shown.length) return '';
+  const short = shown.filter((m) => m.net < 0);
+  const hi = shown.reduce((a, b) => (b.spending > a.spending ? b : a));
+  if (shown.length === 1) return `In ${fullMonth(shown[0].month)} you spent ${money(shown[0].spending)} and ${money(shown[0].income)} came in.`;
+  if (!short.length) return `More came in than you spent in every month shown. Spending peaked in ${fullMonth(hi.month).split(' ')[0]} at ${money(hi.spending)}.`;
+  if (short.length > 1) return `You spent more than came in during ${short.length} of these ${shown.length} months, most of all in ${fullMonth(short.reduce((a, b) => (b.net < a.net ? b : a)).month)}.`;
+  // One short month: name the category that ran furthest above its usual level.
+  const m = short[0];
+  const base = all.filter((x) => x.month !== m.month);
+  let worst = '';
+  let excess = 0;
+  for (const [c, v] of Object.entries(m.byCategory)) {
+    const avg = base.length ? base.reduce((s, x) => s + (x.byCategory[c] ?? 0), 0) / base.length : 0;
+    if (v - avg > excess) {
+      excess = v - avg;
+      worst = c;
+    }
+  }
+  const month = fullMonth(m.month).split(' ')[0];
+  return `${month} was the one month you spent more than came in${worst ? `, mostly because ${categoryLabel(worst).toLowerCase()} came to ${money(m.byCategory[worst])} against a usual ${money(m.byCategory[worst] - excess)}` : ''}.`;
+}
 
 export default function Dashboard({
   txns,
   analysis,
   openAlerts,
+  dismissed,
   period,
-  setPeriod,
   onOpenCategory,
   onGo,
 }: {
@@ -50,19 +77,16 @@ export default function Dashboard({
   analysis: Analysis;
   /** Open, non-dismissed alerts of medium or high severity, counted once in App. */
   openAlerts: number;
-  /** Lives in App so it survives a visit to another section. */
+  dismissed: Set<string>;
+  /** Chosen in the top bar; lives in App so it survives a visit to another section. */
   period: Period;
-  setPeriod: Dispatch<SetStateAction<Period>>;
   onOpenCategory: (cat: string) => void;
-  onGo: (tab: 'transactions-review' | 'alerts' | 'recurring') => void;
+  onGo: (tab: 'transactions-review' | 'alerts' | 'recurring' | 'transactions') => void;
 }) {
-  const [monthlyAs, setMonthlyAs] = useState<'chart' | 'table'>('chart');
-  const c = useChartColors();
-  const INCOME = c.series[0];
-  const SPEND = c.series[1];
+  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const slots = analysis.slots;
 
-  const months = analysis.months;
-  const shown = useMemo(() => (period === 'all' ? months : months.slice(-Number(period))), [months, period]);
+  const shown = useMemo(() => periodMonths(analysis.months, period), [analysis.months, period]);
   const keys = useMemo(() => new Set(shown.map((m) => m.month)), [shown]);
   const inPeriod = useMemo(() => txns.filter((t) => keys.has(monthKey(t.date))), [txns, keys]);
 
@@ -71,195 +95,191 @@ export default function Dashboard({
   const net = income - spending;
   const fullShown = analysis.full.filter((m) => keys.has(m.month));
   const avgSpend = fullShown.length ? fullShown.reduce((s, m) => s + m.spending, 0) / fullShown.length : spending / Math.max(shown.length, 1);
-  const subs = analysis.recurring.filter((r) => r.subscription && r.status !== 'stopped');
+  const subs = analysis.recurring.filter((r) => r.subscription && r.status !== 'stopped' && r.direction === 'out');
   const subsYear = subs.reduce((s, r) => s + r.annualCost, 0);
 
-  const cats = useMemo(() => categoryTotals(inPeriod).slice(0, 12), [inPeriod]);
+  const series: Series[] = useMemo(() => {
+    const own = slots.map((c, i) => ({ id: c, label: categoryLabel(c), color: `var(--color-c${i + 1})`, values: shown.map((m) => Math.max(0, m.byCategory[c] ?? 0)) }));
+    const rest = shown.map((m, i) => Math.max(0, m.spending - own.reduce((s, x) => s + x.values[i], 0)));
+    return [...own, { id: 'else', label: 'Everything else', color: 'var(--color-c0)', values: rest }];
+  }, [shown, slots]);
+
+  const cats = useMemo(() => categoryTotals(inPeriod), [inPeriod]);
   const merchants = useMemo(() => topMerchants(inPeriod, 8), [inPeriod]);
   const upcoming = analysis.recurring
     .filter((r) => r.direction === 'out' && r.status === 'active' && r.nextDate >= analysis.end - 3 && r.nextDate <= analysis.end + 31)
     .sort((a, b) => a.nextDate - b.nextDate)
-    .slice(0, 6);
+    .slice(0, 5);
 
-  const chartData = shown.map((m) => ({ key: m.month, label: monthLabel(m.month), income: m.income, spending: m.spending, net: m.net, rate: m.savingsRate }));
-  const range = shown.length ? (shown.length === 1 ? monthLabel(shown[0].month) : `${monthLabel(shown[0].month)} to ${monthLabel(shown[shown.length - 1].month)}`) : '';
+  // Up to three open alerts for the rail: the most serious first, one of each kind where possible.
+  const look = useMemo(() => {
+    const open = analysis.anomalies.filter((a) => !dismissed.has(a.id) && a.severity !== 'low');
+    const rank = { high: 0, medium: 1, low: 2 };
+    const sorted = [...open].sort((a, b) => rank[a.severity] - rank[b.severity] || b.date - a.date);
+    const picked: Anomaly[] = [];
+    for (const a of sorted) if (picked.length < 3 && !picked.some((p) => p.kind === a.kind)) picked.push(a);
+    for (const a of sorted) if (picked.length < 3 && !picked.includes(a)) picked.push(a);
+    return picked;
+  }, [analysis.anomalies, dismissed]);
 
-  const monthlySummaryText = useMemo(() => {
-    if (!shown.length) return '';
-    const hi = shown.reduce((a, b) => (b.spending > a.spending ? b : a));
-    const lo = shown.reduce((a, b) => (b.spending < a.spending ? b : a));
-    const deficit = shown.filter((m) => m.net < 0).length;
-    const base = `From ${range} you received ${money(income)} and spent ${money(spending)}.`;
-    if (shown.length === 1) return base;
-    return `${base} Spending peaked in ${monthLabel(hi.month)} at ${money(hi.spending)} and was lowest in ${monthLabel(lo.month)} at ${money(lo.spending)}. ${
-      deficit ? `You spent more than you received in ${deficit} of ${shown.length} months.` : 'You received more than you spent in every month.'
-    }`;
-  }, [shown, range, income, spending]);
-
+  const caption = useMemo(() => chartCaption(shown, analysis.full), [shown, analysis.full]);
   const maxCat = cats[0]?.total ?? 1;
+  const half = Math.ceil(cats.length / 2);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented label="Period" value={period} onChange={setPeriod} options={PERIODS.map((o) => ({ ...o, label: <><span aria-hidden>{o.label}</span><span className="sr-only">{o.title}</span></> }))} className="overflow-x-auto" />
-        <p className="text-sm text-ink-2">
-          {range} <span aria-hidden>·</span> <span className="num">{inPeriod.length.toLocaleString()}</span> transactions
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Money in" value={compactMoney(income)} detail={`${money(income / Math.max(shown.length, 1))} a month on average`} />
-        <Stat label="Spending" value={compactMoney(spending)} detail={`${money(avgSpend)} a month on average`} hint="Spending leaves out transfers between your own accounts, credit card payments and investments, because that money has not left you." />
-        <Stat label="Saved" value={signed(net)} detail={savedDetail(net, income)} tone={net >= 0 ? 'good' : 'bad'} />
-        <Stat label="Subscriptions" value={`${money(subsYear / 12)}/mo`} detail={`${subs.length} active, ${money(subsYear)} a year`} />
-        <div className="col-span-2 lg:col-span-1">
-          <Stat
-            label="Sure of the category"
-            value={sureShare(analysis.review, txns.length)}
-            detail={analysis.review ? `${analysis.review.toLocaleString()} to check` : 'Nothing left to check'}
-            hint={`The share of transactions whose category the on-device model picked with at least 60% calibrated confidence, plus every one that follows your own corrections. This is not the same as accuracy: in a held-out test on merchants it had never seen, the model was right ${Math.round(evaluation.unseen.accuracy * 100)}% of the time overall and ${Math.round(evaluation.acceptedAccuracy * 100)}% of the time on the lines it was sure of, which is why the rest are listed to check.`}
-          />
-        </div>
-      </div>
-
-      {(analysis.review > 0 || openAlerts > 0) && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {analysis.review > 0 && (
-            <button onClick={() => onGo('transactions-review')} className="group flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-left text-sm transition-colors duration-150 hover:border-accent">
-              <Tags size={18} className="shrink-0 text-accent" aria-hidden />
-              <span className="flex-1 text-ink-2">
-                <strong className="font-semibold text-ink">
-                  {analysis.review.toLocaleString()} {analysis.review === 1 ? 'transaction' : 'transactions'} to check.
-                </strong>{' '}
-                Confirming or fixing their categories takes a minute and teaches the model your merchants.
-              </span>
-              <ArrowRight size={16} className="shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-            </button>
-          )}
-          {openAlerts > 0 && (
-            <button onClick={() => onGo('alerts')} className="group flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-left text-sm transition-colors duration-150 hover:border-warn">
-              <TriangleAlert size={18} className="shrink-0 text-warn" aria-hidden />
-              <span className="flex-1 text-ink-2">
-                <strong className="font-semibold text-ink">
-                  {openAlerts.toLocaleString()} open {openAlerts === 1 ? 'alert' : 'alerts'} to review.
-                </strong>{' '}
-                They cover possible duplicate charges, fees, price increases and spending well outside your usual pattern.
-              </span>
-              <ArrowRight size={16} className="shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-            </button>
-          )}
-        </div>
-      )}
-
-      <Card
-        id="monthly"
-        title="Money in and spending by month"
-        description={monthlySummaryText}
-        actions={
-          <Segmented
-            label="Show monthly figures as"
-            value={monthlyAs}
-            onChange={setMonthlyAs}
-            options={[
-              { value: 'chart', label: (<><ChartColumn size={14} aria-hidden /> Chart</>) },
-              { value: 'table', label: (<><Table2 size={14} aria-hidden /> Table</>) },
+    <div>
+      <div className="grid gap-x-[4.5rem] gap-y-16 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <section aria-label="Summary and spending by month" className="min-w-0">
+          <Figures
+            items={[
+              {
+                label: 'Spent',
+                hint: 'Leaves out transfers between your own accounts, credit card payments and money moved to savings or investments, because that money has not left you.',
+                value: money(spending),
+                detail: `${money(avgSpend)} a month on average`,
+              },
+              net >= 0
+                ? { label: 'Kept', value: money(net), detail: income > 0 ? `${pct(net / income)} of what came in` : 'Nothing came in' }
+                : { label: 'Short by', value: `−${money(net)}`, detail: income > 0 ? 'You spent more than came in' : 'Nothing came in during this period', tone: 'bad' },
+              { label: 'Subscriptions', value: money(subsYear / 12), unit: 'a month', detail: `${subs.length} active, ${money(subsYear)} a year` },
             ]}
           />
-        }
-      >
-        {monthlyAs === 'chart' ? (
-          <>
-            <Legend items={[{ color: INCOME, label: 'Money in' }, { color: SPEND, label: 'Spending' }]} />
-            <div className="mt-3 h-72" role="img" aria-label={`Column chart. ${monthlySummaryText} Switch to the table view for every month's figures.`}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} barGap={2} barCategoryGap="22%" margin={{ top: 8, right: 12, left: 0, bottom: 0 }} accessibilityLayer={false}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="key" tickFormatter={(k: string, i: number) => (i === 0 || k.endsWith('-01') ? monthTick(k) : monthLabel(k, false))} tickLine={false} axisLine={{ stroke: c.axis }} minTickGap={14} />
-                  <YAxis tickFormatter={(v) => compactMoney(v)} width={52} tickLine={false} axisLine={false} />
-                  <Tooltip
-                    cursor={{ fill: c.cursor }}
-                    isAnimationActive={false}
-                    content={({ active, payload, label }) =>
-                      active && payload?.length ? (
-                        <TooltipBox
-                          title={payload[0].payload.label ?? label}
-                          rows={[
-                            { color: INCOME, label: 'Money in', value: money(payload[0].payload.income) },
-                            { color: SPEND, label: 'Spending', value: money(payload[0].payload.spending) },
-                            { label: 'Saved', value: `${payload[0].payload.net < 0 ? '−' : '+'}${money(payload[0].payload.net)}` },
-                            { label: 'Savings rate', value: pct(payload[0].payload.rate) },
-                          ]}
-                        />
-                      ) : null
-                    }
-                  />
-                  <Bar dataKey="income" name="Money in" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
-                  <Bar dataKey="spending" name="Spending" fill={SPEND} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </>
-        ) : (
-          <div className="max-h-[19rem] overflow-auto" tabIndex={0} role="region" aria-label="Monthly figures table">
-            <table className="w-full text-sm">
-              <caption className="sr-only">Money in, spending, amount saved and savings rate for each month</caption>
-              <thead className="sticky top-0 bg-surface">
-                <tr className="border-b border-line text-left text-ink-2">
-                  <th scope="col" className="py-2 pr-3 font-medium">Month</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Money in</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Spending</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Saved</th>
-                  <th scope="col" className="py-2 text-right font-medium">Rate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {chartData.map((m) => (
-                  <tr key={m.key} className="border-b border-line last:border-0">
-                    <th scope="row" className="py-2 pr-3 text-left font-normal text-ink-2">{m.label}</th>
-                    <td className="num py-2 pr-3 text-right">{money(m.income)}</td>
-                    <td className="num py-2 pr-3 text-right">{money(m.spending)}</td>
-                    <td className={`num py-2 pr-3 text-right ${m.net < 0 ? 'text-bad' : ''}`}>{`${m.net < 0 ? '−' : '+'}${money(m.net)}`}</td>
-                    <td className="num py-2 text-right text-ink-2">{pct(m.rate)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-5">
-        <Card
-          id="categories"
-          className="xl:col-span-3"
-          title="Where the money went"
-          description={
-            cats.length
-              ? `${CATEGORY_MAP[cats[0].category]?.label ?? cats[0].category} was your largest category at ${pct(cats[0].total / Math.max(spending, 1))} of spending. Totals are net of refunds; choose a category to see its transactions.`
-              : 'No spending in this period.'
-          }
-        >
-          <ul className="space-y-0.5">
-            {cats.map((cat) => {
-              const label = CATEGORY_MAP[cat.category]?.label ?? cat.category;
-              const share = cat.total / Math.max(spending, 1);
+          <SectionHead id="by-month" title="Spending by month" className="mt-14">
+            <Choice
+              quiet
+              label="Show spending by month as"
+              value={view}
+              onChange={setView}
+              className="-mr-2"
+              options={[
+                { value: 'chart', label: 'Chart' },
+                { value: 'table', label: 'Table' },
+              ]}
+            />
+          </SectionHead>
+          {view === 'chart' ? (
+            <>
+              <Legend className="mt-3" items={[...series.map((s) => ({ color: s.color, label: s.label })), { color: 'var(--color-inc)', label: 'Came in', line: true }]} />
+              <div className="mt-4">
+                <SpendingChart months={shown} series={series} label={`Spending by month, stacked by category, with what came in each month drawn as a line. ${caption}`} />
+              </div>
+            </>
+          ) : (
+            <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="by-month">
+              <table className="w-full min-w-[36rem] text-sm">
+                <caption className="sr-only">Spending by month and category, what came in and what was kept</caption>
+                <thead>
+                  <tr className="border-b border-rule text-left text-xs text-ink-3">
+                    <th scope="col" className="py-2 pr-4 font-normal">Month</th>
+                    {series.map((s) => (
+                      <th key={s.id} scope="col" className="py-2 pr-4 text-right font-normal">
+                        {s.label}
+                      </th>
+                    ))}
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">Spent</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">Came in</th>
+                    <th scope="col" className="py-2 text-right font-normal">Kept</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((m, i) => (
+                    <tr key={m.month} className="border-b border-rule">
+                      <th scope="row" className="whitespace-nowrap py-2 pr-4 text-left font-normal text-ink-2">
+                        {monthLabel(m.month)}
+                      </th>
+                      {series.map((s) => (
+                        <td key={s.id} className="num py-2 pr-4 text-right text-xs text-ink-2">
+                          {money(s.values[i])}
+                        </td>
+                      ))}
+                      <td className="num py-2 pr-4 text-right text-xs">{money(m.spending)}</td>
+                      <td className="num py-2 pr-4 text-right text-xs">{money(m.income)}</td>
+                      <td className={`num py-2 text-right text-xs ${m.net < 0 ? 'text-bad' : ''}`}>{`${m.net < 0 ? '−' : ''}${money(m.net)}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="mt-4 max-w-[40rem] text-sm text-ink-2">{caption}</p>
+        </section>
+
+        <aside aria-label="Needs your attention" className="min-w-0">
+          <SectionHead title="Worth a look">{openAlerts > 0 && <QuietAction onClick={() => onGo('alerts')}>All {openAlerts} alerts</QuietAction>}</SectionHead>
+          {analysis.review > 0 || look.length ? (
+            <ul className="mt-3 border-b border-rule">
+              {analysis.review > 0 && (
+                <RailRow icon={<Tag size={16} strokeWidth={1.5} className="text-ink-2" aria-hidden />} title={`${plural(analysis.review, 'transaction')} to check`} reason="The model was unsure of their category" onClick={() => onGo('transactions-review')} />
+              )}
+              {look.map((a) => {
+                const r = alertRow(a, analysis.recurring);
+                const up = a.kind === 'price-increase';
+                return (
+                  <RailRow
+                    key={a.id}
+                    icon={up ? <ArrowUpRight size={16} strokeWidth={1.5} className="text-rose-ink" aria-hidden /> : <TriangleAlert size={16} strokeWidth={1.5} className="text-warn" aria-hidden />}
+                    title={r.title}
+                    reason={r.reason}
+                    onClick={() => onGo('alerts')}
+                  />
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-3 border-y border-rule py-4 text-sm text-ink-2">Nothing needs your attention. Every category is settled and no charge looks out of the ordinary.</p>
+          )}
+
+          <SectionHead title="Coming up" className="mt-12">
+            <QuietAction onClick={() => onGo('recurring')}>All recurring</QuietAction>
+          </SectionHead>
+          {upcoming.length ? (
+            <ul className="mt-3 border-b border-rule">
+              {upcoming.map((r) => (
+                <li key={r.merchant} className="grid min-h-10 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-2 border-t border-rule py-2 text-sm">
+                  <span className="num text-xs text-ink-3">{shortDate(r.nextDate)}</span>
+                  <span className="truncate text-ink">{displayName(r.merchant)}</span>
+                  <span className="num text-[0.8125rem] text-ink">
+                    {r.variable && <span className="mr-1 font-sans text-xs text-ink-3">about</span>}
+                    {money(r.amount, true)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 border-y border-rule py-4 text-sm text-ink-2">Nothing is due in the month after your latest transaction, or there is not enough history to tell yet.</p>
+          )}
+        </aside>
+      </div>
+
+      <section aria-labelledby="where-title" className="mt-24 border-t border-rule pt-10">
+        <SectionHead id="where-title" title="Where it went">
+          <QuietAction onClick={() => onGo('transactions')}>See every transaction</QuietAction>
+        </SectionHead>
+        {cats.length ? (
+          <ul className="mt-4 grid gap-x-[4.5rem] lg:grid-flow-col lg:grid-cols-2" style={{ gridTemplateRows: `repeat(${half}, auto)` }}>
+            {cats.map((c) => {
+              const share = c.total / Math.max(spending, 1);
               return (
-                <li key={cat.category}>
+                <li key={c.category} className="border-t border-rule">
                   <button
-                    onClick={() => onOpenCategory(cat.category)}
-                    className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-md px-2 py-2 text-left text-sm transition-colors duration-150 hover:bg-surface-2 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]"
+                    type="button"
+                    onClick={() => onOpenCategory(c.category)}
+                    className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_5.5rem_2.5rem] items-center gap-x-4 text-left text-sm transition-colors duration-150 hover:bg-bg-2 sm:grid-cols-[10.5rem_minmax(0,1fr)_5.5rem_2.5rem]"
                   >
-                    <span className="flex min-w-0 items-center gap-2 text-ink">
-                      <CategoryIcon id={cat.category} size={15} />
-                      <span className="truncate">{label}</span>
+                    <span className="flex min-w-0 items-center gap-2.5 text-ink">
+                      <CategorySwatch id={c.category} />
+                      <span className="truncate">{CATEGORY_MAP[c.category]?.label ?? c.category}</span>
                     </span>
-                    <span className="col-span-2 row-start-2 block h-2.5 sm:col-span-1 sm:row-start-auto" aria-hidden>
-                      <span className="block h-2.5 rounded-r-[4px]" style={{ width: `${Math.max(1, (cat.total / maxCat) * 100)}%`, background: SPEND }} />
+                    <span aria-hidden className="relative hidden h-1 sm:block">
+                      <span className="absolute inset-y-0 left-0 rounded-[2px] bg-ink-3 opacity-55" style={{ width: `${Math.max(1, (c.total / maxCat) * 100)}%` }} />
                     </span>
-                    <span className="num col-start-2 row-start-1 text-right text-ink sm:col-start-auto sm:row-start-auto">
-                      {compactMoney(cat.total)}
+                    <span className="num text-right text-[0.8125rem] text-ink">{money(c.total)}</span>
+                    <span className="num text-right text-xs text-ink-3">
+                      {pct(share)}
                       <span className="sr-only">
-                        , {pct(share, 1)} of spending, {cat.count} transactions. Show these transactions.
+                        {' '}
+                        of spending, {plural(c.count, 'transaction')}. Show these transactions.
                       </span>
                     </span>
                   </button>
@@ -267,47 +287,43 @@ export default function Dashboard({
               );
             })}
           </ul>
-        </Card>
+        ) : (
+          <p className="mt-4 border-t border-rule pt-4 text-sm text-ink-2">No spending in this period.</p>
+        )}
+      </section>
 
-        <Card className="xl:col-span-2" title="Top merchants" description="Ranked by what you spent with each one in this period.">
-          <ol className="divide-y divide-line">
-            {merchants.map((m, i) => (
-              <li key={m.merchant} className="flex items-center gap-3 py-2 text-sm">
-                <span className="num w-5 shrink-0 text-ink-3">{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-ink">{m.merchant}</span>
-                  <span className="flex items-center gap-1 text-xs text-ink-2">
-                    <CategoryLabel id={m.category} /> <span aria-hidden>·</span> {m.count} payment{m.count === 1 ? '' : 's'}
-                  </span>
+      {merchants.length > 0 && (
+        <section aria-labelledby="merchants-title" className="mt-16">
+          <SectionHead id="merchants-title" title="Largest merchants" />
+          <ol className="mt-4 grid gap-x-[4.5rem] lg:grid-flow-col lg:grid-cols-2" style={{ gridTemplateRows: `repeat(${Math.ceil(merchants.length / 2)}, auto)` }}>
+            {merchants.map((m) => (
+              <li key={m.merchant} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_5.5rem] items-center gap-x-4 border-t border-rule py-2 text-sm">
+                <span className="truncate text-ink">{displayName(m.merchant)}</span>
+                <span className="hidden text-xs text-ink-3 sm:inline">
+                  <CategoryLabel id={m.category} /> <span aria-hidden>·</span> {plural(m.count, 'payment')}
                 </span>
-                <span className="num shrink-0 text-ink">{money(m.total)}</span>
+                <span className="num text-right text-[0.8125rem] text-ink">{money(m.total)}</span>
               </li>
             ))}
           </ol>
-        </Card>
-      </div>
-
-      <Card title="Coming up" description="Recurring charges expected in the 30 days after your latest transaction.">
-        {upcoming.length ? (
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 md:grid-cols-2">
-            {upcoming.map((r) => (
-              <li key={r.merchant} className="flex items-center justify-between gap-3 border-t border-line py-2 text-sm">
-                <span className="tabular w-14 shrink-0 text-ink-2">{shortDate(r.nextDate)}</span>
-                <span className="min-w-0 flex-1 truncate text-ink">{r.merchant}</span>
-                <span className="num text-ink">
-                  {r.variable && <span title="The amount varies; this is the typical recent charge">about </span>}
-                  {money(r.amount, true)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-ink-2">No recurring charges are due in the next month, or there is not enough history to predict them yet.</p>
-        )}
-        <button onClick={() => onGo('recurring')} className="mt-3 inline-flex min-h-8 items-center gap-1 text-sm font-medium text-accent hover:underline">
-          See all recurring payments <ArrowRight size={14} aria-hidden />
-        </button>
-      </Card>
+        </section>
+      )}
     </div>
   );
 }
+
+function RailRow({ icon, title, reason, onClick }: { icon: React.ReactNode; title: string; reason: string; onClick: () => void }) {
+  return (
+    <li className="border-t border-rule">
+      <button type="button" onClick={onClick} className="group grid w-full grid-cols-[1rem_minmax(0,1fr)_1rem] gap-x-3 py-3 text-left">
+        <span className="mt-0.5">{icon}</span>
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-ink decoration-rule-2 underline-offset-[3px] group-hover:underline">{title}</span>
+          <span className="mt-0.5 block text-xs text-ink-3">{reason}</span>
+        </span>
+        <ChevronRight size={14} strokeWidth={1.5} className="self-center text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+      </button>
+    </li>
+  );
+}
+

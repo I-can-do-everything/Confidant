@@ -37,7 +37,7 @@ export const compactMoney = (x: number) => {
   const sym = fmt0.formatToParts(0).find((p) => p.type === 'currency')?.value ?? '';
   const sign = x < 0 ? '−' : '';
   // Past a few digits the decimal adds nothing, and grouping keeps absurd values (a mis-mapped account number) readable.
-  const unit = (v: number, suffix: string) => `${sign}${sym}${v >= 99.95 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1)}${suffix}`;
+  const unit = (v: number, suffix: string) => `${sign}${sym}${v >= 99.95 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1).replace(/\.0$/, '')}${suffix}`;
   if (a >= 1e12) return unit(a / 1e12, 'T');
   if (a >= 1e9) return unit(a / 1e9, 'B');
   if (a >= 1e6) return unit(a / 1e6, 'M');
@@ -66,3 +66,67 @@ export const shortDate = (day: number) => {
   const d = new Date(day * 86_400_000);
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 };
+
+/* ---------- Display names ---------- */
+
+/** Brands whose own casing a simple title case would get wrong. Keys are the upper-case form. */
+const BRAND_CASE: Record<string, string> = {
+  OPENAI: 'OpenAI',
+  DOORDASH: 'DoorDash',
+  YOUTUBE: 'YouTube',
+  PAYPAL: 'PayPal',
+  EBAY: 'eBay',
+  ICLOUD: 'iCloud',
+  ITUNES: 'iTunes',
+  IPHONE: 'iPhone',
+  GOFUNDME: 'GoFundMe',
+  LINKEDIN: 'LinkedIn',
+  GITHUB: 'GitHub',
+  JETBLUE: 'JetBlue',
+  WALMART: 'Walmart',
+  MCDONALDS: 'McDonalds',
+  AMPM: 'ampm',
+  STEAMGAMES: 'Steam Games',
+  HBO: 'HBO',
+  BBC: 'BBC',
+  ATT: 'AT&T',
+};
+/** Short words kept lower case inside a name ("Trattoria da Romano", "GoFundMe for Marias"). */
+const SMALL = new Set(['a', 'an', 'and', 'at', 'by', 'da', 'de', 'del', 'der', 'di', 'du', 'for', 'in', 'of', 'on', 'the', 'to', 'van', 'von', 'y']);
+const VOWEL = /[AEIOUY]/;
+/** Initialisms that contain a vowel, so the rule below would not catch them. */
+const UPPER = new Set(['ATM', 'IRS', 'DMV', 'AMC', 'REI', 'BART', 'IKEA', 'USA', 'EU', 'UK', 'ABN', 'AMRO', 'ING', 'ANZ', 'SBI', 'ICICI', 'IDFC', 'UBL', 'USAA', 'BBVA', 'KFC', 'IHOP', 'UPS', 'USPS', 'AARP', 'AIG', 'APR', 'POS', 'ACH', 'ID', 'NA', 'LLC', 'INC']);
+/** Two-letter words that are words; any other two-letter token is a code (CA, SF, EZ) and stays upper case. */
+const TWO = new Set(['AN', 'AS', 'AT', 'BY', 'DA', 'DE', 'DI', 'DO', 'DU', 'EL', 'GO', 'IN', 'IS', 'IT', 'LA', 'LE', 'MY', 'NO', 'OF', 'ON', 'OR', 'TO', 'UP', 'WE']);
+
+function caseWord(w: string, first: boolean): string {
+  if (!w) return w;
+  const brand = BRAND_CASE[w.replace(/[^A-Z0-9&]/g, '')];
+  if (brand && /^[A-Z0-9&'.-]+$/.test(w)) return brand;
+  // Initialisms and codes stay as they are: PG&E, CVS, ATM, IRS, store numbers.
+  if (UPPER.has(w.replace(/[^A-Z]/g, '')) && /^[A-Z.]+$/.test(w)) return w;
+  if (w.includes('&') || /\d/.test(w) || (w.length <= 4 && !VOWEL.test(w)) || (w.length === 2 && !TWO.has(w))) return w;
+  if (w.includes('-')) return w.split('-').map((p, i) => caseWord(p, first && i === 0)).join('-');
+  const lower = w.toLowerCase();
+  if (!first && SMALL.has(lower)) return lower;
+  if (/^MC[A-Z]{2,}/.test(w)) return `Mc${w[2]}${w.slice(3).toLowerCase()}`;
+  // Capitalise after an apostrophe only for O'Name, not for possessives (Joe's).
+  if (/^O'[A-Z]/.test(w)) return `O'${w[2]}${w.slice(3).toLowerCase()}`;
+  return lower.replace(/^[a-zà-ÿ]/, (c) => c.toUpperCase());
+}
+
+/**
+ * A merchant name as people write it, for display only: "BLUE BOTTLE COFFEE" becomes "Blue Bottle Coffee".
+ * Names that already use lower case are shown exactly as imported, and the stored value never changes.
+ */
+export function displayName(name: string): string {
+  if (!name || /[a-zß-ÿ]/.test(name)) return name;
+  let i = 0;
+  return name.replace(/\S+/g, (w) => caseWord(w, i++ === 0));
+}
+
+/** Text that quotes a merchant (an alert title) with the merchant written for display. */
+export function withDisplayName(text: string, merchant: string): string {
+  if (!merchant || !text.includes(merchant)) return text;
+  return text.split(merchant).join(displayName(merchant));
+}

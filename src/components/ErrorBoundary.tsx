@@ -50,27 +50,26 @@ function Recovery({ error }: { error: Error }) {
   };
 
   return (
-    <main id="main" className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="flex items-center gap-2 text-2xl">
-        <OctagonAlert size={24} className="shrink-0 text-bad" aria-hidden /> Confidant stopped while drawing this page
-      </h1>
-      <p className="mt-3 text-ink-2">
+    <main id="main" className="mx-auto max-w-2xl px-6 py-16">
+      <OctagonAlert size={20} strokeWidth={1.5} className="text-bad" aria-hidden />
+      <h1 className="serif mt-4 text-sub font-normal tracking-[-0.01em] text-ink">Confidant stopped while drawing this page</h1>
+      <p className="mt-3 text-sm text-ink-2">
         Something in the data stored in this browser, or a bug in Confidant, stopped the page from rendering. Nothing has been sent anywhere. Reloading often helps; if the same view fails again, keep a copy of your data, delete it here and restore the copy.
       </p>
-      <p className="mt-3 rounded-md border border-line bg-surface-2 px-3 py-2 font-mono text-xs text-ink-2">{error.message || String(error)}</p>
+      <p className="num mt-4 rounded-sm bg-bg-2 px-4 py-3 text-xs text-ink-2">{error.message || String(error)}</p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <Button variant="primary" onClick={() => window.location.reload()}>
           Reload the page
         </Button>
-        <a className={buttonCls('secondary')} href="/app/#dashboard" onClick={() => window.setTimeout(() => window.location.reload(), 0)}>
+        <a className={buttonCls('quiet')} href="/app/#dashboard" onClick={() => window.setTimeout(() => window.location.reload(), 0)}>
           Go back to the overview
         </a>
       </div>
 
       {stored && (
-        <section className="mt-8 space-y-6 border-t border-line pt-6" aria-labelledby="recover-title">
-          <h2 id="recover-title" className="text-lg">
+        <section className="mt-12 space-y-6 border-t border-rule pt-8" aria-labelledby="recover-title">
+          <h2 id="recover-title" className="text-sm font-semibold text-ink">
             Keep a copy, then start clean
           </h2>
           <form
@@ -104,7 +103,7 @@ function Recovery({ error }: { error: Error }) {
                 >
                   Yes, delete it
                 </Button>
-                <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
+                <Button variant="quiet" onClick={() => setConfirmDelete(false)}>
                   Keep it
                 </Button>
               </div>

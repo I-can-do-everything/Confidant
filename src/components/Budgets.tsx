@@ -6,7 +6,7 @@ import type { Txn } from '../core/types';
 import type { Analysis } from '../lib/analysis';
 import { money, monthLabel } from '../lib/format';
 import { CategoryLabel } from './CategoryPicker';
-import { Button, Card, IconButton, fieldCls } from './ui';
+import { Button, EmptyState, Field, Figures, IconButton, SectionHead, fieldCls, selectCls } from './ui';
 
 export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; analysis: Analysis; budgets: Record<string, number>; setBudgets: (b: Record<string, number>) => void }) {
   const monthKeys = analysis.months.map((m) => m.month);
@@ -45,45 +45,60 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
   const suggested = useMemo(() => suggestBudgets(analysis.full), [analysis.full]);
   const missing = Object.keys(suggested).filter((k) => !(k in budgets)).length;
 
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium text-ink-2">Month</span>
-            <select className={`${fieldCls} w-auto`} value={m} onChange={(e) => setMonth(e.target.value)}>
-              {[...monthKeys].reverse().map((k) => (
-                <option key={k} value={k}>
-                  {monthLabel(k)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="pb-2 text-sm text-ink-2" aria-live="polite">
-            <span className="num text-ink">{money(totalSpent)}</span> spent of <span className="num text-ink">{money(totalLimit)}</span> budgeted
-            {over ? `, with ${over} categor${over === 1 ? 'y' : 'ies'} over the limit` : ''}.
-          </p>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => setBudgets({ ...suggested, ...budgets })}
-          disabled={!missing}
-          title={missing ? 'Adds a budget for every category you spend in, based on your monthly average. Existing limits are kept.' : 'Every category you spend in already has a budget.'}
-        >
-          <History size={15} aria-hidden /> {missing ? `Suggest ${missing} more from history` : 'All categories budgeted'}
-        </Button>
-      </div>
+  const left = totalLimit - totalSpent;
 
-      <Card>
+  return (
+    <div>
+      <Figures
+        items={[
+          { label: 'Spent', value: money(totalSpent), detail: `of ${money(totalLimit)} budgeted in ${monthLabel(m ?? '')}` },
+          left >= 0 ? { label: 'Left', value: money(left), detail: isLatest ? 'across every budget this month' : 'unspent that month' } : { label: 'Over by', value: money(left), detail: 'across every budget', tone: 'bad' },
+          { label: 'Over the limit', value: String(over), detail: over ? `${over === 1 ? 'category' : 'categories'} past ${over === 1 ? 'its' : 'their'} budget` : 'Every category within budget', tone: over ? 'bad' : undefined },
+        ]}
+      />
+
+      <div className="mt-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <Field label="Month" className="w-48">
+          <select className={selectCls} value={m} onChange={(e) => setMonth(e.target.value)}>
+            {[...monthKeys].reverse().map((k) => (
+              <option key={k} value={k}>
+                {monthLabel(k)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {missing ? (
+          <Button
+            size="md"
+            onClick={() => {
+              setBudgets({ ...suggested, ...budgets });
+              // The button goes once every category has a limit, so hand focus to the list it just filled.
+              requestAnimationFrame(() => document.getElementById('budget-list')?.focus());
+            }}
+            title="Adds a budget for every category you spend in, based on your monthly average. Existing limits are kept."
+          >
+            <History size={16} strokeWidth={1.5} aria-hidden /> Suggest {missing} more from history
+          </Button>
+        ) : (
+          <p className="pb-2.5 text-sm text-ink-3">Every category you spend in has a limit.</p>
+        )}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {money(totalSpent)} spent of {money(totalLimit)} budgeted{over ? `, with ${over} categor${over === 1 ? 'y' : 'ies'} over the limit` : ''}.
+      </p>
+
+      <section aria-labelledby="budget-list" className="mt-10">
+        <SectionHead id="budget-list" title="Monthly limits">
+          {isLatest && rows.length > 0 && <span>The upright mark shows where a category will end the month at its current pace</span>}
+        </SectionHead>
         {rows.length === 0 && (
-          <div className="py-8 text-center">
-            <p className="font-medium text-ink">No budgets yet.</p>
-            <p className="mt-1 text-sm text-ink-2">Suggest them from your history above, or add a single category below.</p>
+          <div className="mt-3">
+            <EmptyState title="No budgets yet.">Suggest them from your history above, or add a single category below.</EmptyState>
           </div>
         )}
         <ul
           ref={listRef}
-          className="divide-y divide-line"
+          className="mt-3 border-b border-rule empty:hidden"
           onFocus={() => {
             if (!frozen) setFrozen(rows.map((r) => r.category));
           }}
@@ -103,16 +118,16 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
             }[state];
             const name = CATEGORY_MAP[r.category]?.label ?? r.category;
             return (
-              <li key={r.category} className="grid grid-cols-1 items-center gap-x-6 gap-y-2 py-3.5 md:grid-cols-[13rem_minmax(0,1fr)_auto]">
+              <li key={r.category} className="grid grid-cols-1 items-center gap-x-10 gap-y-3 border-t border-rule py-4 md:grid-cols-[12rem_minmax(0,1fr)_auto]">
                 <div className="min-w-0">
-                  <CategoryLabel id={r.category} className="font-medium text-ink" />
-                  <div className="text-xs text-ink-2">
+                  <CategoryLabel id={r.category} className="text-sm text-ink" />
+                  <div className="mt-0.5 pl-4 text-xs text-ink-3">
                     Usually <span className="num">{money(r.average)}</span> a month
                   </div>
                 </div>
                 <div>
                   <div
-                    className="relative h-2.5 rounded-full bg-surface-2 ring-1 ring-line ring-inset"
+                    className="relative h-1.5 rounded-[2px] bg-rule"
                     role="meter"
                     aria-label={`${name} budget used`}
                     aria-valuemin={0}
@@ -120,17 +135,17 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
                     aria-valuenow={Math.round(r.spent)}
                     aria-valuetext={`${money(r.spent)} of ${money(r.limit)}. ${S.label}.`}
                   >
-                    <div className={`h-2.5 rounded-full ${S.fill}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+                    <div className={`h-1.5 rounded-[2px] ${S.fill}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
                     {isLatest && proj > ratio && proj <= 1.5 && (
-                      <div className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-ink" style={{ left: `calc(${Math.min(100, proj * 100)}% - 1px)` }} title={`At this pace: ${money(r.projected)} by month end`} />
+                      <div className="absolute -top-1 h-3.5 w-0.5 rounded-[1px] bg-ink" style={{ left: `calc(${Math.min(100, proj * 100)}% - 1px)` }} title={`At this pace: ${money(r.projected)} by month end`} />
                     )}
                   </div>
-                  <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-sm">
-                    <span className="text-ink-2">
+                  <div className="mt-2 flex flex-wrap justify-between gap-x-3 text-xs">
+                    <span className="text-ink-3">
                       <span className="num text-ink">{money(r.spent)}</span> of <span className="num">{money(r.limit)}</span>
                     </span>
                     <span className={`inline-flex items-center gap-1 ${S.text}`}>
-                      <S.icon size={14} aria-hidden /> {S.label}
+                      <S.icon size={14} strokeWidth={1.5} aria-hidden /> {S.label}
                     </span>
                   </div>
                 </div>
@@ -145,7 +160,7 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
                       setBudgets(rest);
                     }}
                   >
-                    <Trash2 size={16} aria-hidden />
+                    <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                   </IconButton>
                 </div>
               </li>
@@ -153,10 +168,9 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
           })}
         </ul>
         {available.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-4">
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium text-ink-2">Add a budget for</span>
-              <select id="add-budget" className={`${fieldCls} w-auto`} value={adding} onChange={(e) => setAdding(e.target.value)}>
+          <div className="mt-6 flex flex-wrap items-end gap-3">
+            <Field label="Add a budget for" className="w-60">
+              <select id="add-budget" className={selectCls} value={adding} onChange={(e) => setAdding(e.target.value)}>
                 <option value="">Choose a category</option>
                 {available.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -164,10 +178,8 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
             <Button
-              size="sm"
-              className="min-h-9"
               disabled={!adding}
               title={adding ? undefined : 'Choose a category first'}
               onClick={() => {
@@ -176,13 +188,12 @@ export function Budgets({ txns, analysis, budgets, setBudgets }: { txns: Txn[]; 
                 setAdding('');
               }}
             >
-              <Plus size={15} aria-hidden /> Add budget
+              <Plus size={16} strokeWidth={1.5} aria-hidden /> Add budget
             </Button>
-            {!adding && <span className="pb-2 text-xs text-ink-3">Choose a category to enable this.</span>}
+            {!adding && <span className="pb-3 text-xs text-ink-3">Choose a category to enable this.</span>}
           </div>
         )}
-      </Card>
-      {isLatest && rows.length > 0 && <p className="text-sm text-ink-2">The thin upright marker on a bar shows where that category will end the month if you keep spending at the current pace.</p>}
+      </section>
     </div>
   );
 }
@@ -202,7 +213,7 @@ function LimitInput({ name, value, onCommit }: { name: string; value: number; on
     setDraft(null);
   };
   return (
-    <label className="flex items-center gap-2 text-sm text-ink-2">
+    <label className="flex items-center gap-2 text-xs text-ink-3">
       Limit
       <span className="relative">
         <input
@@ -211,7 +222,7 @@ function LimitInput({ name, value, onCommit }: { name: string; value: number; on
           aria-label={`Monthly limit for ${name}`}
           aria-invalid={invalid || undefined}
           aria-describedby={draft !== null ? errId : undefined}
-          className={`${fieldCls} num w-28 ${invalid ? 'border-bad' : ''}`}
+          className={`${fieldCls} num w-28 text-[0.8125rem] ${invalid ? 'border-bad' : ''}`}
           value={draft ?? String(value)}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
