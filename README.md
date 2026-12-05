@@ -112,7 +112,7 @@ src/core/           framework-free TypeScript, unit-tested
   demo.ts           synthetic sample statement generator
 src/components/     React UI for the analyzer at /app/
 src/landing/        the landing page at /
-src/lib/theme.ts    light and dark theme state and the validated chart palette
+src/lib/theme.ts    light and dark theme state (the tokens and chart palette live in src/index.css)
 public/theme.js     applies a saved theme before first paint (the CSP allows no inline scripts)
 public/legacy-redirect.js  forwards old links on / to /app/
 ```
@@ -150,11 +150,17 @@ console.log(detectRecurring(txns));
 
 ## Design and accessibility
 
-The interface uses Public Sans for text and Spline Sans Mono for amounts, both self-hosted through Fontsource so
-the page never contacts a font service. Colours are semantic tokens in `src/index.css`, each with a light and a
-dark value; the page follows your system setting by default, and the switch in the header (System, Light, Dark)
-remembers your choice in this browser. The chart colours were checked for colour-vision deficiencies and for
-contrast against both card surfaces, and every chart also offers a table view or a written summary.
+Confidant is dressed like a private bank's correspondence: warm paper, deep aubergine, champagne for the few
+things that matter on dark ground, and a rose wax seal as its mark. Headlines and large figures are set in
+Newsreader, always upright, text in Public Sans and amounts in Spline Sans Mono, all three self-hosted through
+Fontsource so the page never contacts a font service. Colours, type sizes, radii and shadows are tokens in the
+Tailwind theme in `src/index.css`, each colour with a light and a dark value; the page follows your system
+setting by default, and the switch in the sidebar or in Data and settings remembers your choice in this browser.
+
+Charts are drawn directly in SVG. The five largest spending categories keep the same chart colour whatever period you
+look at, and everything else is grey. The eight-colour order was checked with a palette validator for
+colour-vision deficiencies and for 3:1 contrast against every surface a chart sits on, in both themes, and
+every chart also offers a table view or a written summary.
 
 The aim is WCAG 2.2 AA throughout: text contrast of at least 4.5:1 in both themes, full keyboard use with a
 visible focus ring, a skip link, labelled controls, status messages announced to screen readers, dialogs that
