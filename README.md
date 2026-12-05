@@ -4,9 +4,11 @@
 
 **Understand your bank statements without handing them to anyone.**
 
-Drop in the CSV your bank already gives you. Confidant categorizes every transaction with on-device machine
+Drop in the statement file your bank already gives you, whether CSV, OFX, QIF, CAMT.053 or MT940. Confidant categorizes every transaction with on-device machine
 learning, finds your subscriptions, flags charges worth a second look and tracks budgets. It has no accounts, no
 bank logins and no server. Your data never leaves your browser.
+
+**[Open Confidant at confidant-green.vercel.app](https://confidant-green.vercel.app)**
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/I-can-do-everything/confidant)
 [![Deploy to Cloudflare Pages](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-f38020?logo=cloudflare&logoColor=white)](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github)
