@@ -35,8 +35,8 @@ the CSV export every bank already offers, and it keeps everything in your browse
 
 | | |
 |---|---|
-| **Universal CSV import** | Auto-detects the delimiter (`,` `;` tab `\|`), preamble rows above the header, headerless files, date format (ISO, US, EU, `12 Mar 2025`; ambiguous dates are resolved from the file's own ordering, and files with decimal commas or semicolons lean day-first), European decimals (`1.234,56`), currency symbols, `(45.00)` and `45.00-` negatives, `DR`/`CR` markers, separate debit and credit columns, type columns, and card statements that list purchases as positive. You get a preview with editable column mapping before anything is imported. |
-| **OFX and QFX too** | The Quicken/Money formats most banks offer next to CSV. Both OFX 1.x (SGML) and 2.x (XML), bank and credit-card statements; amounts arrive correctly signed and long descriptions are rebuilt from `NAME` and `MEMO`. |
+| **Universal CSV import** | Auto-detects the delimiter (`,` `;` tab `\|`), preamble rows above the header, headerless files, date format (ISO, US, EU, `12 Mar 2025`; ambiguous dates are resolved from the file's own ordering, and files with decimal commas or semicolons lean day-first), European decimals (`1.234,56`), currency symbols, `(45.00)` and `45.00-` negatives, `DR`/`CR` markers, separate debit and credit columns (also in headerless files, where running balances are told apart from amounts), type columns, payer and payee columns, reverted or declined rows, the currency a file states, and card statements that list purchases as positive. A corpus of 48 layouts from 44 banks in the US, UK, euro area, India, Pakistan and Australia is read correctly with no manual mapping, and so were 10 held-out layouts written afterwards (see [docs/EVALUATION.md](docs/EVALUATION.md#import-coverage)). You get a preview with editable column mapping before anything is imported. |
+| **OFX, QFX, CAMT.053, MT940 and QIF too** | The Quicken/Money formats most banks offer next to CSV: OFX 1.x (SGML) and 2.x (XML) and QIF bank, cash and card accounts. The ISO 20022 CAMT.053 XML statement (and the CAMT.052 and CAMT.054 reports) and SWIFT MT940, which most European banks offer, including structured German and slash-keyed Dutch `:86:` details. Amounts arrive correctly signed, in the currency the file states. |
 | **On-device ML categorization** | A multinomial Naive Bayes classifier over description words, the cleaned merchant name and its character trigrams, amount size and direction sorts transactions into 20 categories. It's trained in the browser on a built-in merchant list plus about 1,900 labelled bank lines and keywords from public datasets in several countries. On a held-out test of 259 bank lines from 111 merchants it never saw, it picks the right category 73% of the time (version 1.0: 47%; chance is 5%), and 89% when well-known merchants are on its lists. Confidence is calibrated on held-out data, so uncertain rows land in a **To check** list on the Transactions page. See [docs/EVALUATION.md](docs/EVALUATION.md). |
 | **Learns from you** | Fix one transaction and Confidant learns that merchant: every past and future transaction from it follows your choice. Corrections also re-weight the model. |
 | **Merchant normalization** | `POS DEBIT 0412 SQ *BLUE BOTTLE COF #123 OAKLAND CA` becomes `BLUE BOTTLE COF`, and `AMZN Mktp US*2K4L83JX2` becomes `AMAZON`. It strips processor prefixes, store numbers, phone numbers, reference codes and locations. |
@@ -60,15 +60,17 @@ the CSV export every bank already offers, and it keeps everything in your browse
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm test        # importer, OFX, classifier, recurring and anomaly tests
+npm test        # importers and the statement corpus, classifier, recurring and anomaly tests
 npm run build   # static site in dist/
 npm run eval    # measure the categorizer on public labelled bank data (docs/EVALUATION.md)
+npm run eval:detect   # measure recurring and alert detection on generated ledgers
+npm run eval:import   # measure import coverage on the statement corpus
 ```
 
 The dev server serves two pages: the landing page at `/` and the analyzer itself at `/app/`. On the landing page,
 **Explore a sample year** opens the app with 12 months of a fictional person's synthetic checking account (the
 same thing `/app/#demo` does), and **Open the app** takes you straight to the importer. In online banking, look
-for *Download*, *Export* or *Statements*, then choose CSV, OFX or QFX (sometimes called *Quicken* or *Money*).
+for *Download*, *Export* or *Statements*, then choose CSV, OFX, QFX or QIF (sometimes called *Quicken* or *Money*), or CAMT.053 or MT940 at many European banks.
 
 Inside the app, each section has its own address (`/app/#transactions`, `/app/#recurring`, `/app/#alerts` and so
 on), so the back button and bookmarks work. Links from before the landing page existed, which pointed at `/` with
@@ -94,6 +96,8 @@ even if a dependency tried to.
 src/core/           framework-free TypeScript, unit-tested
   csv.ts            universal importer (dialect, header, date/number/sign inference)
   ofx.ts            OFX/QFX statements (SGML and XML)
+  formats.ts        CAMT.053/052/054, MT940 and QIF statements
+  currency.ts       currency detection, exchange-rate tables and rate files
   merchant.ts       description -> merchant normalization + ML feature extraction
   seed.ts           built-in labelled training set (generic merchant strings)
   corpus.json       labelled lines and keywords from public datasets (built by npm run eval:corpus)

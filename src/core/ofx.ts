@@ -10,6 +10,7 @@
  * pipeline (preview, mapping, de-duplication) works unchanged.
  */
 import type { ColumnMapping, ParsedFile } from './csv';
+import { isCurrencyCode } from './currency';
 import { MAX_DESCRIPTION } from './types';
 
 export function isOfx(text: string): boolean {
@@ -88,5 +89,6 @@ export function parseOfx(text: string): ParsedFile {
   if (all.ACCTID) notes.push(`Account ending ${all.ACCTID.slice(-4)}${all.CURDEF ? `, currency ${all.CURDEF}` : ''}.`);
 
   const mapping: ColumnMapping = { headerRow: 0, date: 0, description: 1, amount: 2, debit: -1, credit: -1, type: -1, dateFormat: 'YMD', decimal: '.', flipSign: false };
-  return { delimiter: 'ofx', rows, headers, mapping, notes };
+  const cur = all.CURDEF?.toUpperCase();
+  return { delimiter: 'ofx', rows, headers, mapping, notes, currency: cur && isCurrencyCode(cur) ? cur : undefined };
 }

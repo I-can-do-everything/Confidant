@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileUp, Info, LoaderCircle, Lock, X } from 'lucide-react';
 import { analyzeFile, extractTransactions, type ColumnMapping, type DateFormat, type ParsedFile, type RawTxn } from '../core/csv';
+import { isStructured } from '../core/formats';
 import { median } from '../core/types';
 import { dateLabel, money, signedMoney } from '../lib/format';
 import { Button, Card, Field, IconButton, Notice, inputCls } from './ui';
@@ -45,7 +46,7 @@ export function DropZone({ onFiles, reading = 0 }: { onFiles: (files: File[]) =>
         {busy ? `Reading ${reading} file${reading === 1 ? '' : 's'}…` : 'Drop statement files here'}
       </div>
       <p className="max-w-md text-sm text-ink-2">
-        CSV, OFX and QFX from any bank or card provider work, including files with separate debit and credit columns or European number formats. Files are read in this browser and never uploaded.
+        CSV exports from any bank or card provider work, including files with separate debit and credit columns or European number formats, and so do OFX, QFX, CAMT.053 XML, MT940 and QIF files. Files are read in this browser and never uploaded.
       </p>
       <Button variant="primary" onClick={() => input.current?.click()} disabled={busy}>
         Choose files
@@ -53,7 +54,7 @@ export function DropZone({ onFiles, reading = 0 }: { onFiles: (files: File[]) =>
       <input
         ref={input}
         type="file"
-        accept=".csv,.tsv,.txt,.ofx,.qfx,text/csv"
+        accept=".csv,.tsv,.txt,.ofx,.qfx,.xml,.sta,.mt940,.940,.qif,text/csv"
         multiple
         className="sr-only"
         tabIndex={-1}
@@ -88,7 +89,7 @@ export function useFileReader(onStart: (count: number) => void, onReady: (p: Pen
       try {
         const text = await f.text();
         const file = analyzeFile(text);
-        pending.push({ name: f.name, file, mapping: file.mapping, account: f.name.replace(/\.(csv|tsv|txt|ofx|qfx)$/i, '') });
+        pending.push({ name: f.name, file, mapping: file.mapping, account: f.name.replace(/\.(csv|tsv|txt|ofx|qfx|xml|sta|mt940|940|qif)$/i, '') });
       } catch (e) {
         errors.push(`${f.name} could not be read. ${(e as Error).message}`);
       }
@@ -129,6 +130,8 @@ function savePending(items: Pending[]) {
     /* too large for session storage: the review simply does not survive a reload */
   }
 }
+
+const FORMAT_NAME: Record<string, string> = { ofx: 'OFX', camt: 'CAMT', mt940: 'MT940', qif: 'QIF' };
 
 /** Amounts that are probably not amounts, such as an account or reference number in the chosen column. */
 function implausible(txns: RawTxn[]): RawTxn[] {
@@ -178,7 +181,8 @@ export function ImportReview({
       {items.map((p, i) => {
         const r = results[i];
         const m = p.mapping;
-        const ofx = p.file.delimiter === 'ofx';
+        const ofx = isStructured(p.file.delimiter);
+        const format = FORMAT_NAME[p.file.delimiter] ?? 'This';
         const cols = p.file.headers.map((h, j) => ({ j, h }));
         const colSelect = (label: string, k: 'date' | 'description' | 'amount' | 'debit' | 'credit' | 'type', optional = false) => (
           <Field label={label}>
@@ -205,7 +209,7 @@ export function ImportReview({
               r.txns.length
                 ? `${plural(r.txns.length, 'transaction')} ${r.txns[0].date === r.txns[r.txns.length - 1].date ? `on ${dateLabel(r.txns[0].date)}` : `from ${dateLabel(r.txns[0].date)} to ${dateLabel(r.txns[r.txns.length - 1].date)}`}.${r.skipped ? ` ${plural(r.skipped, 'row was', 'rows were')} skipped because ${r.skipped === 1 ? 'it had' : 'they had'} no readable date or amount.` : ''}`
                 : ofx
-                  ? 'This OFX file has no readable transactions. Try downloading it again, or export a CSV from your bank instead.'
+                  ? `This ${format} file has no readable transactions. Try downloading it again, or export a CSV from your bank instead.`
                   : 'No transactions found with the current settings. Check the date and amount columns below.'
             }
             actions={
@@ -236,7 +240,7 @@ export function ImportReview({
                 <Field label="Account name">
                   <input className={inputCls} value={p.account} onChange={(e) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, account: e.target.value } : x)))} />
                 </Field>
-                <p className="self-end pb-2 text-sm text-ink-2 min-[420px]:col-span-1 md:col-span-3">OFX files say exactly which field is which, so there are no columns to set.</p>
+                <p className="self-end pb-2 text-sm text-ink-2 min-[420px]:col-span-1 md:col-span-3">{format} files say exactly which field is which, so there are no columns to set.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4">

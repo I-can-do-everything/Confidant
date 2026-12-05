@@ -1,0 +1,193 @@
+!Type:Bank
+D1/ 5'25
+T-842.82
+C*
+N1000
+PSAMPLE GROCER 0412
+MCard purchase
+LHousehold
+^
+D1/ 7'25
+T-82.06
+C*
+N1001
+PSTREAMFLIX.EXAMPLE
+MCard purchase
+LHousehold
+^
+D1/ 9'25
+T-83.09
+C*
+N1002
+PDEMO FUEL STATION 77
+MCard purchase
+LHousehold
+^
+D1/11'25
+T-45.79
+C*
+N1003
+PFICTIONAL DINER
+MCard purchase
+LHousehold
+^
+D1/12'25
+T2,875.40
+C*
+N1004
+PPAYROLL EXAMPLE CORP
+MDirect deposit
+LSalary
+^
+D1/15'25
+T-91.29
+C*
+N1005
+PSTREAMFLIX.EXAMPLE
+MCard purchase
+LHousehold
+^
+D1/17'25
+T-98.38
+C*
+N1006
+PFICTIONAL DINER
+MCard purchase
+LHousehold
+^
+D1/18'25
+T-838.53
+C*
+N1007
+PSAMPLE GROCER 0412
+MCard purchase
+LHousehold
+^
+D1/19'25
+T-80.49
+C*
+N1008
+PDEMO FUEL STATION 77
+MCard purchase
+LHousehold
+^
+D1/21'25
+T-62.62
+C*
+N1009
+PPLACEHOLDER PHARMACY
+MCard purchase
+LHousehold
+^
+D1/23'25
+T-41.87
+C*
+N1010
+PFICTIONAL DINER
+MCard purchase
+LHousehold
+^
+D1/26'25
+T-110.85
+C*
+N1011
+PEXAMPLE COFFEE CO
+MCard purchase
+LHousehold
+^
+D1/27'25
+T-13.53
+C*
+N1012
+PMOCK MART 2231
+MCard purchase
+LHousehold
+^
+D1/28'25
+T-53.25
+C*
+N1013
+PMOCK MART 2231
+MCard purchase
+LHousehold
+^
+D1/31'25
+T-103.03
+C*
+N1014
+PTESTVILLE WATER DEPT
+MCard purchase
+LHousehold
+^
+D2/ 1'25
+T-4.25
+C*
+N1015
+PPLACEHOLDER PHARMACY
+MCard purchase
+LHousehold
+^
+D2/ 2'25
+T-88.36
+C*
+N1016
+PSAMPLE GROCER 0412
+MCard purchase
+LHousehold
+^
+D2/ 5'25
+T-69.57
+C*
+N1017
+PSAMPLE GROCER 0412
+MCard purchase
+LHousehold
+^
+D2/ 7'25
+T2,875.40
+C*
+N1018
+PPAYROLL EXAMPLE CORP
+MDirect deposit
+LSalary
+^
+D2/ 8'25
+T-18.35
+C*
+N1019
+PEXAMPLE COFFEE CO
+MCard purchase
+LHousehold
+^
+D2/10'25
+T-45.56
+C*
+N1020
+PTESTVILLE WATER DEPT
+MCard purchase
+LHousehold
+^
+D2/13'25
+T-300.45
+C*
+N1021
+PTESTVILLE WATER DEPT
+MCard purchase
+LHousehold
+^
+D2/16'25
+T-49.22
+C*
+N1022
+PMOCK MART 2231
+MCard purchase
+LHousehold
+^
+D2/18'25
+T-69.67
+C*
+N1023
+PEXAMPLE COFFEE CO
+MCard purchase
+LHousehold
+^

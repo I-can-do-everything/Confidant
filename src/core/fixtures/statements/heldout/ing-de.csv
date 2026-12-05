@@ -1,0 +1,38 @@
+Umsatzanzeige;Datei erstellt am: 01.03.2025 10:00
+
+IBAN;DE00 5001 0517 0123 4567 89
+Kontoname;Girokonto
+Bank;ING
+Kunde;Alex Sample
+Zeitraum;01.01.2025 - 28.02.2025
+Saldo;4.908,50;EUR
+
+Sortierung;Datum absteigend
+
+In der CSV-Datei finden Sie alle bereits gebuchten Umsätze. Die vorgemerkten Umsätze werden nicht aufgenommen, auch wenn sie in Ihrem Internetbanking angezeigt werden.
+
+Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
+19.02.2025;19.02.2025;Muster Tankstelle;Lastschrift;VISA Debitkarte Kauf;4.908,50;EUR;-8,36;EUR
+16.02.2025;16.02.2025;Probe Stadtwerke;Lastschrift;VISA Debitkarte Kauf;4.916,86;EUR;-94,30;EUR
+14.02.2025;14.02.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;5.011,16;EUR;-792,83;EUR
+13.02.2025;13.02.2025;Streamflix Beispiel;Lastschrift;VISA Debitkarte Kauf;5.803,99;EUR;-34,18;EUR
+10.02.2025;10.02.2025;Muster Tankstelle;Lastschrift;VISA Debitkarte Kauf;5.838,17;EUR;-115,73;EUR
+09.02.2025;09.02.2025;Beispiel Arbeitgeber AG Gehalt;Gehalt/Rente;Gehalt Januar;5.953,90;EUR;2.875,40;EUR
+08.02.2025;08.02.2025;Test Apotheke;Lastschrift;VISA Debitkarte Kauf;3.078,50;EUR;-88,82;EUR
+06.02.2025;06.02.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;3.167,32;EUR;-110,43;EUR
+03.02.2025;03.02.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;3.277,75;EUR;-26,82;EUR
+31.01.2025;31.01.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;3.304,57;EUR;-230,14;EUR
+28.01.2025;28.01.2025;Platzhalter Kiosk;Lastschrift;VISA Debitkarte Kauf;3.534,71;EUR;-108,79;EUR
+27.01.2025;27.01.2025;Test Apotheke;Lastschrift;VISA Debitkarte Kauf;3.643,50;EUR;-113,68;EUR
+24.01.2025;24.01.2025;Streamflix Beispiel;Lastschrift;VISA Debitkarte Kauf;3.757,18;EUR;-107,26;EUR
+22.01.2025;22.01.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;3.864,44;EUR;-19,03;EUR
+20.01.2025;20.01.2025;Probe Stadtwerke;Lastschrift;VISA Debitkarte Kauf;3.883,47;EUR;-20,33;EUR
+19.01.2025;19.01.2025;Probe Stadtwerke;Lastschrift;VISA Debitkarte Kauf;3.903,80;EUR;-62,73;EUR
+17.01.2025;17.01.2025;Test Apotheke;Lastschrift;VISA Debitkarte Kauf;3.966,53;EUR;-148,27;EUR
+16.01.2025;16.01.2025;Probe Stadtwerke;Lastschrift;VISA Debitkarte Kauf;4.114,80;EUR;-98,98;EUR
+15.01.2025;15.01.2025;Platzhalter Kiosk;Lastschrift;VISA Debitkarte Kauf;4.213,78;EUR;-8,64;EUR
+13.01.2025;13.01.2025;Beispiel Arbeitgeber AG Gehalt;Gehalt/Rente;Gehalt Januar;4.222,42;EUR;2.875,40;EUR
+11.01.2025;11.01.2025;Fiktiv Drogerie;Lastschrift;VISA Debitkarte Kauf;1.347,02;EUR;-91,96;EUR
+08.01.2025;08.01.2025;Fiktiv Drogerie;Lastschrift;VISA Debitkarte Kauf;1.438,98;EUR;-23,97;EUR
+05.01.2025;05.01.2025;Test Apotheke;Lastschrift;VISA Debitkarte Kauf;1.462,95;EUR;-91,98;EUR
+04.01.2025;04.01.2025;Demo Baeckerei;Lastschrift;VISA Debitkarte Kauf;1.554,93;EUR;-895,07;EUR

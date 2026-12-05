@@ -1,0 +1,7600 @@
+{
+ "chase-checking.csv": {
+  "id": "us-chase-checking",
+  "bank": "Chase",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Chase \"Download account activity\" CSV; Firefly III us/chase",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -658.23
+   },
+   {
+    "date": 20096,
+    "description": "FICTIONAL DINER",
+    "amount": -69
+   },
+   {
+    "date": 20099,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -30.97
+   },
+   {
+    "date": 20100,
+    "description": "FICTIONAL DINER",
+    "amount": -19.77
+   },
+   {
+    "date": 20101,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -32.44
+   },
+   {
+    "date": 20106,
+    "description": "MOCK MART 2231",
+    "amount": -62.57
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -294.58
+   },
+   {
+    "date": 20110,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -61.62
+   },
+   {
+    "date": 20111,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -70.02
+   },
+   {
+    "date": 20114,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -27.82
+   },
+   {
+    "date": 20115,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -34
+   },
+   {
+    "date": 20118,
+    "description": "FICTIONAL DINER",
+    "amount": -103.43
+   },
+   {
+    "date": 20121,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -58.74
+   },
+   {
+    "date": 20122,
+    "description": "FICTIONAL DINER",
+    "amount": -873.42
+   },
+   {
+    "date": 20123,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -52.41
+   },
+   {
+    "date": 20125,
+    "description": "FICTIONAL DINER",
+    "amount": -104.78
+   },
+   {
+    "date": 20127,
+    "description": "FICTIONAL DINER",
+    "amount": -75.87
+   },
+   {
+    "date": 20128,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20131,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -114.67
+   },
+   {
+    "date": 20134,
+    "description": "MOCK MART 2231",
+    "amount": -121.77
+   },
+   {
+    "date": 20136,
+    "description": "FICTIONAL DINER",
+    "amount": -572.14
+   },
+   {
+    "date": 20139,
+    "description": "FICTIONAL DINER",
+    "amount": -60
+   },
+   {
+    "date": 20140,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -24.09
+   }
+  ]
+ },
+ "chase-card.csv": {
+  "id": "us-chase-card",
+  "bank": "Chase",
+  "country": "US",
+  "product": "credit card",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Chase credit card activity CSV",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FICTIONAL DINER",
+    "amount": -508.95
+   },
+   {
+    "date": 20095,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -77.24
+   },
+   {
+    "date": 20098,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -106.97
+   },
+   {
+    "date": 20101,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -7.21
+   },
+   {
+    "date": 20103,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20106,
+    "description": "FICTIONAL DINER",
+    "amount": -86.65
+   },
+   {
+    "date": 20108,
+    "description": "MOCK MART 2231",
+    "amount": -114.57
+   },
+   {
+    "date": 20111,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -76.08
+   },
+   {
+    "date": 20113,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -11.55
+   },
+   {
+    "date": 20114,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -78.74
+   },
+   {
+    "date": 20116,
+    "description": "MOCK MART 2231",
+    "amount": -16.57
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -87.33
+   },
+   {
+    "date": 20121,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -101.71
+   },
+   {
+    "date": 20123,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -60.2
+   },
+   {
+    "date": 20125,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -225.98
+   },
+   {
+    "date": 20127,
+    "description": "MOCK MART 2231",
+    "amount": -33.28
+   },
+   {
+    "date": 20129,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -55.6
+   },
+   {
+    "date": 20132,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -92.86
+   },
+   {
+    "date": 20134,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20135,
+    "description": "MOCK MART 2231",
+    "amount": -121.39
+   },
+   {
+    "date": 20137,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -80.95
+   },
+   {
+    "date": 20139,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -886.23
+   },
+   {
+    "date": 20140,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -77.16
+   },
+   {
+    "date": 20141,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -41.82
+   }
+  ]
+ },
+ "bofa-checking.csv": {
+  "id": "us-bofa-checking",
+  "bank": "Bank of America",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Bank of America checking CSV with its summary block",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -687.01
+   },
+   {
+    "date": 20095,
+    "description": "MOCK MART 2231",
+    "amount": -39.03
+   },
+   {
+    "date": 20096,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -79.26
+   },
+   {
+    "date": 20099,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -105.04
+   },
+   {
+    "date": 20102,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "FICTIONAL DINER",
+    "amount": -117.09
+   },
+   {
+    "date": 20105,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -92.4
+   },
+   {
+    "date": 20108,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -526.72
+   },
+   {
+    "date": 20109,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -91.79
+   },
+   {
+    "date": 20110,
+    "description": "FICTIONAL DINER",
+    "amount": -97.46
+   },
+   {
+    "date": 20113,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -25.61
+   },
+   {
+    "date": 20116,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -103.27
+   },
+   {
+    "date": 20119,
+    "description": "FICTIONAL DINER",
+    "amount": -12.67
+   },
+   {
+    "date": 20122,
+    "description": "MOCK MART 2231",
+    "amount": -68.9
+   },
+   {
+    "date": 20124,
+    "description": "FICTIONAL DINER",
+    "amount": -150.13
+   },
+   {
+    "date": 20127,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -82.32
+   },
+   {
+    "date": 20129,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -49.3
+   },
+   {
+    "date": 20131,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -58.12
+   },
+   {
+    "date": 20134,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20137,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -64.21
+   },
+   {
+    "date": 20138,
+    "description": "FICTIONAL DINER",
+    "amount": -47.52
+   },
+   {
+    "date": 20139,
+    "description": "FICTIONAL DINER",
+    "amount": -65.61
+   },
+   {
+    "date": 20142,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -19.78
+   },
+   {
+    "date": 20145,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -122.32
+   }
+  ]
+ },
+ "wellsfargo.csv": {
+  "id": "us-wellsfargo",
+  "bank": "Wells Fargo",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Wells Fargo headerless CSV (date, amount, *, check number, description); Firefly III us/wellsfargo",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FICTIONAL DINER",
+    "amount": -508.95
+   },
+   {
+    "date": 20095,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -77.24
+   },
+   {
+    "date": 20098,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -106.97
+   },
+   {
+    "date": 20101,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -7.21
+   },
+   {
+    "date": 20103,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20106,
+    "description": "FICTIONAL DINER",
+    "amount": -86.65
+   },
+   {
+    "date": 20108,
+    "description": "MOCK MART 2231",
+    "amount": -114.57
+   },
+   {
+    "date": 20111,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -76.08
+   },
+   {
+    "date": 20113,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -11.55
+   },
+   {
+    "date": 20114,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -78.74
+   },
+   {
+    "date": 20116,
+    "description": "MOCK MART 2231",
+    "amount": -16.57
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -87.33
+   },
+   {
+    "date": 20121,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -101.71
+   },
+   {
+    "date": 20123,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -60.2
+   },
+   {
+    "date": 20125,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -225.98
+   },
+   {
+    "date": 20127,
+    "description": "MOCK MART 2231",
+    "amount": -33.28
+   },
+   {
+    "date": 20129,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -55.6
+   },
+   {
+    "date": 20132,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -92.86
+   },
+   {
+    "date": 20134,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20135,
+    "description": "MOCK MART 2231",
+    "amount": -121.39
+   },
+   {
+    "date": 20137,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -80.95
+   },
+   {
+    "date": 20139,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -886.23
+   },
+   {
+    "date": 20140,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -77.16
+   },
+   {
+    "date": 20141,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -41.82
+   }
+  ]
+ },
+ "citi-card.csv": {
+  "id": "us-citi-card",
+  "bank": "Citi",
+  "country": "US",
+  "product": "credit card",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Citi card CSV (Status, Date, Description, Debit, Credit; credits written as negative numbers); Firefly III us/citi",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -649.65
+   },
+   {
+    "date": 20094,
+    "description": "FICTIONAL DINER",
+    "amount": -119.51
+   },
+   {
+    "date": 20095,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -15.1
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -53.85
+   },
+   {
+    "date": 20098,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -61.39
+   },
+   {
+    "date": 20102,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -36.31
+   },
+   {
+    "date": 20105,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -51.25
+   },
+   {
+    "date": 20108,
+    "description": "FICTIONAL DINER",
+    "amount": -118.96
+   },
+   {
+    "date": 20111,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -7.53
+   },
+   {
+    "date": 20113,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -72.41
+   },
+   {
+    "date": 20115,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -92.53
+   },
+   {
+    "date": 20118,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -59.67
+   },
+   {
+    "date": 20119,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -93.8
+   },
+   {
+    "date": 20122,
+    "description": "FICTIONAL DINER",
+    "amount": -872.59
+   },
+   {
+    "date": 20123,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -22.86
+   },
+   {
+    "date": 20125,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -102.28
+   },
+   {
+    "date": 20128,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -55.3
+   },
+   {
+    "date": 20130,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -47.11
+   },
+   {
+    "date": 20135,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -90.84
+   },
+   {
+    "date": 20136,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -802.1
+   },
+   {
+    "date": 20138,
+    "description": "FICTIONAL DINER",
+    "amount": -68.3
+   },
+   {
+    "date": 20139,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -88.21
+   }
+  ]
+ },
+ "capitalone-card.csv": {
+  "id": "us-capitalone-card",
+  "bank": "Capital One",
+  "country": "US",
+  "product": "credit card",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Capital One card CSV (Transaction Date, Posted Date, Card No., Description, Category, Debit, Credit)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -159.03
+   },
+   {
+    "date": 20095,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -54.94
+   },
+   {
+    "date": 20096,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -119.58
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -60.65
+   },
+   {
+    "date": 20099,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -57.09
+   },
+   {
+    "date": 20103,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -21
+   },
+   {
+    "date": 20106,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -125.26
+   },
+   {
+    "date": 20107,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -76.97
+   },
+   {
+    "date": 20108,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -72.25
+   },
+   {
+    "date": 20110,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -100.03
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL DINER",
+    "amount": -14.87
+   },
+   {
+    "date": 20114,
+    "description": "MOCK MART 2231",
+    "amount": -87.92
+   },
+   {
+    "date": 20117,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -123.73
+   },
+   {
+    "date": 20120,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -578.2
+   },
+   {
+    "date": 20123,
+    "description": "MOCK MART 2231",
+    "amount": -24.34
+   },
+   {
+    "date": 20124,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -77.18
+   },
+   {
+    "date": 20127,
+    "description": "FICTIONAL DINER",
+    "amount": -42.12
+   },
+   {
+    "date": 20128,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20129,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -81.7
+   },
+   {
+    "date": 20131,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -115.96
+   },
+   {
+    "date": 20133,
+    "description": "MOCK MART 2231",
+    "amount": -164.25
+   },
+   {
+    "date": 20134,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -122.58
+   },
+   {
+    "date": 20137,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -16.6
+   }
+  ]
+ },
+ "amex.csv": {
+  "id": "us-amex",
+  "bank": "American Express",
+  "country": "US",
+  "product": "credit card",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "American Express CSV (charges positive, credits negative)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -828.57
+   },
+   {
+    "date": 20093,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -85.46
+   },
+   {
+    "date": 20096,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -74.61
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -10.65
+   },
+   {
+    "date": 20100,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -71.32
+   },
+   {
+    "date": 20102,
+    "description": "MOCK MART 2231",
+    "amount": -10.35
+   },
+   {
+    "date": 20103,
+    "description": "MOCK MART 2231",
+    "amount": -589.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -84.31
+   },
+   {
+    "date": 20109,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -59.28
+   },
+   {
+    "date": 20110,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -74.11
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL DINER",
+    "amount": -18.71
+   },
+   {
+    "date": 20112,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -114.34
+   },
+   {
+    "date": 20114,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -113.5
+   },
+   {
+    "date": 20117,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -93.42
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -25.45
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -94.25
+   },
+   {
+    "date": 20122,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -47.06
+   },
+   {
+    "date": 20124,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -14.66
+   },
+   {
+    "date": 20127,
+    "description": "FICTIONAL DINER",
+    "amount": -109.21
+   },
+   {
+    "date": 20128,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -278.95
+   },
+   {
+    "date": 20129,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -61.29
+   },
+   {
+    "date": 20131,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -111.79
+   }
+  ]
+ },
+ "discover.csv": {
+  "id": "us-discover",
+  "bank": "Discover",
+  "country": "US",
+  "product": "credit card",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Discover card CSV (Trans. Date, Post Date, Description, Amount, Category; purchases positive)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -389.45
+   },
+   {
+    "date": 20095,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -82.07
+   },
+   {
+    "date": 20096,
+    "description": "FICTIONAL DINER",
+    "amount": -8.11
+   },
+   {
+    "date": 20098,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -38.17
+   },
+   {
+    "date": 20101,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "FICTIONAL DINER",
+    "amount": -90.61
+   },
+   {
+    "date": 20106,
+    "description": "MOCK MART 2231",
+    "amount": -12.41
+   },
+   {
+    "date": 20107,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -537.83
+   },
+   {
+    "date": 20109,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -59
+   },
+   {
+    "date": 20112,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -60.75
+   },
+   {
+    "date": 20113,
+    "description": "FICTIONAL DINER",
+    "amount": -46.65
+   },
+   {
+    "date": 20115,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -31.91
+   },
+   {
+    "date": 20118,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -65.77
+   },
+   {
+    "date": 20120,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -60.43
+   },
+   {
+    "date": 20121,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -169.53
+   },
+   {
+    "date": 20123,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -78.09
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -12.93
+   },
+   {
+    "date": 20126,
+    "description": "MOCK MART 2231",
+    "amount": -122.77
+   },
+   {
+    "date": 20129,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -67.74
+   },
+   {
+    "date": 20133,
+    "description": "FICTIONAL DINER",
+    "amount": -104.46
+   },
+   {
+    "date": 20134,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -492.93
+   },
+   {
+    "date": 20136,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -7.54
+   },
+   {
+    "date": 20139,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -109.47
+   }
+  ]
+ },
+ "usbank.csv": {
+  "id": "us-usbank",
+  "bank": "U.S. Bank",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "U.S. Bank CSV (Date, Transaction, Name, Memo, Amount)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FICTIONAL DINER",
+    "amount": -10.69
+   },
+   {
+    "date": 20093,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -88.06
+   },
+   {
+    "date": 20094,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -38.08
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -83.14
+   },
+   {
+    "date": 20099,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -123.35
+   },
+   {
+    "date": 20103,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -18.89
+   },
+   {
+    "date": 20105,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -43.23
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -107.92
+   },
+   {
+    "date": 20110,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -89.73
+   },
+   {
+    "date": 20111,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -37.8
+   },
+   {
+    "date": 20113,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -11.06
+   },
+   {
+    "date": 20115,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -74.04
+   },
+   {
+    "date": 20116,
+    "description": "MOCK MART 2231",
+    "amount": -11.94
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -490.15
+   },
+   {
+    "date": 20121,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -5.13
+   },
+   {
+    "date": 20122,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -10.6
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -57.17
+   },
+   {
+    "date": 20128,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20129,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -33.96
+   },
+   {
+    "date": 20132,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -6.67
+   },
+   {
+    "date": 20134,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -591.7
+   },
+   {
+    "date": 20135,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -58.03
+   },
+   {
+    "date": 20137,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -120.6
+   }
+  ]
+ },
+ "barclays.csv": {
+  "id": "uk-barclays",
+  "bank": "Barclays",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "Barclays CSV (Number, Date, Account, Amount, Subcategory, Memo); Firefly III gb/barclays",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "MOCK CHEMIST",
+    "amount": -389.45
+   },
+   {
+    "date": 20095,
+    "description": "SAMPLE STORES 3241",
+    "amount": -82.07
+   },
+   {
+    "date": 20096,
+    "description": "FICTIONAL GARAGE",
+    "amount": -8.11
+   },
+   {
+    "date": 20098,
+    "description": "MOCK CHEMIST",
+    "amount": -38.17
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "FICTIONAL GARAGE",
+    "amount": -90.61
+   },
+   {
+    "date": 20106,
+    "description": "PLACEHOLDER PUB",
+    "amount": -12.41
+   },
+   {
+    "date": 20107,
+    "description": "SAMPLE STORES 3241",
+    "amount": -537.83
+   },
+   {
+    "date": 20109,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -59
+   },
+   {
+    "date": 20112,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -60.75
+   },
+   {
+    "date": 20113,
+    "description": "FICTIONAL GARAGE",
+    "amount": -46.65
+   },
+   {
+    "date": 20115,
+    "description": "SAMPLE STORES 3241",
+    "amount": -31.91
+   },
+   {
+    "date": 20118,
+    "description": "MOCK CHEMIST",
+    "amount": -65.77
+   },
+   {
+    "date": 20120,
+    "description": "MOCK CHEMIST",
+    "amount": -60.43
+   },
+   {
+    "date": 20121,
+    "description": "MOCK CHEMIST",
+    "amount": -169.53
+   },
+   {
+    "date": 20123,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -78.09
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -12.93
+   },
+   {
+    "date": 20126,
+    "description": "PLACEHOLDER PUB",
+    "amount": -122.77
+   },
+   {
+    "date": 20129,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "MOCK CHEMIST",
+    "amount": -67.74
+   },
+   {
+    "date": 20133,
+    "description": "FICTIONAL GARAGE",
+    "amount": -104.46
+   },
+   {
+    "date": 20134,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -492.93
+   },
+   {
+    "date": 20136,
+    "description": "SAMPLE STORES 3241",
+    "amount": -7.54
+   },
+   {
+    "date": 20139,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -109.47
+   }
+  ]
+ },
+ "hsbc-uk.csv": {
+  "id": "uk-hsbc",
+  "bank": "HSBC UK",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "HSBC UK headerless CSV (date, description, amount with thousands separators)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -828.57
+   },
+   {
+    "date": 20093,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -85.46
+   },
+   {
+    "date": 20096,
+    "description": "MOCK CHEMIST",
+    "amount": -74.61
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -10.65
+   },
+   {
+    "date": 20100,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -71.32
+   },
+   {
+    "date": 20102,
+    "description": "PLACEHOLDER PUB",
+    "amount": -10.35
+   },
+   {
+    "date": 20103,
+    "description": "PLACEHOLDER PUB",
+    "amount": -589.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -84.31
+   },
+   {
+    "date": 20109,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -59.28
+   },
+   {
+    "date": 20110,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -74.11
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL GARAGE",
+    "amount": -18.71
+   },
+   {
+    "date": 20112,
+    "description": "MOCK CHEMIST",
+    "amount": -114.34
+   },
+   {
+    "date": 20114,
+    "description": "MOCK CHEMIST",
+    "amount": -113.5
+   },
+   {
+    "date": 20117,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -93.42
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -25.45
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -94.25
+   },
+   {
+    "date": 20122,
+    "description": "SAMPLE STORES 3241",
+    "amount": -47.06
+   },
+   {
+    "date": 20124,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "SAMPLE STORES 3241",
+    "amount": -14.66
+   },
+   {
+    "date": 20127,
+    "description": "FICTIONAL GARAGE",
+    "amount": -109.21
+   },
+   {
+    "date": 20128,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -278.95
+   },
+   {
+    "date": 20129,
+    "description": "MOCK CHEMIST",
+    "amount": -61.29
+   },
+   {
+    "date": 20131,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -111.79
+   }
+  ]
+ },
+ "lloyds.csv": {
+  "id": "uk-lloyds",
+  "bank": "Lloyds",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "Lloyds and Halifax CSV (Transaction Date, Type, Sort Code, Account Number, Description, Debit Amount, Credit Amount, Balance); Firefly III gb/lloyds",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FICTIONAL GARAGE",
+    "amount": -10.69
+   },
+   {
+    "date": 20093,
+    "description": "SAMPLE STORES 3241",
+    "amount": -88.06
+   },
+   {
+    "date": 20094,
+    "description": "SAMPLE STORES 3241",
+    "amount": -38.08
+   },
+   {
+    "date": 20097,
+    "description": "MOCK CHEMIST",
+    "amount": -83.14
+   },
+   {
+    "date": 20099,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -123.35
+   },
+   {
+    "date": 20103,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -18.89
+   },
+   {
+    "date": 20105,
+    "description": "MOCK CHEMIST",
+    "amount": -43.23
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLE STORES 3241",
+    "amount": -107.92
+   },
+   {
+    "date": 20110,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -89.73
+   },
+   {
+    "date": 20111,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -37.8
+   },
+   {
+    "date": 20113,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -11.06
+   },
+   {
+    "date": 20115,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -74.04
+   },
+   {
+    "date": 20116,
+    "description": "PLACEHOLDER PUB",
+    "amount": -11.94
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -490.15
+   },
+   {
+    "date": 20121,
+    "description": "MOCK CHEMIST",
+    "amount": -5.13
+   },
+   {
+    "date": 20122,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -10.6
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -57.17
+   },
+   {
+    "date": 20128,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20129,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -33.96
+   },
+   {
+    "date": 20132,
+    "description": "SAMPLE STORES 3241",
+    "amount": -6.67
+   },
+   {
+    "date": 20134,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -591.7
+   },
+   {
+    "date": 20135,
+    "description": "SAMPLE STORES 3241",
+    "amount": -58.03
+   },
+   {
+    "date": 20137,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -120.6
+   }
+  ]
+ },
+ "nationwide.csv": {
+  "id": "uk-nationwide",
+  "bank": "Nationwide",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": true,
+  "reference": "Nationwide CSV with account preamble, text-month dates and pound signs",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FICTIONAL GARAGE",
+    "amount": -508.95
+   },
+   {
+    "date": 20095,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -77.24
+   },
+   {
+    "date": 20098,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -106.97
+   },
+   {
+    "date": 20101,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -7.21
+   },
+   {
+    "date": 20103,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20106,
+    "description": "FICTIONAL GARAGE",
+    "amount": -86.65
+   },
+   {
+    "date": 20108,
+    "description": "PLACEHOLDER PUB",
+    "amount": -114.57
+   },
+   {
+    "date": 20111,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -76.08
+   },
+   {
+    "date": 20113,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -11.55
+   },
+   {
+    "date": 20114,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -78.74
+   },
+   {
+    "date": 20116,
+    "description": "PLACEHOLDER PUB",
+    "amount": -16.57
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -87.33
+   },
+   {
+    "date": 20121,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -101.71
+   },
+   {
+    "date": 20123,
+    "description": "SAMPLE STORES 3241",
+    "amount": -60.2
+   },
+   {
+    "date": 20125,
+    "description": "MOCK CHEMIST",
+    "amount": -225.98
+   },
+   {
+    "date": 20127,
+    "description": "PLACEHOLDER PUB",
+    "amount": -33.28
+   },
+   {
+    "date": 20129,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -55.6
+   },
+   {
+    "date": 20132,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -92.86
+   },
+   {
+    "date": 20134,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20135,
+    "description": "PLACEHOLDER PUB",
+    "amount": -121.39
+   },
+   {
+    "date": 20137,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -80.95
+   },
+   {
+    "date": 20139,
+    "description": "SAMPLE STORES 3241",
+    "amount": -886.23
+   },
+   {
+    "date": 20140,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -77.16
+   },
+   {
+    "date": 20141,
+    "description": "MOCK CHEMIST",
+    "amount": -41.82
+   }
+  ]
+ },
+ "monzo.csv": {
+  "id": "uk-monzo",
+  "bank": "Monzo",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": true,
+  "reference": "Monzo CSV export (Transaction ID, Date, Time, Type, Name, Emoji, Category, Amount, Currency, Local amount, ...); Firefly III gb/monzo",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -895.07
+   },
+   {
+    "date": 20093,
+    "description": "MOCK CHEMIST",
+    "amount": -91.98
+   },
+   {
+    "date": 20096,
+    "description": "PLACEHOLDER PUB",
+    "amount": -23.97
+   },
+   {
+    "date": 20099,
+    "description": "PLACEHOLDER PUB",
+    "amount": -91.96
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "FICTIONAL GARAGE",
+    "amount": -8.64
+   },
+   {
+    "date": 20104,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -98.98
+   },
+   {
+    "date": 20105,
+    "description": "MOCK CHEMIST",
+    "amount": -148.27
+   },
+   {
+    "date": 20107,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -62.73
+   },
+   {
+    "date": 20108,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -20.33
+   },
+   {
+    "date": 20110,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -19.03
+   },
+   {
+    "date": 20112,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -107.26
+   },
+   {
+    "date": 20115,
+    "description": "MOCK CHEMIST",
+    "amount": -113.68
+   },
+   {
+    "date": 20116,
+    "description": "FICTIONAL GARAGE",
+    "amount": -108.79
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -230.14
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -26.82
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -110.43
+   },
+   {
+    "date": 20127,
+    "description": "MOCK CHEMIST",
+    "amount": -88.82
+   },
+   {
+    "date": 20128,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20129,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -115.73
+   },
+   {
+    "date": 20132,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -34.18
+   },
+   {
+    "date": 20133,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -792.83
+   },
+   {
+    "date": 20135,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -94.3
+   },
+   {
+    "date": 20138,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -8.36
+   }
+  ]
+ },
+ "starling.csv": {
+  "id": "uk-starling",
+  "bank": "Starling",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": true,
+  "reference": "Starling CSV (Date, Counter Party, Reference, Type, Amount (GBP), Balance (GBP), Spending Category, Notes); Firefly III gb/starling",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "MOCK CHEMIST",
+    "amount": -389.45
+   },
+   {
+    "date": 20095,
+    "description": "SAMPLE STORES 3241",
+    "amount": -82.07
+   },
+   {
+    "date": 20096,
+    "description": "FICTIONAL GARAGE",
+    "amount": -8.11
+   },
+   {
+    "date": 20098,
+    "description": "MOCK CHEMIST",
+    "amount": -38.17
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "FICTIONAL GARAGE",
+    "amount": -90.61
+   },
+   {
+    "date": 20106,
+    "description": "PLACEHOLDER PUB",
+    "amount": -12.41
+   },
+   {
+    "date": 20107,
+    "description": "SAMPLE STORES 3241",
+    "amount": -537.83
+   },
+   {
+    "date": 20109,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -59
+   },
+   {
+    "date": 20112,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -60.75
+   },
+   {
+    "date": 20113,
+    "description": "FICTIONAL GARAGE",
+    "amount": -46.65
+   },
+   {
+    "date": 20115,
+    "description": "SAMPLE STORES 3241",
+    "amount": -31.91
+   },
+   {
+    "date": 20118,
+    "description": "MOCK CHEMIST",
+    "amount": -65.77
+   },
+   {
+    "date": 20120,
+    "description": "MOCK CHEMIST",
+    "amount": -60.43
+   },
+   {
+    "date": 20121,
+    "description": "MOCK CHEMIST",
+    "amount": -169.53
+   },
+   {
+    "date": 20123,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -78.09
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -12.93
+   },
+   {
+    "date": 20126,
+    "description": "PLACEHOLDER PUB",
+    "amount": -122.77
+   },
+   {
+    "date": 20129,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "MOCK CHEMIST",
+    "amount": -67.74
+   },
+   {
+    "date": 20133,
+    "description": "FICTIONAL GARAGE",
+    "amount": -104.46
+   },
+   {
+    "date": 20134,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -492.93
+   },
+   {
+    "date": 20136,
+    "description": "SAMPLE STORES 3241",
+    "amount": -7.54
+   },
+   {
+    "date": 20139,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -109.47
+   }
+  ]
+ },
+ "revolut.csv": {
+  "id": "uk-revolut",
+  "bank": "Revolut",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": true,
+  "reference": "Revolut account statement CSV (Type, Product, Started Date, Completed Date, Description, Amount, Fee, Currency, State, Balance)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -88.35
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -121.52
+   },
+   {
+    "date": 20095,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -40.42
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER PUB",
+    "amount": -122.4
+   },
+   {
+    "date": 20099,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -78.35
+   },
+   {
+    "date": 20101,
+    "description": "FICTIONAL GARAGE",
+    "amount": -59.44
+   },
+   {
+    "date": 20102,
+    "description": "FICTIONAL GARAGE",
+    "amount": -875.89
+   },
+   {
+    "date": 20104,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -107.27
+   },
+   {
+    "date": 20106,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -72.76
+   },
+   {
+    "date": 20107,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -29.13
+   },
+   {
+    "date": 20110,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -68.54
+   },
+   {
+    "date": 20111,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -95.65
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -106.95
+   },
+   {
+    "date": 20114,
+    "description": "FICTIONAL GARAGE",
+    "amount": -214.75
+   },
+   {
+    "date": 20116,
+    "description": "FICTIONAL GARAGE",
+    "amount": -59.71
+   },
+   {
+    "date": 20118,
+    "description": "PLACEHOLDER PUB",
+    "amount": -111.39
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -67.67
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -82.99
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -26.25
+   },
+   {
+    "date": 20130,
+    "description": "SAMPLE STORES 3241",
+    "amount": -70.91
+   },
+   {
+    "date": 20133,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -32.27
+   },
+   {
+    "date": 20135,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -99.92
+   }
+  ]
+ },
+ "natwest.csv": {
+  "id": "uk-natwest",
+  "bank": "NatWest",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "NatWest and RBS CSV (Date, Type, Description, Value, Balance, Account Name, Account Number), blank first line and spaces after commas",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -88.35
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -121.52
+   },
+   {
+    "date": 20095,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -40.42
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER PUB",
+    "amount": -122.4
+   },
+   {
+    "date": 20099,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -78.35
+   },
+   {
+    "date": 20101,
+    "description": "FICTIONAL GARAGE",
+    "amount": -59.44
+   },
+   {
+    "date": 20102,
+    "description": "FICTIONAL GARAGE",
+    "amount": -875.89
+   },
+   {
+    "date": 20104,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -107.27
+   },
+   {
+    "date": 20106,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -72.76
+   },
+   {
+    "date": 20107,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -29.13
+   },
+   {
+    "date": 20110,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -68.54
+   },
+   {
+    "date": 20111,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -95.65
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -106.95
+   },
+   {
+    "date": 20114,
+    "description": "FICTIONAL GARAGE",
+    "amount": -214.75
+   },
+   {
+    "date": 20116,
+    "description": "FICTIONAL GARAGE",
+    "amount": -59.71
+   },
+   {
+    "date": 20118,
+    "description": "PLACEHOLDER PUB",
+    "amount": -111.39
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -67.67
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -82.99
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -26.25
+   },
+   {
+    "date": 20130,
+    "description": "SAMPLE STORES 3241",
+    "amount": -70.91
+   },
+   {
+    "date": 20133,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -32.27
+   },
+   {
+    "date": 20135,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -99.92
+   }
+  ]
+ },
+ "barclaycard.csv": {
+  "id": "uk-barclaycard",
+  "bank": "Barclaycard",
+  "country": "UK",
+  "product": "credit card",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "Barclaycard headerless CSV (date as 02 Jan 25, description, card holder, card, category, credit, debit); Firefly III gb/barclaycard",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "SAMPLE STORES 3241",
+    "amount": -842.82
+   },
+   {
+    "date": 20095,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -82.06
+   },
+   {
+    "date": 20097,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -83.09
+   },
+   {
+    "date": 20099,
+    "description": "FICTIONAL GARAGE",
+    "amount": -45.79
+   },
+   {
+    "date": 20100,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -91.29
+   },
+   {
+    "date": 20105,
+    "description": "FICTIONAL GARAGE",
+    "amount": -98.38
+   },
+   {
+    "date": 20106,
+    "description": "SAMPLE STORES 3241",
+    "amount": -838.53
+   },
+   {
+    "date": 20107,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -80.49
+   },
+   {
+    "date": 20109,
+    "description": "MOCK CHEMIST",
+    "amount": -62.62
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL GARAGE",
+    "amount": -41.87
+   },
+   {
+    "date": 20114,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -110.85
+   },
+   {
+    "date": 20115,
+    "description": "PLACEHOLDER PUB",
+    "amount": -13.53
+   },
+   {
+    "date": 20116,
+    "description": "PLACEHOLDER PUB",
+    "amount": -53.25
+   },
+   {
+    "date": 20119,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -103.03
+   },
+   {
+    "date": 20120,
+    "description": "MOCK CHEMIST",
+    "amount": -4.25
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLE STORES 3241",
+    "amount": -88.36
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLE STORES 3241",
+    "amount": -69.57
+   },
+   {
+    "date": 20126,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -18.35
+   },
+   {
+    "date": 20129,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -45.56
+   },
+   {
+    "date": 20132,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -300.45
+   },
+   {
+    "date": 20135,
+    "description": "PLACEHOLDER PUB",
+    "amount": -49.22
+   },
+   {
+    "date": 20137,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -69.67
+   }
+  ]
+ },
+ "ing-nl.csv": {
+  "id": "nl-ing",
+  "bank": "ING Netherlands",
+  "country": "NL",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ING NL CSV (Datum; Naam / Omschrijving; Rekening; Tegenrekening; Code; Af Bij; Bedrag (EUR); Mutatiesoort; Mededelingen); Firefly III nl/ing",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Monster Bakkerij",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "Demo Koffiebar",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheek",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "Streamflix Voorbeeld",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "Proef Energie BV",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "Monster Bakkerij",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "Streamflix Voorbeeld",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "Test Apotheek",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "Demo Koffiebar",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "Streamflix Voorbeeld",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "Schijn Fietsen",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "Demo Koffiebar",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheek",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "Test Apotheek",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "Fictief Tankstation",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "Monster Bakkerij",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "Monster Bakkerij",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "Monster Bakkerij",
+    "amount": -15.49
+   }
+  ]
+ },
+ "rabobank.csv": {
+  "id": "nl-rabobank",
+  "bank": "Rabobank",
+  "country": "NL",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "Rabobank CSV (IBAN/BBAN, Munt, BIC, Volgnr, Datum, Rentedatum, Bedrag, Saldo na trn, ..., Omschrijving-1, -2, -3); Firefly III nl/rabobank",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Test Apotheek",
+    "amount": -389.45
+   },
+   {
+    "date": 20095,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -82.07
+   },
+   {
+    "date": 20096,
+    "description": "Schijn Fietsen",
+    "amount": -8.11
+   },
+   {
+    "date": 20098,
+    "description": "Test Apotheek",
+    "amount": -38.17
+   },
+   {
+    "date": 20101,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "Schijn Fietsen",
+    "amount": -90.61
+   },
+   {
+    "date": 20106,
+    "description": "Monster Bakkerij",
+    "amount": -12.41
+   },
+   {
+    "date": 20107,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -537.83
+   },
+   {
+    "date": 20109,
+    "description": "Fictief Tankstation",
+    "amount": -59
+   },
+   {
+    "date": 20112,
+    "description": "Demo Koffiebar",
+    "amount": -60.75
+   },
+   {
+    "date": 20113,
+    "description": "Schijn Fietsen",
+    "amount": -46.65
+   },
+   {
+    "date": 20115,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -31.91
+   },
+   {
+    "date": 20118,
+    "description": "Test Apotheek",
+    "amount": -65.77
+   },
+   {
+    "date": 20120,
+    "description": "Test Apotheek",
+    "amount": -60.43
+   },
+   {
+    "date": 20121,
+    "description": "Test Apotheek",
+    "amount": -169.53
+   },
+   {
+    "date": 20123,
+    "description": "Fictief Tankstation",
+    "amount": -78.09
+   },
+   {
+    "date": 20125,
+    "description": "Demo Koffiebar",
+    "amount": -12.93
+   },
+   {
+    "date": 20126,
+    "description": "Monster Bakkerij",
+    "amount": -122.77
+   },
+   {
+    "date": 20129,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "Test Apotheek",
+    "amount": -67.74
+   },
+   {
+    "date": 20133,
+    "description": "Schijn Fietsen",
+    "amount": -104.46
+   },
+   {
+    "date": 20134,
+    "description": "Demo Koffiebar",
+    "amount": -492.93
+   },
+   {
+    "date": 20136,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -7.54
+   },
+   {
+    "date": 20139,
+    "description": "Fictief Tankstation",
+    "amount": -109.47
+   }
+  ]
+ },
+ "abnamro.txt": {
+  "id": "nl-abnamro",
+  "bank": "ABN AMRO",
+  "country": "NL",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ABN AMRO tab-separated TXT, no header (account, currency, date, start balance, end balance, interest date, amount, description); Firefly III nl/abnamro",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Fictief Tankstation",
+    "amount": -88.35
+   },
+   {
+    "date": 20094,
+    "description": "Demo Koffiebar",
+    "amount": -121.52
+   },
+   {
+    "date": 20095,
+    "description": "Proef Energie BV",
+    "amount": -40.42
+   },
+   {
+    "date": 20097,
+    "description": "Monster Bakkerij",
+    "amount": -122.4
+   },
+   {
+    "date": 20099,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "Streamflix Voorbeeld",
+    "amount": -78.35
+   },
+   {
+    "date": 20101,
+    "description": "Schijn Fietsen",
+    "amount": -59.44
+   },
+   {
+    "date": 20102,
+    "description": "Schijn Fietsen",
+    "amount": -875.89
+   },
+   {
+    "date": 20104,
+    "description": "Demo Koffiebar",
+    "amount": -107.27
+   },
+   {
+    "date": 20106,
+    "description": "Fictief Tankstation",
+    "amount": -72.76
+   },
+   {
+    "date": 20107,
+    "description": "Demo Koffiebar",
+    "amount": -29.13
+   },
+   {
+    "date": 20110,
+    "description": "Proef Energie BV",
+    "amount": -68.54
+   },
+   {
+    "date": 20111,
+    "description": "Proef Energie BV",
+    "amount": -95.65
+   },
+   {
+    "date": 20113,
+    "description": "Demo Koffiebar",
+    "amount": -106.95
+   },
+   {
+    "date": 20114,
+    "description": "Schijn Fietsen",
+    "amount": -214.75
+   },
+   {
+    "date": 20116,
+    "description": "Schijn Fietsen",
+    "amount": -59.71
+   },
+   {
+    "date": 20118,
+    "description": "Monster Bakkerij",
+    "amount": -111.39
+   },
+   {
+    "date": 20119,
+    "description": "Demo Koffiebar",
+    "amount": -67.67
+   },
+   {
+    "date": 20122,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "Streamflix Voorbeeld",
+    "amount": -82.99
+   },
+   {
+    "date": 20127,
+    "description": "Demo Koffiebar",
+    "amount": -26.25
+   },
+   {
+    "date": 20130,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -70.91
+   },
+   {
+    "date": 20133,
+    "description": "Fictief Tankstation",
+    "amount": -32.27
+   },
+   {
+    "date": 20135,
+    "description": "Streamflix Voorbeeld",
+    "amount": -99.92
+   }
+  ]
+ },
+ "deutschebank.csv": {
+  "id": "de-deutschebank",
+  "bank": "Deutsche Bank",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "Deutsche Bank CSV with preamble, separate Soll and Haben columns and a closing balance row; Firefly III de/deutschebank",
+  "transactions": [
+   {
+    "date": 20094,
+    "description": "Probe Stadtwerke",
+    "amount": -86.91
+   },
+   {
+    "date": 20097,
+    "description": "Fiktiv Drogerie",
+    "amount": -53.69
+   },
+   {
+    "date": 20100,
+    "description": "Beispiel Markt GmbH",
+    "amount": -73.87
+   },
+   {
+    "date": 20101,
+    "description": "Test Apotheke",
+    "amount": -103.68
+   },
+   {
+    "date": 20102,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20105,
+    "description": "Beispiel Markt GmbH",
+    "amount": -86.8
+   },
+   {
+    "date": 20108,
+    "description": "Test Apotheke",
+    "amount": -102.6
+   },
+   {
+    "date": 20109,
+    "description": "Muster Tankstelle",
+    "amount": -439.78
+   },
+   {
+    "date": 20112,
+    "description": "Muster Tankstelle",
+    "amount": -16.12
+   },
+   {
+    "date": 20114,
+    "description": "Streamflix Beispiel",
+    "amount": -60.8
+   },
+   {
+    "date": 20116,
+    "description": "Probe Stadtwerke",
+    "amount": -52.19
+   },
+   {
+    "date": 20119,
+    "description": "Muster Tankstelle",
+    "amount": -109.43
+   },
+   {
+    "date": 20122,
+    "description": "Fiktiv Drogerie",
+    "amount": -57.74
+   },
+   {
+    "date": 20123,
+    "description": "Fiktiv Drogerie",
+    "amount": -14.96
+   },
+   {
+    "date": 20125,
+    "description": "Muster Tankstelle",
+    "amount": -160.4
+   },
+   {
+    "date": 20128,
+    "description": "Beispiel Markt GmbH",
+    "amount": -20.86
+   },
+   {
+    "date": 20130,
+    "description": "Platzhalter Kiosk",
+    "amount": -25.25
+   },
+   {
+    "date": 20133,
+    "description": "Beispiel Markt GmbH",
+    "amount": -25.11
+   },
+   {
+    "date": 20136,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20137,
+    "description": "Platzhalter Kiosk",
+    "amount": -61.99
+   },
+   {
+    "date": 20138,
+    "description": "Test Apotheke",
+    "amount": -6.3
+   },
+   {
+    "date": 20140,
+    "description": "Muster Tankstelle",
+    "amount": -650.06
+   },
+   {
+    "date": 20141,
+    "description": "Demo Baeckerei",
+    "amount": -36.89
+   },
+   {
+    "date": 20142,
+    "description": "Probe Stadtwerke",
+    "amount": -83.9
+   }
+  ]
+ },
+ "sparkasse.csv": {
+  "id": "de-sparkasse",
+  "bank": "Sparkasse",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "Sparkasse \"CSV-CAMT V2\" export (Auftragskonto; Buchungstag; Valutadatum; Buchungstext; Verwendungszweck; ...; Beguenstigter/Zahlungspflichtiger; Kontonummer/IBAN; BIC; Betrag; Waehrung; Info); Firefly III de/sparkasse",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Muster Tankstelle",
+    "amount": -649.65
+   },
+   {
+    "date": 20094,
+    "description": "Platzhalter Kiosk",
+    "amount": -119.51
+   },
+   {
+    "date": 20095,
+    "description": "Test Apotheke",
+    "amount": -15.1
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheke",
+    "amount": -53.85
+   },
+   {
+    "date": 20098,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "Beispiel Markt GmbH",
+    "amount": -61.39
+   },
+   {
+    "date": 20102,
+    "description": "Probe Stadtwerke",
+    "amount": -36.31
+   },
+   {
+    "date": 20105,
+    "description": "Muster Tankstelle",
+    "amount": -51.25
+   },
+   {
+    "date": 20108,
+    "description": "Platzhalter Kiosk",
+    "amount": -118.96
+   },
+   {
+    "date": 20111,
+    "description": "Muster Tankstelle",
+    "amount": -7.53
+   },
+   {
+    "date": 20113,
+    "description": "Beispiel Markt GmbH",
+    "amount": -72.41
+   },
+   {
+    "date": 20115,
+    "description": "Test Apotheke",
+    "amount": -92.53
+   },
+   {
+    "date": 20118,
+    "description": "Muster Tankstelle",
+    "amount": -59.67
+   },
+   {
+    "date": 20119,
+    "description": "Probe Stadtwerke",
+    "amount": -93.8
+   },
+   {
+    "date": 20122,
+    "description": "Platzhalter Kiosk",
+    "amount": -872.59
+   },
+   {
+    "date": 20123,
+    "description": "Muster Tankstelle",
+    "amount": -22.86
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheke",
+    "amount": -102.28
+   },
+   {
+    "date": 20128,
+    "description": "Muster Tankstelle",
+    "amount": -55.3
+   },
+   {
+    "date": 20130,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "Probe Stadtwerke",
+    "amount": -47.11
+   },
+   {
+    "date": 20135,
+    "description": "Muster Tankstelle",
+    "amount": -90.84
+   },
+   {
+    "date": 20136,
+    "description": "Muster Tankstelle",
+    "amount": -802.1
+   },
+   {
+    "date": 20138,
+    "description": "Platzhalter Kiosk",
+    "amount": -68.3
+   },
+   {
+    "date": 20139,
+    "description": "Beispiel Markt GmbH",
+    "amount": -88.21
+   }
+  ]
+ },
+ "n26.csv": {
+  "id": "de-n26",
+  "bank": "N26",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "N26 CSV (Date, Payee, Account number, Transaction type, Payment reference, Amount (EUR), Amount (Foreign Currency), Type Foreign Currency, Exchange Rate); Firefly III de/n26",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Fiktiv Drogerie",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "Demo Baeckerei",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheke",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "Streamflix Beispiel",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "Probe Stadtwerke",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "Fiktiv Drogerie",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "Streamflix Beispiel",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "Beispiel Markt GmbH",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "Test Apotheke",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "Demo Baeckerei",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "Streamflix Beispiel",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "Beispiel Markt GmbH",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "Platzhalter Kiosk",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "Beispiel Markt GmbH",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "Demo Baeckerei",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "Beispiel Markt GmbH",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheke",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "Test Apotheke",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "Muster Tankstelle",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "Fiktiv Drogerie",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "Fiktiv Drogerie",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "Fiktiv Drogerie",
+    "amount": -15.49
+   }
+  ]
+ },
+ "dkb.csv": {
+  "id": "de-dkb",
+  "bank": "DKB",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "DKB Girokonto CSV, 2023 format, with preamble and payer and payee columns; Firefly III de/dkb",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Fiktiv Drogerie",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "Demo Baeckerei",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheke",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "Streamflix Beispiel",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "Probe Stadtwerke",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "Fiktiv Drogerie",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "Streamflix Beispiel",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "Beispiel Markt GmbH",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "Test Apotheke",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "Demo Baeckerei",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "Streamflix Beispiel",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "Beispiel Markt GmbH",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "Platzhalter Kiosk",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "Beispiel Markt GmbH",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "Demo Baeckerei",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "Beispiel Markt GmbH",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheke",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "Test Apotheke",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "Muster Tankstelle",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "Fiktiv Drogerie",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "Fiktiv Drogerie",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "Fiktiv Drogerie",
+    "amount": -15.49
+   }
+  ]
+ },
+ "bnpparibasfortis.csv": {
+  "id": "be-bnpparibasfortis",
+  "bank": "BNP Paribas Fortis",
+  "country": "BE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "BNP Paribas Fortis CSV (sequence, execution date, value date, amount, account currency, counterparty account, details, account); Firefly III be/bnp-paribas-fortis",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "ESSAI ENERGIE",
+    "amount": -782.62
+   },
+   {
+    "date": 20093,
+    "description": "DEMO BOULANGERIE",
+    "amount": -109.95
+   },
+   {
+    "date": 20096,
+    "description": "EXEMPLE SUPERMARCHE",
+    "amount": -36.08
+   },
+   {
+    "date": 20099,
+    "description": "EXEMPLE SUPERMARCHE",
+    "amount": -17.18
+   },
+   {
+    "date": 20101,
+    "description": "EXEMPLE EMPLOYEUR SA SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -113.43
+   },
+   {
+    "date": 20107,
+    "description": "DEMO BOULANGERIE",
+    "amount": -62.37
+   },
+   {
+    "date": 20109,
+    "description": "EXEMPLE SUPERMARCHE",
+    "amount": -413.94
+   },
+   {
+    "date": 20111,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -86.19
+   },
+   {
+    "date": 20113,
+    "description": "TEST PHARMACIE",
+    "amount": -59.24
+   },
+   {
+    "date": 20115,
+    "description": "DEMO BOULANGERIE",
+    "amount": -83.46
+   },
+   {
+    "date": 20117,
+    "description": "DEMO BOULANGERIE",
+    "amount": -78.33
+   },
+   {
+    "date": 20119,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -76.42
+   },
+   {
+    "date": 20122,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -56.21
+   },
+   {
+    "date": 20123,
+    "description": "TEST PHARMACIE",
+    "amount": -239.68
+   },
+   {
+    "date": 20124,
+    "description": "FICTIF CARBURANT",
+    "amount": -110.41
+   },
+   {
+    "date": 20127,
+    "description": "FICTIF CARBURANT",
+    "amount": -30.75
+   },
+   {
+    "date": 20130,
+    "description": "DEMO BOULANGERIE",
+    "amount": -54.43
+   },
+   {
+    "date": 20131,
+    "description": "EXEMPLE EMPLOYEUR SA SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20134,
+    "description": "EXEMPLE SUPERMARCHE",
+    "amount": -13.42
+   },
+   {
+    "date": 20137,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -101.49
+   },
+   {
+    "date": 20138,
+    "description": "EXEMPLE SUPERMARCHE",
+    "amount": -39.94
+   },
+   {
+    "date": 20141,
+    "description": "DEMO BOULANGERIE",
+    "amount": -99.2
+   },
+   {
+    "date": 20142,
+    "description": "DEMO BOULANGERIE",
+    "amount": -26.35
+   }
+  ]
+ },
+ "bbva.csv": {
+  "id": "es-bbva",
+  "bank": "BBVA",
+  "country": "ES",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "BBVA movements export saved as CSV (Fecha, Fecha valor, Concepto, Movimiento, Importe, Divisa, Disponible, Divisa, Observaciones)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "DEMO CAFETERIA",
+    "amount": -828.57
+   },
+   {
+    "date": 20093,
+    "description": "MUESTRA ELECTRICA",
+    "amount": -85.46
+   },
+   {
+    "date": 20096,
+    "description": "PRUEBA FARMACIA",
+    "amount": -74.61
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX EJEMPLO",
+    "amount": -10.65
+   },
+   {
+    "date": 20100,
+    "description": "EJEMPLO EMPRESA SL NOMINA",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "DEMO CAFETERIA",
+    "amount": -71.32
+   },
+   {
+    "date": 20102,
+    "description": "MODELO LIBRERIA",
+    "amount": -10.35
+   },
+   {
+    "date": 20103,
+    "description": "MODELO LIBRERIA",
+    "amount": -589.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX EJEMPLO",
+    "amount": -84.31
+   },
+   {
+    "date": 20109,
+    "description": "FICTICIA GASOLINERA",
+    "amount": -59.28
+   },
+   {
+    "date": 20110,
+    "description": "DEMO CAFETERIA",
+    "amount": -74.11
+   },
+   {
+    "date": 20111,
+    "description": "SIMULADO BAR",
+    "amount": -18.71
+   },
+   {
+    "date": 20112,
+    "description": "PRUEBA FARMACIA",
+    "amount": -114.34
+   },
+   {
+    "date": 20114,
+    "description": "PRUEBA FARMACIA",
+    "amount": -113.5
+   },
+   {
+    "date": 20117,
+    "description": "FICTICIA GASOLINERA",
+    "amount": -93.42
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EJEMPLO",
+    "amount": -25.45
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX EJEMPLO",
+    "amount": -94.25
+   },
+   {
+    "date": 20122,
+    "description": "EJEMPLO SUPERMERCADO",
+    "amount": -47.06
+   },
+   {
+    "date": 20124,
+    "description": "EJEMPLO EMPRESA SL NOMINA",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "EJEMPLO SUPERMERCADO",
+    "amount": -14.66
+   },
+   {
+    "date": 20127,
+    "description": "SIMULADO BAR",
+    "amount": -109.21
+   },
+   {
+    "date": 20128,
+    "description": "MUESTRA ELECTRICA",
+    "amount": -278.95
+   },
+   {
+    "date": 20129,
+    "description": "PRUEBA FARMACIA",
+    "amount": -61.29
+   },
+   {
+    "date": 20131,
+    "description": "MUESTRA ELECTRICA",
+    "amount": -111.79
+   }
+  ]
+ },
+ "boursorama.csv": {
+  "id": "fr-boursorama",
+  "bank": "Boursorama",
+  "country": "FR",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": false,
+  "reference": "Boursorama Banque CSV (dateOp; dateVal; label; category; categoryParent; supplierFound; amount; comment; accountNum; accountLabel; accountbalance); Firefly III fr/boursorama",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "FACTICE BRASSERIE",
+    "amount": -508.95
+   },
+   {
+    "date": 20095,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -77.24
+   },
+   {
+    "date": 20098,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -106.97
+   },
+   {
+    "date": 20101,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -7.21
+   },
+   {
+    "date": 20103,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20106,
+    "description": "FACTICE BRASSERIE",
+    "amount": -86.65
+   },
+   {
+    "date": 20108,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -114.57
+   },
+   {
+    "date": 20111,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -76.08
+   },
+   {
+    "date": 20113,
+    "description": "FICTIF STATION",
+    "amount": -11.55
+   },
+   {
+    "date": 20114,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -78.74
+   },
+   {
+    "date": 20116,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -16.57
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -87.33
+   },
+   {
+    "date": 20121,
+    "description": "FICTIF STATION",
+    "amount": -101.71
+   },
+   {
+    "date": 20123,
+    "description": "EXEMPLE MARCHE",
+    "amount": -60.2
+   },
+   {
+    "date": 20125,
+    "description": "TEST PHARMACIE",
+    "amount": -225.98
+   },
+   {
+    "date": 20127,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -33.28
+   },
+   {
+    "date": 20129,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -55.6
+   },
+   {
+    "date": 20132,
+    "description": "FICTIF STATION",
+    "amount": -92.86
+   },
+   {
+    "date": 20134,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20135,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -121.39
+   },
+   {
+    "date": 20137,
+    "description": "FICTIF STATION",
+    "amount": -80.95
+   },
+   {
+    "date": 20139,
+    "description": "EXEMPLE MARCHE",
+    "amount": -886.23
+   },
+   {
+    "date": 20140,
+    "description": "DEMO BOULANGERIE",
+    "amount": -77.16
+   },
+   {
+    "date": 20141,
+    "description": "TEST PHARMACIE",
+    "amount": -41.82
+   }
+  ]
+ },
+ "hdfc.csv": {
+  "id": "in-hdfc",
+  "bank": "HDFC Bank",
+  "country": "IN",
+  "product": "current account",
+  "currency": "INR",
+  "statesCurrency": false,
+  "reference": "HDFC Bank net banking statement saved as delimited text (Date, Narration, Chq./Ref.No., Value Dt, Withdrawal Amt., Deposit Amt., Closing Balance; two-digit years); Firefly III in/hdfc",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -49714.37
+   },
+   {
+    "date": 20093,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5127.68
+   },
+   {
+    "date": 20096,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -4476.31
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -638.72
+   },
+   {
+    "date": 20100,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20101,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -4279.4
+   },
+   {
+    "date": 20102,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -621.17
+   },
+   {
+    "date": 20103,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -35393.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -5058.8
+   },
+   {
+    "date": 20109,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -3556.59
+   },
+   {
+    "date": 20110,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -4446.6
+   },
+   {
+    "date": 20111,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -1122.37
+   },
+   {
+    "date": 20112,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6860.3
+   },
+   {
+    "date": 20114,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6810.21
+   },
+   {
+    "date": 20117,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -5605.26
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -1527.18
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -5654.83
+   },
+   {
+    "date": 20122,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -2823.48
+   },
+   {
+    "date": 20124,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20125,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -879.41
+   },
+   {
+    "date": 20127,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -6552.9
+   },
+   {
+    "date": 20128,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -16737.13
+   },
+   {
+    "date": 20129,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -3677.57
+   },
+   {
+    "date": 20131,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -6707.6
+   }
+  ]
+ },
+ "icici.csv": {
+  "id": "in-icici",
+  "bank": "ICICI Bank",
+  "country": "IN",
+  "product": "current account",
+  "currency": "INR",
+  "statesCurrency": true,
+  "reference": "ICICI Bank statement CSV (S No., Value Date, Transaction Date, Cheque Number, Transaction Remarks, Withdrawal Amount (INR ), Deposit Amount (INR ), Balance (INR )); Firefly III in/icici",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -53704.25
+   },
+   {
+    "date": 20093,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5518.73
+   },
+   {
+    "date": 20096,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -1438.27
+   },
+   {
+    "date": 20099,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -5517.6
+   },
+   {
+    "date": 20101,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20103,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -518.4
+   },
+   {
+    "date": 20104,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5939.08
+   },
+   {
+    "date": 20105,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -8895.95
+   },
+   {
+    "date": 20107,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -3763.67
+   },
+   {
+    "date": 20108,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -1219.95
+   },
+   {
+    "date": 20110,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -1142.09
+   },
+   {
+    "date": 20112,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -6435.47
+   },
+   {
+    "date": 20115,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6821.07
+   },
+   {
+    "date": 20116,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -6527.15
+   },
+   {
+    "date": 20119,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -13808.55
+   },
+   {
+    "date": 20122,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -1609.19
+   },
+   {
+    "date": 20125,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -6625.65
+   },
+   {
+    "date": 20127,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5329.48
+   },
+   {
+    "date": 20128,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20129,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -6943.51
+   },
+   {
+    "date": 20132,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -2050.61
+   },
+   {
+    "date": 20133,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -47569.77
+   },
+   {
+    "date": 20135,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5658.07
+   },
+   {
+    "date": 20138,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -501.69
+   }
+  ]
+ },
+ "sbi.txt": {
+  "id": "in-sbi",
+  "bank": "State Bank of India",
+  "country": "IN",
+  "product": "current account",
+  "currency": "INR",
+  "statesCurrency": false,
+  "reference": "SBI account statement export, tab-separated with an account preamble, dates like 2 Jan 2025 and a closing note",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -29935.49
+   },
+   {
+    "date": 20094,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -6763.09
+   },
+   {
+    "date": 20097,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5449.87
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -6534.78
+   },
+   {
+    "date": 20102,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20103,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5968.8
+   },
+   {
+    "date": 20104,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -4601.9
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -35615.23
+   },
+   {
+    "date": 20108,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -4288.4
+   },
+   {
+    "date": 20110,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -4544.95
+   },
+   {
+    "date": 20113,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -2074.07
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -558.25
+   },
+   {
+    "date": 20117,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -2589.86
+   },
+   {
+    "date": 20119,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -6932.41
+   },
+   {
+    "date": 20121,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -43607.07
+   },
+   {
+    "date": 20122,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -5610.75
+   },
+   {
+    "date": 20124,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -7107.8
+   },
+   {
+    "date": 20125,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -4466.4
+   },
+   {
+    "date": 20128,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20130,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5834.65
+   },
+   {
+    "date": 20131,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -5213.43
+   },
+   {
+    "date": 20134,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -51291.9
+   },
+   {
+    "date": 20135,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -7279.74
+   },
+   {
+    "date": 20137,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -929.68
+   }
+  ]
+ },
+ "axis.csv": {
+  "id": "in-axis",
+  "bank": "Axis Bank",
+  "country": "IN",
+  "product": "current account",
+  "currency": "INR",
+  "statesCurrency": false,
+  "reference": "Axis Bank statement CSV (Tran Date, CHQNO, PARTICULARS, DR, CR, BAL, SOL)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -49714.37
+   },
+   {
+    "date": 20093,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5127.68
+   },
+   {
+    "date": 20096,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -4476.31
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -638.72
+   },
+   {
+    "date": 20100,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20101,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -4279.4
+   },
+   {
+    "date": 20102,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -621.17
+   },
+   {
+    "date": 20103,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -35393.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -5058.8
+   },
+   {
+    "date": 20109,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -3556.59
+   },
+   {
+    "date": 20110,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -4446.6
+   },
+   {
+    "date": 20111,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -1122.37
+   },
+   {
+    "date": 20112,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6860.3
+   },
+   {
+    "date": 20114,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6810.21
+   },
+   {
+    "date": 20117,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -5605.26
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -1527.18
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -5654.83
+   },
+   {
+    "date": 20122,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -2823.48
+   },
+   {
+    "date": 20124,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20125,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -879.41
+   },
+   {
+    "date": 20127,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -6552.9
+   },
+   {
+    "date": 20128,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -16737.13
+   },
+   {
+    "date": 20129,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -3677.57
+   },
+   {
+    "date": 20131,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -6707.6
+   }
+  ]
+ },
+ "kotak.csv": {
+  "id": "in-kotak",
+  "bank": "Kotak Mahindra Bank",
+  "country": "IN",
+  "product": "current account",
+  "currency": "INR",
+  "statesCurrency": false,
+  "reference": "Kotak statement CSV (Sl. No., Transaction Date, Value Date, Description, Chq / Ref No., Amount, Dr / Cr, Balance, Dr / Cr)",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -53704.25
+   },
+   {
+    "date": 20093,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5518.73
+   },
+   {
+    "date": 20096,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -1438.27
+   },
+   {
+    "date": 20099,
+    "description": "UPI/PLACEHOLDER KIRANA",
+    "amount": -5517.6
+   },
+   {
+    "date": 20101,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20103,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -518.4
+   },
+   {
+    "date": 20104,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5939.08
+   },
+   {
+    "date": 20105,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -8895.95
+   },
+   {
+    "date": 20107,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -3763.67
+   },
+   {
+    "date": 20108,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -1219.95
+   },
+   {
+    "date": 20110,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -1142.09
+   },
+   {
+    "date": 20112,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -6435.47
+   },
+   {
+    "date": 20115,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6821.07
+   },
+   {
+    "date": 20116,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -6527.15
+   },
+   {
+    "date": 20119,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -13808.55
+   },
+   {
+    "date": 20122,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -1609.19
+   },
+   {
+    "date": 20125,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -6625.65
+   },
+   {
+    "date": 20127,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5329.48
+   },
+   {
+    "date": 20128,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20129,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -6943.51
+   },
+   {
+    "date": 20132,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -2050.61
+   },
+   {
+    "date": 20133,
+    "description": "UPI/DEMO TEA STALL/889",
+    "amount": -47569.77
+   },
+   {
+    "date": 20135,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5658.07
+   },
+   {
+    "date": 20138,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -501.69
+   }
+  ]
+ },
+ "hbl.csv": {
+  "id": "pk-hbl",
+  "bank": "HBL",
+  "country": "PK",
+  "product": "current account",
+  "currency": "PKR",
+  "statesCurrency": false,
+  "reference": "HBL internet banking statement CSV (Transaction Date, Value Date, Description, Cheque No, Debit, Credit, Balance) with an opening balance row",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -99784.98
+   },
+   {
+    "date": 20094,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -22543.63
+   },
+   {
+    "date": 20097,
+    "description": "TEST MEDICAL STORE",
+    "amount": -18166.23
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -21782.59
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20103,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -19896
+   },
+   {
+    "date": 20104,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -15339.66
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -118717.42
+   },
+   {
+    "date": 20108,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -14294.66
+   },
+   {
+    "date": 20110,
+    "description": "TEST MEDICAL STORE",
+    "amount": -15149.84
+   },
+   {
+    "date": 20113,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -6913.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -1860.83
+   },
+   {
+    "date": 20117,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -8632.87
+   },
+   {
+    "date": 20119,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -23108.03
+   },
+   {
+    "date": 20121,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -145356.91
+   },
+   {
+    "date": 20122,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -18702.51
+   },
+   {
+    "date": 20124,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -23692.65
+   },
+   {
+    "date": 20125,
+    "description": "TEST MEDICAL STORE",
+    "amount": -14888
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20130,
+    "description": "TEST MEDICAL STORE",
+    "amount": -19448.84
+   },
+   {
+    "date": 20131,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -17378.09
+   },
+   {
+    "date": 20134,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -170973.01
+   },
+   {
+    "date": 20135,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -24265.81
+   },
+   {
+    "date": 20137,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -3098.92
+   }
+  ]
+ },
+ "meezan.csv": {
+  "id": "pk-meezan",
+  "bank": "Meezan Bank",
+  "country": "PK",
+  "product": "current account",
+  "currency": "PKR",
+  "statesCurrency": false,
+  "reference": "Meezan Bank statement CSV (Date, Description, Cheque No., Debit, Credit, Balance) with dates like 02-Jan-2025",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -2137.57
+   },
+   {
+    "date": 20093,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -17612.85
+   },
+   {
+    "date": 20094,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -7616.8
+   },
+   {
+    "date": 20097,
+    "description": "TEST MEDICAL STORE",
+    "amount": -16627.73
+   },
+   {
+    "date": 20099,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20100,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -24669.88
+   },
+   {
+    "date": 20103,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -3778.05
+   },
+   {
+    "date": 20105,
+    "description": "TEST MEDICAL STORE",
+    "amount": -8645.79
+   },
+   {
+    "date": 20108,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -21583.24
+   },
+   {
+    "date": 20110,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -17946.97
+   },
+   {
+    "date": 20111,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -7560.78
+   },
+   {
+    "date": 20113,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -2212.12
+   },
+   {
+    "date": 20115,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -14808.04
+   },
+   {
+    "date": 20116,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -2388.34
+   },
+   {
+    "date": 20119,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -98030.58
+   },
+   {
+    "date": 20121,
+    "description": "TEST MEDICAL STORE",
+    "amount": -1025.55
+   },
+   {
+    "date": 20122,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -2120.8
+   },
+   {
+    "date": 20125,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -11433.23
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20129,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -6791.06
+   },
+   {
+    "date": 20132,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -1333.43
+   },
+   {
+    "date": 20134,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -118339.52
+   },
+   {
+    "date": 20135,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -11605.33
+   },
+   {
+    "date": 20137,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -24120.64
+   }
+  ]
+ },
+ "ubl.csv": {
+  "id": "pk-ubl",
+  "bank": "UBL",
+  "country": "PK",
+  "product": "current account",
+  "currency": "PKR",
+  "statesCurrency": true,
+  "reference": "UBL Digital statement CSV (Txn Date, Particulars, Ref/Chq #, Withdrawal, Deposit, Balance) with PKR in the amounts",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -99784.98
+   },
+   {
+    "date": 20094,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -22543.63
+   },
+   {
+    "date": 20097,
+    "description": "TEST MEDICAL STORE",
+    "amount": -18166.23
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -21782.59
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20103,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -19896
+   },
+   {
+    "date": 20104,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -15339.66
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -118717.42
+   },
+   {
+    "date": 20108,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -14294.66
+   },
+   {
+    "date": 20110,
+    "description": "TEST MEDICAL STORE",
+    "amount": -15149.84
+   },
+   {
+    "date": 20113,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -6913.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -1860.83
+   },
+   {
+    "date": 20117,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -8632.87
+   },
+   {
+    "date": 20119,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -23108.03
+   },
+   {
+    "date": 20121,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -145356.91
+   },
+   {
+    "date": 20122,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -18702.51
+   },
+   {
+    "date": 20124,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -23692.65
+   },
+   {
+    "date": 20125,
+    "description": "TEST MEDICAL STORE",
+    "amount": -14888
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20130,
+    "description": "TEST MEDICAL STORE",
+    "amount": -19448.84
+   },
+   {
+    "date": 20131,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -17378.09
+   },
+   {
+    "date": 20134,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -170973.01
+   },
+   {
+    "date": 20135,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -24265.81
+   },
+   {
+    "date": 20137,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -3098.92
+   }
+  ]
+ },
+ "alfalah.csv": {
+  "id": "pk-alfalah",
+  "bank": "Bank Alfalah",
+  "country": "PK",
+  "product": "current account",
+  "currency": "PKR",
+  "statesCurrency": false,
+  "reference": "Bank Alfalah statement CSV (Posting Date, Transaction Date, Description, Debit, Credit, Available Balance)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -17669.24
+   },
+   {
+    "date": 20094,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -24303.44
+   },
+   {
+    "date": 20095,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -8084.33
+   },
+   {
+    "date": 20097,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -24480.09
+   },
+   {
+    "date": 20099,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -15670.86
+   },
+   {
+    "date": 20101,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -11888.05
+   },
+   {
+    "date": 20102,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -175178.64
+   },
+   {
+    "date": 20104,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -21454.6
+   },
+   {
+    "date": 20106,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -14551.8
+   },
+   {
+    "date": 20107,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -5825.14
+   },
+   {
+    "date": 20110,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -13707.61
+   },
+   {
+    "date": 20111,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -19130.53
+   },
+   {
+    "date": 20113,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -21389.5
+   },
+   {
+    "date": 20114,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -42949.2
+   },
+   {
+    "date": 20116,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -11942.85
+   },
+   {
+    "date": 20118,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -22278.02
+   },
+   {
+    "date": 20119,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -13533.68
+   },
+   {
+    "date": 20122,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20125,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -16597.65
+   },
+   {
+    "date": 20127,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -5250.25
+   },
+   {
+    "date": 20130,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -14182.13
+   },
+   {
+    "date": 20133,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -6453.21
+   },
+   {
+    "date": 20135,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -19983.85
+   }
+  ]
+ },
+ "commbank.csv": {
+  "id": "au-commbank",
+  "bank": "Commonwealth Bank",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": false,
+  "reference": "CommBank headerless CSV (date, signed amount with a plus sign for credits, description, balance); Firefly III au/commonwealth-bank",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -389.45
+   },
+   {
+    "date": 20095,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -82.07
+   },
+   {
+    "date": 20096,
+    "description": "FICTIONAL BURGERS",
+    "amount": -8.11
+   },
+   {
+    "date": 20098,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -38.17
+   },
+   {
+    "date": 20101,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "FICTIONAL BURGERS",
+    "amount": -90.61
+   },
+   {
+    "date": 20106,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -12.41
+   },
+   {
+    "date": 20107,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -537.83
+   },
+   {
+    "date": 20109,
+    "description": "DEMO PETROL 88",
+    "amount": -59
+   },
+   {
+    "date": 20112,
+    "description": "EXAMPLE CAFE",
+    "amount": -60.75
+   },
+   {
+    "date": 20113,
+    "description": "FICTIONAL BURGERS",
+    "amount": -46.65
+   },
+   {
+    "date": 20115,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -31.91
+   },
+   {
+    "date": 20118,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -65.77
+   },
+   {
+    "date": 20120,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -60.43
+   },
+   {
+    "date": 20121,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -169.53
+   },
+   {
+    "date": 20123,
+    "description": "DEMO PETROL 88",
+    "amount": -78.09
+   },
+   {
+    "date": 20125,
+    "description": "EXAMPLE CAFE",
+    "amount": -12.93
+   },
+   {
+    "date": 20126,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -122.77
+   },
+   {
+    "date": 20129,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -67.74
+   },
+   {
+    "date": 20133,
+    "description": "FICTIONAL BURGERS",
+    "amount": -104.46
+   },
+   {
+    "date": 20134,
+    "description": "EXAMPLE CAFE",
+    "amount": -492.93
+   },
+   {
+    "date": 20136,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -7.54
+   },
+   {
+    "date": 20139,
+    "description": "DEMO PETROL 88",
+    "amount": -109.47
+   }
+  ]
+ },
+ "anz.csv": {
+  "id": "au-anz",
+  "bank": "ANZ",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": false,
+  "reference": "ANZ headerless CSV (date, amount, description); Firefly III au/anz",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE CAFE",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE CAFE",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "FICTIONAL BURGERS",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE CAFE",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "DEMO PETROL 88",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -15.49
+   }
+  ]
+ },
+ "westpac.csv": {
+  "id": "au-westpac",
+  "bank": "Westpac",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": false,
+  "reference": "Westpac CSV (Bank Account, Date, Narrative, Debit Amount, Credit Amount, Balance, Categories, Serial)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO PETROL 88",
+    "amount": -88.35
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE CAFE",
+    "amount": -121.52
+   },
+   {
+    "date": 20095,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -40.42
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -122.4
+   },
+   {
+    "date": 20099,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -78.35
+   },
+   {
+    "date": 20101,
+    "description": "FICTIONAL BURGERS",
+    "amount": -59.44
+   },
+   {
+    "date": 20102,
+    "description": "FICTIONAL BURGERS",
+    "amount": -875.89
+   },
+   {
+    "date": 20104,
+    "description": "EXAMPLE CAFE",
+    "amount": -107.27
+   },
+   {
+    "date": 20106,
+    "description": "DEMO PETROL 88",
+    "amount": -72.76
+   },
+   {
+    "date": 20107,
+    "description": "EXAMPLE CAFE",
+    "amount": -29.13
+   },
+   {
+    "date": 20110,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -68.54
+   },
+   {
+    "date": 20111,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -95.65
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE CAFE",
+    "amount": -106.95
+   },
+   {
+    "date": 20114,
+    "description": "FICTIONAL BURGERS",
+    "amount": -214.75
+   },
+   {
+    "date": 20116,
+    "description": "FICTIONAL BURGERS",
+    "amount": -59.71
+   },
+   {
+    "date": 20118,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -111.39
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE CAFE",
+    "amount": -67.67
+   },
+   {
+    "date": 20122,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -82.99
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE CAFE",
+    "amount": -26.25
+   },
+   {
+    "date": 20130,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -70.91
+   },
+   {
+    "date": 20133,
+    "description": "DEMO PETROL 88",
+    "amount": -32.27
+   },
+   {
+    "date": 20135,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -99.92
+   }
+  ]
+ },
+ "nab.csv": {
+  "id": "au-nab",
+  "bank": "NAB",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": false,
+  "reference": "NAB transaction CSV (Date, Amount, Account Number, blank, Transaction Type, Transaction Details, Balance, Category, Merchant Name) with dates like 02 Jan 25",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE CAFE",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE CAFE",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "FICTIONAL BURGERS",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE CAFE",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "DEMO PETROL 88",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -15.49
+   }
+  ]
+ },
+ "commerzbank-camt053.xml": {
+  "id": "de-commerzbank-camt053",
+  "bank": "Commerzbank",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ISO 20022 camt.053.001.02 as offered by German banks (DFÜ-Abkommen Anlage 3), one Stmt with Ntry elements and RltdPties",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Streamflix Beispiel",
+    "amount": -462.97
+   },
+   {
+    "date": 20094,
+    "description": "Fiktiv Drogerie",
+    "amount": -19.04
+   },
+   {
+    "date": 20095,
+    "description": "Demo Baeckerei",
+    "amount": -109.63
+   },
+   {
+    "date": 20097,
+    "description": "Streamflix Beispiel",
+    "amount": -89.38
+   },
+   {
+    "date": 20098,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "Fiktiv Drogerie",
+    "amount": -91.27
+   },
+   {
+    "date": 20103,
+    "description": "Streamflix Beispiel",
+    "amount": -86.56
+   },
+   {
+    "date": 20104,
+    "description": "Fiktiv Drogerie",
+    "amount": -724.31
+   },
+   {
+    "date": 20105,
+    "description": "Platzhalter Kiosk",
+    "amount": -94.27
+   },
+   {
+    "date": 20106,
+    "description": "Demo Baeckerei",
+    "amount": -70.53
+   },
+   {
+    "date": 20107,
+    "description": "Probe Stadtwerke",
+    "amount": -8.43
+   },
+   {
+    "date": 20110,
+    "description": "Muster Tankstelle",
+    "amount": -55.52
+   },
+   {
+    "date": 20112,
+    "description": "Platzhalter Kiosk",
+    "amount": -96.84
+   },
+   {
+    "date": 20115,
+    "description": "Beispiel Markt GmbH",
+    "amount": -29.15
+   },
+   {
+    "date": 20116,
+    "description": "Beispiel Markt GmbH",
+    "amount": -712.39
+   },
+   {
+    "date": 20119,
+    "description": "Beispiel Markt GmbH",
+    "amount": -91.41
+   },
+   {
+    "date": 20120,
+    "description": "Fiktiv Drogerie",
+    "amount": -88.42
+   },
+   {
+    "date": 20122,
+    "description": "Streamflix Beispiel",
+    "amount": -64.37
+   },
+   {
+    "date": 20123,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20124,
+    "description": "Streamflix Beispiel",
+    "amount": -79.08
+   },
+   {
+    "date": 20127,
+    "description": "Platzhalter Kiosk",
+    "amount": -29.57
+   },
+   {
+    "date": 20130,
+    "description": "Muster Tankstelle",
+    "amount": -267.09
+   },
+   {
+    "date": 20132,
+    "description": "Probe Stadtwerke",
+    "amount": -56.32
+   },
+   {
+    "date": 20133,
+    "description": "Streamflix Beispiel",
+    "amount": -65.09
+   }
+  ]
+ },
+ "societegenerale-camt053.xml": {
+  "id": "fr-societegenerale-camt053",
+  "bank": "Société Générale",
+  "country": "FR",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ISO 20022 camt.053.001.08 with a namespace prefix, status as <Sts><Cd>, card payments described only in AddtlNtryInf",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "EXEMPLE MARCHE",
+    "amount": -720.89
+   },
+   {
+    "date": 20095,
+    "description": "FICTIF STATION",
+    "amount": -82.05
+   },
+   {
+    "date": 20096,
+    "description": "DEMO BOULANGERIE",
+    "amount": -14.91
+   },
+   {
+    "date": 20097,
+    "description": "FICTIF STATION",
+    "amount": -33.3
+   },
+   {
+    "date": 20099,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20102,
+    "description": "TEST PHARMACIE",
+    "amount": -31.19
+   },
+   {
+    "date": 20104,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -113.78
+   },
+   {
+    "date": 20105,
+    "description": "EXEMPLE MARCHE",
+    "amount": -161.45
+   },
+   {
+    "date": 20108,
+    "description": "FICTIF STATION",
+    "amount": -83.31
+   },
+   {
+    "date": 20110,
+    "description": "TEST PHARMACIE",
+    "amount": -83.87
+   },
+   {
+    "date": 20112,
+    "description": "FICTIF STATION",
+    "amount": -96.47
+   },
+   {
+    "date": 20114,
+    "description": "FICTIF STATION",
+    "amount": -77.97
+   },
+   {
+    "date": 20117,
+    "description": "DEMO BOULANGERIE",
+    "amount": -65.15
+   },
+   {
+    "date": 20120,
+    "description": "FICTIF STATION",
+    "amount": -115.84
+   },
+   {
+    "date": 20122,
+    "description": "FICTIF STATION",
+    "amount": -312.01
+   },
+   {
+    "date": 20124,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -58.33
+   },
+   {
+    "date": 20125,
+    "description": "TEST PHARMACIE",
+    "amount": -45.49
+   },
+   {
+    "date": 20126,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -35.29
+   },
+   {
+    "date": 20129,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "FACTICE BRASSERIE",
+    "amount": -109.16
+   },
+   {
+    "date": 20132,
+    "description": "FICTIF STATION",
+    "amount": -31.86
+   },
+   {
+    "date": 20135,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -535.65
+   },
+   {
+    "date": 20138,
+    "description": "FICTIF STATION",
+    "amount": -59.11
+   },
+   {
+    "date": 20140,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -91.7
+   }
+  ]
+ },
+ "ing-nl.sta": {
+  "id": "nl-ing-mt940",
+  "bank": "ING",
+  "country": "NL",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ING Netherlands MT940 (Mijn ING \"MT940 Structured\"): :86: with /TRTP/ /NAME/ /REMI/ keys, lines wrapped at 65 characters",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Fictief Tankstation",
+    "amount": -649.65
+   },
+   {
+    "date": 20094,
+    "description": "Schijn Fietsen",
+    "amount": -119.51
+   },
+   {
+    "date": 20095,
+    "description": "Test Apotheek",
+    "amount": -15.1
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheek",
+    "amount": -53.85
+   },
+   {
+    "date": 20098,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -61.39
+   },
+   {
+    "date": 20102,
+    "description": "Proef Energie BV",
+    "amount": -36.31
+   },
+   {
+    "date": 20105,
+    "description": "Fictief Tankstation",
+    "amount": -51.25
+   },
+   {
+    "date": 20108,
+    "description": "Schijn Fietsen",
+    "amount": -118.96
+   },
+   {
+    "date": 20111,
+    "description": "Fictief Tankstation",
+    "amount": -7.53
+   },
+   {
+    "date": 20113,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -72.41
+   },
+   {
+    "date": 20115,
+    "description": "Test Apotheek",
+    "amount": -92.53
+   },
+   {
+    "date": 20118,
+    "description": "Fictief Tankstation",
+    "amount": -59.67
+   },
+   {
+    "date": 20119,
+    "description": "Proef Energie BV",
+    "amount": -93.8
+   },
+   {
+    "date": 20122,
+    "description": "Schijn Fietsen",
+    "amount": -872.59
+   },
+   {
+    "date": 20123,
+    "description": "Fictief Tankstation",
+    "amount": -22.86
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheek",
+    "amount": -102.28
+   },
+   {
+    "date": 20128,
+    "description": "Fictief Tankstation",
+    "amount": -55.3
+   },
+   {
+    "date": 20130,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "Proef Energie BV",
+    "amount": -47.11
+   },
+   {
+    "date": 20135,
+    "description": "Fictief Tankstation",
+    "amount": -90.84
+   },
+   {
+    "date": 20136,
+    "description": "Fictief Tankstation",
+    "amount": -802.1
+   },
+   {
+    "date": 20138,
+    "description": "Schijn Fietsen",
+    "amount": -68.3
+   },
+   {
+    "date": 20139,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -88.21
+   }
+  ]
+ },
+ "postbank.mt940": {
+  "id": "de-postbank-mt940",
+  "bank": "Postbank",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "German MT940 in a SWIFT {1:}{2:}{4: envelope, :86: with ?00 posting text, ?20-?29 SEPA purpose (EREF+, SVWZ+) and ?32 name",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Demo Baeckerei",
+    "amount": -658.23
+   },
+   {
+    "date": 20096,
+    "description": "Platzhalter Kiosk",
+    "amount": -69
+   },
+   {
+    "date": 20099,
+    "description": "Beispiel Markt GmbH",
+    "amount": -30.97
+   },
+   {
+    "date": 20100,
+    "description": "Platzhalter Kiosk",
+    "amount": -19.77
+   },
+   {
+    "date": 20101,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "Streamflix Beispiel",
+    "amount": -32.44
+   },
+   {
+    "date": 20106,
+    "description": "Fiktiv Drogerie",
+    "amount": -62.57
+   },
+   {
+    "date": 20107,
+    "description": "Streamflix Beispiel",
+    "amount": -294.58
+   },
+   {
+    "date": 20110,
+    "description": "Streamflix Beispiel",
+    "amount": -61.62
+   },
+   {
+    "date": 20111,
+    "description": "Demo Baeckerei",
+    "amount": -70.02
+   },
+   {
+    "date": 20114,
+    "description": "Beispiel Markt GmbH",
+    "amount": -27.82
+   },
+   {
+    "date": 20115,
+    "description": "Muster Tankstelle",
+    "amount": -34
+   },
+   {
+    "date": 20118,
+    "description": "Platzhalter Kiosk",
+    "amount": -103.43
+   },
+   {
+    "date": 20121,
+    "description": "Muster Tankstelle",
+    "amount": -58.74
+   },
+   {
+    "date": 20122,
+    "description": "Platzhalter Kiosk",
+    "amount": -873.42
+   },
+   {
+    "date": 20123,
+    "description": "Muster Tankstelle",
+    "amount": -52.41
+   },
+   {
+    "date": 20125,
+    "description": "Platzhalter Kiosk",
+    "amount": -104.78
+   },
+   {
+    "date": 20127,
+    "description": "Platzhalter Kiosk",
+    "amount": -75.87
+   },
+   {
+    "date": 20128,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20131,
+    "description": "Probe Stadtwerke",
+    "amount": -114.67
+   },
+   {
+    "date": 20134,
+    "description": "Fiktiv Drogerie",
+    "amount": -121.77
+   },
+   {
+    "date": 20136,
+    "description": "Platzhalter Kiosk",
+    "amount": -572.14
+   },
+   {
+    "date": 20139,
+    "description": "Platzhalter Kiosk",
+    "amount": -60
+   },
+   {
+    "date": 20140,
+    "description": "Probe Stadtwerke",
+    "amount": -24.09
+   }
+  ]
+ },
+ "quicken-bank.qif": {
+  "id": "us-quicken-qif",
+  "bank": "Quicken (US bank download)",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "QIF bank account as written by Quicken for US banks: !Type:Bank, dates like 1/ 5'25, T, P, M, N and L lines, ^ separators",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -842.82
+   },
+   {
+    "date": 20095,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -82.06
+   },
+   {
+    "date": 20097,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -83.09
+   },
+   {
+    "date": 20099,
+    "description": "FICTIONAL DINER",
+    "amount": -45.79
+   },
+   {
+    "date": 20100,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -91.29
+   },
+   {
+    "date": 20105,
+    "description": "FICTIONAL DINER",
+    "amount": -98.38
+   },
+   {
+    "date": 20106,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -838.53
+   },
+   {
+    "date": 20107,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -80.49
+   },
+   {
+    "date": 20109,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -62.62
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL DINER",
+    "amount": -41.87
+   },
+   {
+    "date": 20114,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -110.85
+   },
+   {
+    "date": 20115,
+    "description": "MOCK MART 2231",
+    "amount": -13.53
+   },
+   {
+    "date": 20116,
+    "description": "MOCK MART 2231",
+    "amount": -53.25
+   },
+   {
+    "date": 20119,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -103.03
+   },
+   {
+    "date": 20120,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -4.25
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -88.36
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -69.57
+   },
+   {
+    "date": 20126,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -18.35
+   },
+   {
+    "date": 20129,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -45.56
+   },
+   {
+    "date": 20132,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -300.45
+   },
+   {
+    "date": 20135,
+    "description": "MOCK MART 2231",
+    "amount": -49.22
+   },
+   {
+    "date": 20137,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -69.67
+   }
+  ]
+ },
+ "commbank.qif": {
+  "id": "au-commbank-qif",
+  "bank": "Commonwealth Bank",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": false,
+  "reference": "CommBank NetBank QIF export: !Type:Bank, day-first dates (DD/MM/YYYY), T and P lines",
+  "transactions": [
+   {
+    "date": 20094,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -86.91
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -53.69
+   },
+   {
+    "date": 20100,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -73.87
+   },
+   {
+    "date": 20101,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -103.68
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20105,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -86.8
+   },
+   {
+    "date": 20108,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -102.6
+   },
+   {
+    "date": 20109,
+    "description": "DEMO PETROL 88",
+    "amount": -439.78
+   },
+   {
+    "date": 20112,
+    "description": "DEMO PETROL 88",
+    "amount": -16.12
+   },
+   {
+    "date": 20114,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -60.8
+   },
+   {
+    "date": 20116,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -52.19
+   },
+   {
+    "date": 20119,
+    "description": "DEMO PETROL 88",
+    "amount": -109.43
+   },
+   {
+    "date": 20122,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -57.74
+   },
+   {
+    "date": 20123,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -14.96
+   },
+   {
+    "date": 20125,
+    "description": "DEMO PETROL 88",
+    "amount": -160.4
+   },
+   {
+    "date": 20128,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -20.86
+   },
+   {
+    "date": 20130,
+    "description": "FICTIONAL BURGERS",
+    "amount": -25.25
+   },
+   {
+    "date": 20133,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -25.11
+   },
+   {
+    "date": 20136,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20137,
+    "description": "FICTIONAL BURGERS",
+    "amount": -61.99
+   },
+   {
+    "date": 20138,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -6.3
+   },
+   {
+    "date": 20140,
+    "description": "DEMO PETROL 88",
+    "amount": -650.06
+   },
+   {
+    "date": 20141,
+    "description": "EXAMPLE CAFE",
+    "amount": -36.89
+   },
+   {
+    "date": 20142,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -83.9
+   }
+  ]
+ },
+ "halifax-card.qif": {
+  "id": "uk-halifax-card-qif",
+  "bank": "Halifax credit card",
+  "country": "UK",
+  "product": "credit card",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "QIF credit card account (!Account header then !Type:CCard), day-first dates, charges negative",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -782.62
+   },
+   {
+    "date": 20093,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -109.95
+   },
+   {
+    "date": 20096,
+    "description": "SAMPLE STORES 3241",
+    "amount": -36.08
+   },
+   {
+    "date": 20099,
+    "description": "SAMPLE STORES 3241",
+    "amount": -17.18
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -113.43
+   },
+   {
+    "date": 20107,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -62.37
+   },
+   {
+    "date": 20109,
+    "description": "SAMPLE STORES 3241",
+    "amount": -413.94
+   },
+   {
+    "date": 20111,
+    "description": "PLACEHOLDER PUB",
+    "amount": -86.19
+   },
+   {
+    "date": 20113,
+    "description": "MOCK CHEMIST",
+    "amount": -59.24
+   },
+   {
+    "date": 20115,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -83.46
+   },
+   {
+    "date": 20117,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -78.33
+   },
+   {
+    "date": 20119,
+    "description": "PLACEHOLDER PUB",
+    "amount": -76.42
+   },
+   {
+    "date": 20122,
+    "description": "PLACEHOLDER PUB",
+    "amount": -56.21
+   },
+   {
+    "date": 20123,
+    "description": "MOCK CHEMIST",
+    "amount": -239.68
+   },
+   {
+    "date": 20124,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -110.41
+   },
+   {
+    "date": 20127,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -30.75
+   },
+   {
+    "date": 20130,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -54.43
+   },
+   {
+    "date": 20131,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20134,
+    "description": "SAMPLE STORES 3241",
+    "amount": -13.42
+   },
+   {
+    "date": 20137,
+    "description": "PLACEHOLDER PUB",
+    "amount": -101.49
+   },
+   {
+    "date": 20138,
+    "description": "SAMPLE STORES 3241",
+    "amount": -39.94
+   },
+   {
+    "date": 20141,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -99.2
+   },
+   {
+    "date": 20142,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -26.35
+   }
+  ]
+ },
+ "heldout/pnc.csv": {
+  "id": "us-pnc",
+  "bank": "PNC",
+  "country": "US",
+  "product": "current account",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "PNC Online Banking CSV (Date, Description, Withdrawals, Deposits, Balance) with dollar signs",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "MOCK MART 2231",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "MOCK MART 2231",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "FICTIONAL DINER",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "MOCK MART 2231",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "MOCK MART 2231",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "MOCK MART 2231",
+    "amount": -15.49
+   }
+  ]
+ },
+ "heldout/ally.csv": {
+  "id": "us-ally",
+  "bank": "Ally Bank",
+  "country": "US",
+  "product": "savings",
+  "currency": "USD",
+  "statesCurrency": false,
+  "reference": "Ally Bank CSV (Date, Time, Amount, Type, Description) with ISO dates and spaces after commas",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -828.57
+   },
+   {
+    "date": 20093,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -85.46
+   },
+   {
+    "date": 20096,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -74.61
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -10.65
+   },
+   {
+    "date": 20100,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -71.32
+   },
+   {
+    "date": 20102,
+    "description": "MOCK MART 2231",
+    "amount": -10.35
+   },
+   {
+    "date": 20103,
+    "description": "MOCK MART 2231",
+    "amount": -589.9
+   },
+   {
+    "date": 20106,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -84.31
+   },
+   {
+    "date": 20109,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -59.28
+   },
+   {
+    "date": 20110,
+    "description": "EXAMPLE COFFEE CO",
+    "amount": -74.11
+   },
+   {
+    "date": 20111,
+    "description": "FICTIONAL DINER",
+    "amount": -18.71
+   },
+   {
+    "date": 20112,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -114.34
+   },
+   {
+    "date": 20114,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -113.5
+   },
+   {
+    "date": 20117,
+    "description": "DEMO FUEL STATION 77",
+    "amount": -93.42
+   },
+   {
+    "date": 20119,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -25.45
+   },
+   {
+    "date": 20121,
+    "description": "STREAMFLIX.EXAMPLE",
+    "amount": -94.25
+   },
+   {
+    "date": 20122,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -47.06
+   },
+   {
+    "date": 20124,
+    "description": "PAYROLL EXAMPLE CORP",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "SAMPLE GROCER 0412",
+    "amount": -14.66
+   },
+   {
+    "date": 20127,
+    "description": "FICTIONAL DINER",
+    "amount": -109.21
+   },
+   {
+    "date": 20128,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -278.95
+   },
+   {
+    "date": 20129,
+    "description": "PLACEHOLDER PHARMACY",
+    "amount": -61.29
+   },
+   {
+    "date": 20131,
+    "description": "TESTVILLE WATER DEPT",
+    "amount": -111.79
+   }
+  ]
+ },
+ "heldout/tsb.csv": {
+  "id": "uk-tsb",
+  "bank": "TSB",
+  "country": "UK",
+  "product": "current account",
+  "currency": "GBP",
+  "statesCurrency": false,
+  "reference": "TSB CSV (Transaction date, Transaction type, Sort code, Account number, Transaction description, Debit amount, Credit amount, Balance)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "PLACEHOLDER PUB",
+    "amount": -498.92
+   },
+   {
+    "date": 20094,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -112.72
+   },
+   {
+    "date": 20097,
+    "description": "MOCK CHEMIST",
+    "amount": -90.83
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -108.91
+   },
+   {
+    "date": 20102,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "TESTSHIRE COUNCIL TAX",
+    "amount": -99.48
+   },
+   {
+    "date": 20104,
+    "description": "PLACEHOLDER PUB",
+    "amount": -76.7
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -593.59
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLE STORES 3241",
+    "amount": -71.47
+   },
+   {
+    "date": 20110,
+    "description": "MOCK CHEMIST",
+    "amount": -75.75
+   },
+   {
+    "date": 20113,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -34.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -9.3
+   },
+   {
+    "date": 20117,
+    "description": "SAMPLE STORES 3241",
+    "amount": -43.16
+   },
+   {
+    "date": 20119,
+    "description": "FICTIONAL GARAGE",
+    "amount": -115.54
+   },
+   {
+    "date": 20121,
+    "description": "SAMPLE STORES 3241",
+    "amount": -726.78
+   },
+   {
+    "date": 20122,
+    "description": "EXAMPLE COFFEE LTD",
+    "amount": -93.51
+   },
+   {
+    "date": 20124,
+    "description": "SAMPLE STORES 3241",
+    "amount": -118.46
+   },
+   {
+    "date": 20125,
+    "description": "MOCK CHEMIST",
+    "amount": -74.44
+   },
+   {
+    "date": 20128,
+    "description": "EXAMPLE EMPLOYER LTD SALARY",
+    "amount": 2875.4
+   },
+   {
+    "date": 20130,
+    "description": "MOCK CHEMIST",
+    "amount": -97.24
+   },
+   {
+    "date": 20131,
+    "description": "DEMO TRAVEL CHARGE",
+    "amount": -86.89
+   },
+   {
+    "date": 20134,
+    "description": "PLACEHOLDER PUB",
+    "amount": -854.87
+   },
+   {
+    "date": 20135,
+    "description": "PLACEHOLDER PUB",
+    "amount": -121.33
+   },
+   {
+    "date": 20137,
+    "description": "PLACEHOLDER PUB",
+    "amount": -15.49
+   }
+  ]
+ },
+ "heldout/ing-de.csv": {
+  "id": "de-ingde",
+  "bank": "ING Deutschland",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "ING Deutschland Umsatzanzeige CSV: key-value preamble, then Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "Demo Baeckerei",
+    "amount": -895.07
+   },
+   {
+    "date": 20093,
+    "description": "Test Apotheke",
+    "amount": -91.98
+   },
+   {
+    "date": 20096,
+    "description": "Fiktiv Drogerie",
+    "amount": -23.97
+   },
+   {
+    "date": 20099,
+    "description": "Fiktiv Drogerie",
+    "amount": -91.96
+   },
+   {
+    "date": 20101,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20103,
+    "description": "Platzhalter Kiosk",
+    "amount": -8.64
+   },
+   {
+    "date": 20104,
+    "description": "Probe Stadtwerke",
+    "amount": -98.98
+   },
+   {
+    "date": 20105,
+    "description": "Test Apotheke",
+    "amount": -148.27
+   },
+   {
+    "date": 20107,
+    "description": "Probe Stadtwerke",
+    "amount": -62.73
+   },
+   {
+    "date": 20108,
+    "description": "Probe Stadtwerke",
+    "amount": -20.33
+   },
+   {
+    "date": 20110,
+    "description": "Demo Baeckerei",
+    "amount": -19.03
+   },
+   {
+    "date": 20112,
+    "description": "Streamflix Beispiel",
+    "amount": -107.26
+   },
+   {
+    "date": 20115,
+    "description": "Test Apotheke",
+    "amount": -113.68
+   },
+   {
+    "date": 20116,
+    "description": "Platzhalter Kiosk",
+    "amount": -108.79
+   },
+   {
+    "date": 20119,
+    "description": "Demo Baeckerei",
+    "amount": -230.14
+   },
+   {
+    "date": 20122,
+    "description": "Demo Baeckerei",
+    "amount": -26.82
+   },
+   {
+    "date": 20125,
+    "description": "Demo Baeckerei",
+    "amount": -110.43
+   },
+   {
+    "date": 20127,
+    "description": "Test Apotheke",
+    "amount": -88.82
+   },
+   {
+    "date": 20128,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20129,
+    "description": "Muster Tankstelle",
+    "amount": -115.73
+   },
+   {
+    "date": 20132,
+    "description": "Streamflix Beispiel",
+    "amount": -34.18
+   },
+   {
+    "date": 20133,
+    "description": "Demo Baeckerei",
+    "amount": -792.83
+   },
+   {
+    "date": 20135,
+    "description": "Probe Stadtwerke",
+    "amount": -94.3
+   },
+   {
+    "date": 20138,
+    "description": "Muster Tankstelle",
+    "amount": -8.36
+   }
+  ]
+ },
+ "heldout/comdirect.csv": {
+  "id": "de-comdirect",
+  "bank": "comdirect",
+  "country": "DE",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "comdirect Girokonto CSV: title rows, Buchungstag;Wertstellung (Valuta);Vorgang;Buchungstext;Umsatz in EUR; with a trailing semicolon and an \"Alter Kontostand\" footer",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "Muster Tankstelle",
+    "amount": -649.65
+   },
+   {
+    "date": 20094,
+    "description": "Platzhalter Kiosk",
+    "amount": -119.51
+   },
+   {
+    "date": 20095,
+    "description": "Test Apotheke",
+    "amount": -15.1
+   },
+   {
+    "date": 20097,
+    "description": "Test Apotheke",
+    "amount": -53.85
+   },
+   {
+    "date": 20098,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20100,
+    "description": "Beispiel Markt GmbH",
+    "amount": -61.39
+   },
+   {
+    "date": 20102,
+    "description": "Probe Stadtwerke",
+    "amount": -36.31
+   },
+   {
+    "date": 20105,
+    "description": "Muster Tankstelle",
+    "amount": -51.25
+   },
+   {
+    "date": 20108,
+    "description": "Platzhalter Kiosk",
+    "amount": -118.96
+   },
+   {
+    "date": 20111,
+    "description": "Muster Tankstelle",
+    "amount": -7.53
+   },
+   {
+    "date": 20113,
+    "description": "Beispiel Markt GmbH",
+    "amount": -72.41
+   },
+   {
+    "date": 20115,
+    "description": "Test Apotheke",
+    "amount": -92.53
+   },
+   {
+    "date": 20118,
+    "description": "Muster Tankstelle",
+    "amount": -59.67
+   },
+   {
+    "date": 20119,
+    "description": "Probe Stadtwerke",
+    "amount": -93.8
+   },
+   {
+    "date": 20122,
+    "description": "Platzhalter Kiosk",
+    "amount": -872.59
+   },
+   {
+    "date": 20123,
+    "description": "Muster Tankstelle",
+    "amount": -22.86
+   },
+   {
+    "date": 20125,
+    "description": "Test Apotheke",
+    "amount": -102.28
+   },
+   {
+    "date": 20128,
+    "description": "Muster Tankstelle",
+    "amount": -55.3
+   },
+   {
+    "date": 20130,
+    "description": "Beispiel Arbeitgeber AG Gehalt",
+    "amount": 2875.4
+   },
+   {
+    "date": 20132,
+    "description": "Probe Stadtwerke",
+    "amount": -47.11
+   },
+   {
+    "date": 20135,
+    "description": "Muster Tankstelle",
+    "amount": -90.84
+   },
+   {
+    "date": 20136,
+    "description": "Muster Tankstelle",
+    "amount": -802.1
+   },
+   {
+    "date": 20138,
+    "description": "Platzhalter Kiosk",
+    "amount": -68.3
+   },
+   {
+    "date": 20139,
+    "description": "Beispiel Markt GmbH",
+    "amount": -88.21
+   }
+  ]
+ },
+ "heldout/creditagricole.csv": {
+  "id": "fr-creditagricole",
+  "bank": "Crédit Agricole",
+  "country": "FR",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": true,
+  "reference": "Crédit Agricole CSV export: account preamble, then Date;Libellé;Débit euros;Crédit euros;",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "DEMO BOULANGERIE",
+    "amount": -658.23
+   },
+   {
+    "date": 20096,
+    "description": "FACTICE BRASSERIE",
+    "amount": -69
+   },
+   {
+    "date": 20099,
+    "description": "EXEMPLE MARCHE",
+    "amount": -30.97
+   },
+   {
+    "date": 20100,
+    "description": "FACTICE BRASSERIE",
+    "amount": -19.77
+   },
+   {
+    "date": 20101,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20104,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -32.44
+   },
+   {
+    "date": 20106,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -62.57
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -294.58
+   },
+   {
+    "date": 20110,
+    "description": "STREAMFLIX EXEMPLE",
+    "amount": -61.62
+   },
+   {
+    "date": 20111,
+    "description": "DEMO BOULANGERIE",
+    "amount": -70.02
+   },
+   {
+    "date": 20114,
+    "description": "EXEMPLE MARCHE",
+    "amount": -27.82
+   },
+   {
+    "date": 20115,
+    "description": "FICTIF STATION",
+    "amount": -34
+   },
+   {
+    "date": 20118,
+    "description": "FACTICE BRASSERIE",
+    "amount": -103.43
+   },
+   {
+    "date": 20121,
+    "description": "FICTIF STATION",
+    "amount": -58.74
+   },
+   {
+    "date": 20122,
+    "description": "FACTICE BRASSERIE",
+    "amount": -873.42
+   },
+   {
+    "date": 20123,
+    "description": "FICTIF STATION",
+    "amount": -52.41
+   },
+   {
+    "date": 20125,
+    "description": "FACTICE BRASSERIE",
+    "amount": -104.78
+   },
+   {
+    "date": 20127,
+    "description": "FACTICE BRASSERIE",
+    "amount": -75.87
+   },
+   {
+    "date": 20128,
+    "description": "EXEMPLE EMPLOYEUR SALAIRE",
+    "amount": 2875.4
+   },
+   {
+    "date": 20131,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -114.67
+   },
+   {
+    "date": 20134,
+    "description": "MODELE LIBRAIRIE",
+    "amount": -121.77
+   },
+   {
+    "date": 20136,
+    "description": "FACTICE BRASSERIE",
+    "amount": -572.14
+   },
+   {
+    "date": 20139,
+    "description": "FACTICE BRASSERIE",
+    "amount": -60
+   },
+   {
+    "date": 20140,
+    "description": "ESSAI ELECTRICITE",
+    "amount": -24.09
+   }
+  ]
+ },
+ "heldout/bunq.csv": {
+  "id": "nl-bunq",
+  "bank": "bunq",
+  "country": "NL",
+  "product": "current account",
+  "currency": "EUR",
+  "statesCurrency": false,
+  "reference": "bunq CSV (\"Date\";\"Interest Date\";\"Amount\";\"Account\";\"Counterparty\";\"Name\";\"Description\") with decimal commas",
+  "transactions": [
+   {
+    "date": 20092,
+    "description": "Demo Koffiebar",
+    "amount": -828.57
+   },
+   {
+    "date": 20093,
+    "description": "Proef Energie BV",
+    "amount": -85.46
+   },
+   {
+    "date": 20096,
+    "description": "Test Apotheek",
+    "amount": -74.61
+   },
+   {
+    "date": 20098,
+    "description": "Streamflix Voorbeeld",
+    "amount": -10.65
+   },
+   {
+    "date": 20100,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20101,
+    "description": "Demo Koffiebar",
+    "amount": -71.32
+   },
+   {
+    "date": 20102,
+    "description": "Monster Bakkerij",
+    "amount": -10.35
+   },
+   {
+    "date": 20103,
+    "description": "Monster Bakkerij",
+    "amount": -589.9
+   },
+   {
+    "date": 20106,
+    "description": "Streamflix Voorbeeld",
+    "amount": -84.31
+   },
+   {
+    "date": 20109,
+    "description": "Fictief Tankstation",
+    "amount": -59.28
+   },
+   {
+    "date": 20110,
+    "description": "Demo Koffiebar",
+    "amount": -74.11
+   },
+   {
+    "date": 20111,
+    "description": "Schijn Fietsen",
+    "amount": -18.71
+   },
+   {
+    "date": 20112,
+    "description": "Test Apotheek",
+    "amount": -114.34
+   },
+   {
+    "date": 20114,
+    "description": "Test Apotheek",
+    "amount": -113.5
+   },
+   {
+    "date": 20117,
+    "description": "Fictief Tankstation",
+    "amount": -93.42
+   },
+   {
+    "date": 20119,
+    "description": "Streamflix Voorbeeld",
+    "amount": -25.45
+   },
+   {
+    "date": 20121,
+    "description": "Streamflix Voorbeeld",
+    "amount": -94.25
+   },
+   {
+    "date": 20122,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -47.06
+   },
+   {
+    "date": 20124,
+    "description": "Voorbeeld Werkgever BV Salaris",
+    "amount": 2875.4
+   },
+   {
+    "date": 20125,
+    "description": "Voorbeeld Supermarkt 1021",
+    "amount": -14.66
+   },
+   {
+    "date": 20127,
+    "description": "Schijn Fietsen",
+    "amount": -109.21
+   },
+   {
+    "date": 20128,
+    "description": "Proef Energie BV",
+    "amount": -278.95
+   },
+   {
+    "date": 20129,
+    "description": "Test Apotheek",
+    "amount": -61.29
+   },
+   {
+    "date": 20131,
+    "description": "Proef Energie BV",
+    "amount": -111.79
+   }
+  ]
+ },
+ "heldout/idfcfirst.csv": {
+  "id": "in-idfcfirst",
+  "bank": "IDFC FIRST Bank",
+  "country": "IN",
+  "product": "savings",
+  "currency": "INR",
+  "statesCurrency": false,
+  "reference": "IDFC FIRST account statement CSV (Transaction Date, Value Date, Particulars, Cheque No., Debit, Credit, Balance) with 05-Jan-2025 dates and lakh grouping",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -38978.95
+   },
+   {
+    "date": 20094,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -7170.8
+   },
+   {
+    "date": 20095,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -905.88
+   },
+   {
+    "date": 20097,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -3230.97
+   },
+   {
+    "date": 20098,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20100,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -3683.41
+   },
+   {
+    "date": 20102,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -2178.49
+   },
+   {
+    "date": 20105,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -3074.72
+   },
+   {
+    "date": 20108,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -7137.41
+   },
+   {
+    "date": 20111,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -452.04
+   },
+   {
+    "date": 20113,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -4344.58
+   },
+   {
+    "date": 20115,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -5551.93
+   },
+   {
+    "date": 20118,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -3580.05
+   },
+   {
+    "date": 20119,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -5627.89
+   },
+   {
+    "date": 20122,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -52355.69
+   },
+   {
+    "date": 20123,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -1371.61
+   },
+   {
+    "date": 20125,
+    "description": "NEFT-TEST PHARMA",
+    "amount": -6136.72
+   },
+   {
+    "date": 20128,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -3317.89
+   },
+   {
+    "date": 20130,
+    "description": "NEFT-EXAMPLE EMPLOYER PVT SALARY",
+    "amount": 172524
+   },
+   {
+    "date": 20132,
+    "description": "BILLPAY MOCK ELECTRICITY",
+    "amount": -2826.6
+   },
+   {
+    "date": 20135,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -5450.44
+   },
+   {
+    "date": 20136,
+    "description": "POS FICTIONAL FUELS",
+    "amount": -48125.94
+   },
+   {
+    "date": 20138,
+    "description": "ATW-EXAMPLE ATM",
+    "amount": -4097.85
+   },
+   {
+    "date": 20139,
+    "description": "UPI/SAMPLEMART/412300",
+    "amount": -5292.39
+   }
+  ]
+ },
+ "heldout/mcb.csv": {
+  "id": "pk-mcb",
+  "bank": "MCB Bank",
+  "country": "PK",
+  "product": "current account",
+  "currency": "PKR",
+  "statesCurrency": false,
+  "reference": "MCB Internet Banking statement CSV with a title block, then Date, Description, Debit, Credit, Balance and dates like 05-Jan-25",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -99784.98
+   },
+   {
+    "date": 20094,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -22543.63
+   },
+   {
+    "date": 20097,
+    "description": "TEST MEDICAL STORE",
+    "amount": -18166.23
+   },
+   {
+    "date": 20100,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -21782.59
+   },
+   {
+    "date": 20102,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20103,
+    "description": "MOCK ELECTRIC SUPPLY",
+    "amount": -19896
+   },
+   {
+    "date": 20104,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -15339.66
+   },
+   {
+    "date": 20107,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -118717.42
+   },
+   {
+    "date": 20108,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -14294.66
+   },
+   {
+    "date": 20110,
+    "description": "TEST MEDICAL STORE",
+    "amount": -15149.84
+   },
+   {
+    "date": 20113,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -6913.57
+   },
+   {
+    "date": 20116,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -1860.83
+   },
+   {
+    "date": 20117,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -8632.87
+   },
+   {
+    "date": 20119,
+    "description": "ATM CASH PLACEHOLDER",
+    "amount": -23108.03
+   },
+   {
+    "date": 20121,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -145356.91
+   },
+   {
+    "date": 20122,
+    "description": "POS DEMO SUPERSTORE",
+    "amount": -18702.51
+   },
+   {
+    "date": 20124,
+    "description": "IBFT TO SAMPLE TRADERS",
+    "amount": -23692.65
+   },
+   {
+    "date": 20125,
+    "description": "TEST MEDICAL STORE",
+    "amount": -14888
+   },
+   {
+    "date": 20128,
+    "description": "SALARY EXAMPLE PVT LTD",
+    "amount": 575080
+   },
+   {
+    "date": 20130,
+    "description": "TEST MEDICAL STORE",
+    "amount": -19448.84
+   },
+   {
+    "date": 20131,
+    "description": "FICTIONAL PETROLEUM",
+    "amount": -17378.09
+   },
+   {
+    "date": 20134,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -170973.01
+   },
+   {
+    "date": 20135,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -24265.81
+   },
+   {
+    "date": 20137,
+    "description": "BILL PAY EXAMPLE GAS",
+    "amount": -3098.92
+   }
+  ]
+ },
+ "heldout/up.csv": {
+  "id": "au-up",
+  "bank": "Up",
+  "country": "AU",
+  "product": "current account",
+  "currency": "AUD",
+  "statesCurrency": true,
+  "reference": "Up Bank CSV (Time, BSB / Account Number, Transaction Type, Payee, Description, Category, Tags, Subtotal (AUD), Currency, Subtotal (Transaction Currency), Round Up (AUD), Total (AUD), Payment Method, Settled Date)",
+  "transactions": [
+   {
+    "date": 20093,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -118.56
+   },
+   {
+    "date": 20096,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -112.67
+   },
+   {
+    "date": 20098,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -66.25
+   },
+   {
+    "date": 20099,
+    "description": "EXAMPLE CAFE",
+    "amount": -25.66
+   },
+   {
+    "date": 20101,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20102,
+    "description": "EXAMPLE CAFE",
+    "amount": -95.67
+   },
+   {
+    "date": 20104,
+    "description": "DEMO PETROL 88",
+    "amount": -10.51
+   },
+   {
+    "date": 20107,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -37.71
+   },
+   {
+    "date": 20108,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -112.83
+   },
+   {
+    "date": 20111,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -67.64
+   },
+   {
+    "date": 20114,
+    "description": "SAMPLEWORTHS 1234 SYDNEY",
+    "amount": -43.09
+   },
+   {
+    "date": 20116,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -58.2
+   },
+   {
+    "date": 20119,
+    "description": "EXAMPLE CAFE",
+    "amount": -65.45
+   },
+   {
+    "date": 20122,
+    "description": "DEMO PETROL 88",
+    "amount": -91.4
+   },
+   {
+    "date": 20123,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -550.42
+   },
+   {
+    "date": 20126,
+    "description": "STREAMFLIX EXAMPLE",
+    "amount": -33.56
+   },
+   {
+    "date": 20127,
+    "description": "EXAMPLE CAFE",
+    "amount": -48.5
+   },
+   {
+    "date": 20130,
+    "description": "FICTIONAL BURGERS",
+    "amount": -104.86
+   },
+   {
+    "date": 20132,
+    "description": "SALARY EXAMPLE PTY LTD",
+    "amount": 2875.4
+   },
+   {
+    "date": 20133,
+    "description": "MOCK CHEMIST WAREHOUSE",
+    "amount": -101.62
+   },
+   {
+    "date": 20135,
+    "description": "TEST ENERGY AUSTRALIA",
+    "amount": -88.76
+   },
+   {
+    "date": 20136,
+    "description": "DEMO PETROL 88",
+    "amount": -113.99
+   },
+   {
+    "date": 20139,
+    "description": "PLACEHOLDER BOTTLESHOP",
+    "amount": -84.22
+   },
+   {
+    "date": 20141,
+    "description": "EXAMPLE CAFE",
+    "amount": -94.85
+   }
+  ]
+ }
+}

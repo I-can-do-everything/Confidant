@@ -671,7 +671,7 @@ function Onboarding({
           Start with a statement export
         </h1>
         <p className="mt-3 max-w-2xl text-ink-2">
-          Download a CSV, OFX or QFX file from your online banking and drop it below. Confidant reads it in this browser, shows you a preview of the columns it detected, and only saves the transactions once you confirm. You can add more accounts afterwards.
+          Download a CSV file from your online banking, or an OFX, QFX, CAMT.053, MT940 or QIF file if that is what your bank offers, and drop it below. Confidant reads it in this browser, shows you a preview of the columns it detected, and only saves the transactions once you confirm. You can add more accounts afterwards.
         </p>
         <div className="mt-6 space-y-3">
           <DropZone onFiles={onFiles} reading={reading} />
@@ -691,7 +691,7 @@ function Onboarding({
           Where to find your export
         </h2>
         <p>
-          In your bank's website or app, look for an option called Download, Export or Statements. Choose CSV, which is sometimes labelled Excel or spreadsheet, or OFX and QFX, which may be called Quicken or Money. Card providers usually offer the same.
+          In your bank's website or app, look for an option called Download, Export or Statements. Choose CSV, which is sometimes labelled Excel or spreadsheet, or OFX, QFX and QIF, which may be called Quicken or Money. European banks often also offer CAMT.053 (XML) and MT940. Card providers usually offer the same.
         </p>
         <p>
           Twelve months of history gives the best results, because subscriptions and unusual charges are found by comparing each month with the ones before it.

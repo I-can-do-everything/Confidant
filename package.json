@@ -14,7 +14,8 @@
     "eval": "tsx scripts/eval/run.ts",
     "eval:fetch": "tsx scripts/eval/fetch.ts",
     "eval:corpus": "tsx scripts/eval/build-corpus.ts",
-    "eval:detect": "tsx scripts/eval/detection/run.ts"
+    "eval:detect": "tsx scripts/eval/detection/run.ts",
+    "eval:import": "tsx scripts/eval/import/run.ts"
   },
   "keywords": [
     "personal-finance",
