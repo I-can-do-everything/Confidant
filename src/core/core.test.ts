@@ -130,7 +130,10 @@ describe('categorizer', () => {
   });
   it('ships a measured accuracy well above chance (npm run eval)', () => {
     expect(evaluation.testRows).toBeGreaterThan(200);
-    expect(evaluation.unseen.accuracy).toBeGreaterThan(evaluation.unseen.baseline); // 20 classes: chance is ~5%
+    expect(evaluation.unseen.accuracy).toBeGreaterThan(evaluation.unseen.baseline);
+    // The honest floor is not 5% (guessing) but always answering the most common category.
+    expect(evaluation.unseen.accuracy).toBeGreaterThan(evaluation.majority * 2);
+    expect(evaluation.bankFormat.accuracy).toBeLessThan(evaluation.unseen.accuracy);
     expect(evaluation.unseen.ci[0]).toBeLessThan(evaluation.unseen.accuracy);
   });
   it('gives calibrated confidences between 0 and 1 that keep their order', () => {

@@ -45,7 +45,19 @@ export function reliabilityTable(base: Report, model: Report): string {
   return out.join('\n');
 }
 
-export function fullReport(test: { strict: { baseline: Report; model: Report }; lists: { baseline: Report; model: Report } }, cvTable: string): string {
+/** Accuracy by data source: the sources differ a lot in how hard their lines are. */
+export function sourceTable(rows: [string, Report][]): string {
+  const sources = [...new Set(rows.flatMap(([, r]) => Object.keys(r.bySource)))].sort();
+  const out = [`| Source | Rows | ${rows.map(([n]) => n).join(' | ')} |`, `|---|---:|${rows.map(() => '---:').join('|')}|`];
+  for (const s of sources) out.push(`| ${s} | ${rows[0][1].bySource[s]?.n ?? 0} | ${rows.map(([, r]) => (r.bySource[s] ? p1(r.bySource[s].accuracy) : 'n/a')).join(' | ')} |`);
+  return out.join('\n');
+}
+
+export function fullReport(
+  test: { strict: { baseline: Report; model: Report }; lists: { baseline: Report; model: Report } },
+  cvTable: string,
+  majority: { category: string; accuracy: number },
+): string {
   return [
     '# Evaluation tables',
     '',
@@ -58,6 +70,14 @@ export function fullReport(test: { strict: { baseline: Report; model: Report }; 
     '## Held-out test, strict (every test merchant unseen in training)',
     '',
     headline([['Baseline (v1)', test.strict.baseline], ['Model (v2)', test.strict.model]]),
+    '',
+    `For scale: guessing scores 5% (20 categories), and always answering ${name(majority.category)}, the most common development category, scores ${p1(majority.accuracy)} on these rows.`,
+    '',
+    '### Per source',
+    '',
+    'ZeraBooks lines are printed the way bank statements print them; AlwaysAditya lines are short narrations, many of which contain the category word itself (SALARY CREDIT, GROCERY BILL).',
+    '',
+    sourceTable([['Baseline (v1)', test.strict.baseline], ['Model (v2)', test.strict.model], ['Model, lists whole', test.lists.model]]),
     '',
     '### Per category',
     '',

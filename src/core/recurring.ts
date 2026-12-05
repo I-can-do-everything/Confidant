@@ -20,6 +20,11 @@
  *    (heating, electricity) are accepted when each bill is close to the last.
  *  - A price rise is measured between the last two runs of identical amounts,
  *    so an introductory price before them does not hide it.
+ *  - Two charges must have the same amount, and a series of three whose amounts
+ *    vary is accepted only for bills (utilities, rent, insurance, fees, taxes,
+ *    income). Weekly charges may stray at most 25% from the typical amount.
+ *    These rules came from the app's own sample data (seeds 1 to 30), where
+ *    random purchases at a cinema or a hardware shop happened to fit a schedule.
  */
 import type { Txn } from './types';
 import { median, minMax } from './types';
@@ -71,6 +76,9 @@ interface Fit {
   /** Events used for timing (stray extras removed). */
   kept: Txn[];
 }
+
+/** Categories whose recurring charges are bills that may vary in amount from one to the next. */
+const BILLS = new Set(['utilities', 'housing', 'insurance', 'income', 'fees', 'taxes']);
 
 const same = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.01, 0.005 * Math.max(a, b));
 
@@ -171,7 +179,7 @@ function series(events: Txn[], all: Txn[], key: string, today: number): Recurrin
   const variable = spread > 0.02 || maxDev > 0.1;
   if (c.id === 'weekly') {
     // Weekly bills (a meal kit, a newspaper) cost the same each week; a weekly shop does not.
-    if (spread > 0.1 || maxDev > 0.5) return null;
+    if (spread > 0.1 || maxDev > 0.25) return null;
   } else if (spread > 0.25) {
     // Seasonal bills (heating, electricity) drift slowly: each bill is close to the one before even
     // though the year's range is wide. Purchases that merely vary jump around instead, so their
@@ -183,8 +191,11 @@ function series(events: Txn[], all: Txn[], key: string, today: number): Recurrin
     const seasonal = c.days >= 28 && c.days <= 100 && reg >= 0.85 && amounts.length >= 6 && step <= 0.35 && step <= 0.8 * logSpread;
     if (!seasonal) return null;
   }
-  // a cadence inferred from only two charges needs identical amounts to be believable
-  if (kept.length < 3 && variable) return null;
+  // A cadence inferred from only two charges needs the same amount both times to be believable.
+  if (kept.length < 3 && !same(amounts[0], amounts[1])) return null;
+  // Three charges of varying size at a shop, a cinema or a pharmacy line up with some schedule
+  // by chance quite often. With so few charges, a varying amount is believed only for bills.
+  if (kept.length < 4 && variable && !BILLS.has(mode(kept.map((t) => t.category)))) return null;
 
   const last = kept[kept.length - 1];
   const since = today - last.date;

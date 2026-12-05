@@ -6,11 +6,13 @@ The first part describes how Confidant's categorizer was measured on public, lab
 
 ## Summary
 
-On 259 held-out bank lines from 111 merchants that never appeared in training, the new model picks the right one of Confidant's 20 categories 73.0% of the time, against 46.7% for version 1.0 on the same rows. Macro-F1, which counts every category equally, rose from 0.336 to 0.571. When the built-in merchant lists are left whole, as they are in the app, accuracy is 88.8% against 76.4% before. The test set is small, so the 95% intervals are wide (shown in the tables below), but in both protocols the lower end of the new model's interval is above the baseline's own score.
+On 259 held-out bank lines and short narrations from 111 merchants that never appeared in training, the new model picks the right one of Confidant's 20 categories 73.0% of the time, against 46.7% for version 1.0 on the same rows. For scale, guessing scores 5%, but always answering Income, the most common category in the development data, already scores 20.1% on these rows. Macro-F1, which counts every category equally, rose from 0.336 to 0.571. When the built-in merchant lists are left whole, as they are in the app, accuracy is 88.8% against 76.4% before. The test set is small, so the 95% intervals are wide (shown in the tables below), but in both protocols the lower end of the new model's interval is above the baseline's own score.
+
+The average hides a large difference between sources. On the 111 test lines from ZeraBooks, which are printed the way bank statements print them (`CHECKCARD 0402 HENRY SCHEIN INC 686038`), the model is right 61.3% of the time (version 1.0: 44.1%). On the 118 short narrations from AlwaysAditya it is right 80.5% of the time, helped by the fact that 66 of them contain the category word itself (`SAFEWAY GROCERY BILL`, `SALARY CREDIT`). The 61% figure is the closer guide to what a real statement will get for merchants the model does not know; for well-known chains on its built-in lists, the ZeraBooks lines score 90.1%.
 
 Confidence is now calibrated. The expected calibration error on the strict test fell from 0.184 to 0.087, and the review list became more useful: it holds 39% of lines instead of 45%, and the lines it leaves alone are right 96% of the time instead of 75%.
 
-The model is still a Naive Bayes classifier that trains in the browser. The shipped version has 7,413 features, trains in about 55 ms and takes about 19 microseconds per line on a laptop, and its training corpus adds 63 KB (18 KB gzipped) to the app. Nothing is sent anywhere.
+The model is still a Naive Bayes classifier that trains in the browser. The shipped version has 7,413 features, trains in well under a tenth of a second and takes a few tens of microseconds per line on a laptop (each run of `npm run eval` writes its own timings to a gitignored file, `scripts/eval/results/timings.local.json`, so rerunning it leaves the repository unchanged), and its training corpus adds 63 KB (18 KB gzipped) to the app. Nothing is sent anywhere.
 
 ## Data sources (DATA_SOURCES)
 
@@ -53,12 +55,12 @@ The baseline is Confidant 1.0 exactly as shipped, kept frozen in `scripts/eval/b
 
 Four candidates were compared by cross-validation on the development folds. The second row shows how much the new data alone is worth with the old model; the third is the shipped version 2; the fourth is a compact multinomial logistic regression on the same features plus character 4-grams of each word. Earlier exploratory runs of complement Naive Bayes with TF-IDF weighting and of logistic regression on character 3-to-5-grams scored lower (between 52% and 57% cross-validated accuracy, with the version 1 features) and were not kept.
 
-| Candidate | Accuracy (95% CI) | Macro-F1 | ECE raw | ECE calibrated | Sent to check (calibrated) | Right among the rest | Seconds for 4 folds |
-|---|---|---:|---:|---:|---:|---:|---:|
-| v1: Naive Bayes, seed list only (shipped baseline) | 54.1% (47.1% to 62.1%) | 0.448 | 0.148 | 0.081 | 59.3% | 86.6% | 0.2 |
-| v1 model + new training data | 63.6% (56.6% to 70.6%) | 0.542 | 0.185 | 0.062 | 47.2% | 87.7% | 0.2 |
-| v2: Naive Bayes, new features and data (raw confidence) | 68.3% (61.0% to 76.0%) | 0.587 | 0.070 | 0.051 | 38.0% | 85.4% | 0.3 |
-| logistic regression, same features + word 4-grams | 69.2% (61.7% to 76.7%) | 0.599 | 0.137 | 0.076 | 38.2% | 90.8% | 3.5 |
+| Candidate | Accuracy (95% CI) | Macro-F1 | ECE raw | ECE calibrated | Sent to check (calibrated) | Right among the rest |
+|---|---|---:|---:|---:|---:|---:|
+| v1: Naive Bayes, seed list only (shipped baseline) | 54.1% (47.1% to 62.1%) | 0.448 | 0.148 | 0.081 | 59.3% | 86.6% |
+| v1 model + new training data | 63.6% (56.6% to 70.6%) | 0.542 | 0.185 | 0.062 | 47.2% | 87.7% |
+| v2: Naive Bayes, new features and data (raw confidence) | 68.3% (61.0% to 76.0%) | 0.587 | 0.070 | 0.051 | 38.0% | 85.4% |
+| logistic regression, same features + word 4-grams | 69.2% (61.7% to 76.7%) | 0.599 | 0.137 | 0.076 | 38.2% | 90.8% |
 
 The logistic regression was slightly more accurate than version 2 in cross-validation (by less than one point, well inside the interval) and ranked its own confidence a little better, but it takes about ten times longer to train. The app retrains its model each time you correct a category so that the correction spreads to similar merchants at once, and at that cost it would stall the page for most of a second on every correction or need precomputed weights several hundred kilobytes in size. Naive Bayes was kept.
 
@@ -76,6 +78,17 @@ Strict protocol, every test merchant unseen in training:
 |---|---:|---:|---|---|---:|---:|---:|---:|
 | Baseline (v1) | 259 | 111 | 46.7% (34.7% to 59.1%) | 0.336 (0.240 to 0.425) | 0.184 | 45.2% | 74.7% | 73.9% |
 | Model (v2) | 259 | 111 | 73.0% (61.2% to 83.1%) | 0.571 (0.460 to 0.704) | 0.087 | 38.6% | 96.2% | 91.4% |
+
+Strict protocol by source (rows and accuracy):
+
+| Source | Rows | Baseline (v1) | Model (v2) | Model, lists whole |
+|---|---:|---:|---:|---:|
+| ZeraBooks (bank-format lines) | 111 | 44.1% | 61.3% | 90.1% |
+| AlwaysAditya (short narrations) | 118 | 45.8% | 80.5% | 87.3% |
+| ExpenseFlow | 22 | 63.6% | 100.0% | 100.0% |
+| deepamror | 8 | 50.0% | 50.0% | 62.5% |
+
+Always answering Income, the most common development category, scores 20.1% on the test rows; guessing scores 5%.
 
 Lists protocol, built-in lists left whole:
 
@@ -177,8 +190,8 @@ Development ledgers (seeds 1 to 150) were used to look at failures and to choose
 
 | Measure | Before | After | After, 95% interval |
 |---|---:|---:|---|
-| Recurring: precision | 97.4% | 99.6% | 99.4% to 99.8% |
-| Recurring: recall | 85.2% | 99.1% | 98.7% to 99.4% |
+| Recurring: precision | 97.4% | 99.7% | 99.5% to 99.9% |
+| Recurring: recall | 85.2% | 98.8% | 98.4% to 99.2% |
 | Recurring: schedule right, of those found | 95.2% | 99.8% | 99.6% to 99.9% |
 | Price rises: precision | 92.1% | 96.2% | 94.4% to 98.0% |
 | Price rises: recall | 70.7% | 96.7% | 94.5% to 98.7% |
@@ -188,7 +201,13 @@ Development ledgers (seeds 1 to 150) were used to look at failures and to choose
 | Alerts on the badge: precision | 4.2% | 59.1% | 56.1% to 62.2% |
 | False alarms per year of history | 75.4 | 0.5 | 0.4 to 0.7 |
 
-The development ledgers gave the same picture (recurring precision 97.8% to 99.5%, recall 86.5% to 99.2%, false alarms per year 66.1 to 0.5), so the thresholds did not overfit those particular seeds. Per-schedule recall and precision, per-detector precision and the catch rate for each kind of planted problem are in [detection.md](../scripts/eval/results/detection.md). Twice-monthly and four-weekly schedules did not exist before, so every such series used to be reported with the wrong schedule; weekly recall rose from 56% to 100% and weekly precision from 40% to 98%.
+The development ledgers gave the same picture (recurring precision 97.8% to 99.6%, recall 86.5% to 99.0%, false alarms per year 66.1 to 0.5), so the thresholds did not overfit those particular seeds. Per-schedule recall and precision, per-detector precision and the catch rate for each kind of planted problem are in [detection.md](../scripts/eval/results/detection.md). Twice-monthly and four-weekly schedules did not exist before, so every such series used to be reported with the wrong schedule; weekly recall rose from 56% to 100% and weekly precision from 40% to 100%.
+
+### A second check on the app's own sample statements
+
+These figures were measured on generated households, and a review found that they did not carry over in full. On the app's own sample statement generator (`src/core/demo.ts`, written separately from the benchmark generator), the first v2 detectors reported random purchases as recurring: three cinema tickets of 65.88, 81.40 and 83.07 as a monthly plan, two outdoor-shop purchases of 42.32 and 42.86 a quarter apart as a quarterly one, three hardware-store visits as a fortnightly one. Over sample seeds 1 to 60 it happened 16 times, against 4 times for the 2.0 detectors. Three rules were added after looking at seeds 1 to 30 only: two charges must have the same amount, three charges of varying size count as a series only for bills (utilities, rent, insurance, fees, taxes and income), and weekly charges may stray at most 25% from their typical amount.
+
+The sample has no labelled series, but it is known which lines it writes on a schedule, so a reported series made only of random purchases is a false subscription. On seeds 31 to 60, scored once after the rules were fixed, the first v2 detectors reported 9 such series, the 2.0 detectors 4 and the current ones none. On seeds 1 to 30 those counts were 7, 0 and 1; the one left is six Venmo payments of varying size read as monthly. The table in [detection.md](../scripts/eval/results/detection.md) is regenerated by `npm run eval:detect`. On the held-out generated households the new rules cost a little recall (99.1% to 98.8%) and gained a little precision (99.6% to 99.7%). The sample check is small and the sample generator is simple, so it shows that the benchmark figure is not the whole story rather than giving a second precise figure.
 
 Not everything improved. Overcharges are caught a little less often (100.0% before, 95.9% after), because "higher than usual" now allows for how much a merchant's charges vary. Duplicates are caught as often as before, but fewer of them reach the badge (86.7% before, 77.1% after): a pair at the price you always pay at a merchant is now low severity or, under $20, not mentioned, so a planted double charge of your usual coffee goes unnoticed. Most fee alerts stay low severity by design, which is why the badge catches only a tenth of planted fees in both versions. Most of the remaining "wrong" alerts are category outliers and first charges on legitimate one-offs, which is what the neutral-left-out column shows.
 
@@ -225,7 +244,9 @@ The importer before this work had no idea of currency, so the "apart from curren
 
 The failures before fell into a few groups. A "Value Date" or "Value Dt" column was taken for the amount, because the amount pattern matched any header starting with "value" (HDFC, HBL). Dotted German dates such as 20.02.25 were counted as numbers with a decimal point, so the decimal comma was missed and every amount came out a hundred times too large (Sparkasse, DKB). Debit and credit headers written as "DR" and "CR" (Axis), a type column written "Dr / Cr" (Kotak) and a posting date chosen over the transaction date (Bank Alfalah) gave wrong signs or dates. In headerless files a running balance was taken for the amount (ABN AMRO), and a card statement with separate payment and purchase columns was read with a data row as its header (Barclaycard). The description was often a transaction ID or a generic reference rather than the payee (Monzo, Starling, ING, Sparkasse), and with payer and payee in two columns, incoming money was described by the account holder's own name (DKB). A reverted card payment was imported as spending (Revolut).
 
-The importer now ranks date columns (transaction date, then a plain date, then booking or posting date, then value date) and never reads a date column as an amount. Decimal detection ignores date cells. When there is no amount header, it looks at the numbers: two sparse columns that are never filled on the same row are money out and money in, and a column that moves by another column's amount on each row is a running balance. The header row is the one with the most header words and no dates. The description is the payee or counterparty column when the file has one, with a free-text column as a fallback on rows where the payee is empty, and identifier-like columns are passed over; with payer and payee columns, the account holder's name (the value on most rows) is dropped. Rows whose status says reverted, declined, failed or cancelled are skipped, as are opening and closing balance lines. Finally, the importer reads the currency a file states, from a currency column, a code or symbol in the amount header (such as "Amount (GBP)" or "Betrag (€)"), symbols or codes in the amounts themselves, or a code in the lines above the header, and keeps it with every transaction.
+The importer now ranks date columns (transaction date, then a plain date, then booking or posting date, then value date) and never reads a date column as an amount. Decimal detection ignores date cells. When there is no amount header, it looks at the numbers: two sparse columns that are never filled on the same row are money out and money in, and a column that moves by another column's amount on each row is a running balance. The header row is the one with the most header words and no dates. The description is the payee or counterparty column when the file has one, with a free-text column as a fallback on rows where the payee is empty, and identifier-like columns are passed over; with payer and payee columns, the account holder's name (the value on most rows) is dropped. Rows whose status says reverted, declined, failed or cancelled are skipped, as are opening and closing balance lines. Finally, the importer reads the currency a file states, from a currency column, a code or symbol in the amount header (such as "Amount (GBP)" or "Betrag (€)"), symbols or codes in the amounts themselves, or a code in the lines above the header, and keeps it with every transaction. A column named Currency is believed when nearly all its values look like three-letter codes, so one trip in a currency outside the common list (ISK, say) no longer costs the whole column, and each row keeps its own code. A balance line must be nothing but a balance phrase with a date or an amount, so a purchase at New Balance or a café called Saldo is not mistaken for one.
+
+After a review, the structured-format readers were made linear in the size of the file. They had used lazy patterns such as `<Ntry>([\s\S]*?)</Ntry>`, which in a hostile file with many opening tags and no closing one scan to the end from every tag: a 600 KB CAMT file blocked the browser for 26.5 seconds. Elements are now found with `indexOf` in one pass, and the SWIFT envelope is removed with a brace counter; the same 600 KB file is now rejected in a few milliseconds, and a unit test holds 1 MB versions of seven such files to under a second each.
 
 CAMT.053 (and the CAMT.052 and CAMT.054 reports, which share its entry layout), MT940 and QIF are new. CAMT entries are signed by their credit or debit indicator, dated by booking date, described by the counterparty (the creditor for money out, the debtor for money in) or else the remittance text, and pending entries are left out. MT940 reads the currency from the opening balance, the booking date and sign from each :61: line (including reversals and a booking date in the new year), and the name or SEPA purpose from structured or slash-keyed :86: lines. QIF reads bank, cash and card accounts, skips category and investment lists, and works out the date order and decimal mark from the whole file.
 

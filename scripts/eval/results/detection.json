@@ -264,8 +264,8 @@
     },
     "v2": {
       "headline": {
-        "recurringPrecision": 0.995,
-        "recurringRecall": 0.992,
+        "recurringPrecision": 0.996,
+        "recurringRecall": 0.99,
         "recurringF1": 0.993,
         "cadenceAccuracy": 0.996,
         "amountAccuracy": 0.996,
@@ -284,16 +284,16 @@
       },
       "ci": {
         "recurringPrecision": [
-          0.992,
-          0.998
+          0.994,
+          0.999
         ],
         "recurringRecall": [
-          0.988,
-          0.995
+          0.986,
+          0.994
         ],
         "recurringF1": [
           0.991,
-          0.996
+          0.995
         ],
         "cadenceAccuracy": [
           0.994,
@@ -355,13 +355,13 @@
       "counts": {
         "seeds": 150,
         "years": 165.7768651608487,
-        "detected": 2201,
-        "correct": 2190,
+        "detected": 2193,
+        "correct": 2185,
         "eligible": 2180,
-        "found": 2162,
-        "cadenceRight": 2154,
-        "amountRight": 2154,
-        "statusRight": 2150,
+        "found": 2158,
+        "cadenceRight": 2150,
+        "amountRight": 2150,
+        "statusRight": 2146,
         "merged": 11,
         "byTruthCadence": {
           "weekly": {
@@ -386,13 +386,13 @@
           },
           "monthly": {
             "eligible": 1643,
-            "found": 1628,
-            "cadenceRight": 1621
+            "found": 1626,
+            "cadenceRight": 1619
           },
           "quarterly": {
             "eligible": 131,
-            "found": 131,
-            "cadenceRight": 131
+            "found": 129,
+            "cadenceRight": 129
           },
           "semiannual": {
             "eligible": 49,
@@ -411,8 +411,8 @@
             "correct": 166
           },
           "monthly": {
-            "detected": 1653,
-            "correct": 1649
+            "detected": 1650,
+            "correct": 1647
           },
           "fourweekly": {
             "detected": 66,
@@ -427,11 +427,11 @@
             "correct": 49
           },
           "quarterly": {
-            "detected": 133,
-            "correct": 132
+            "detected": 130,
+            "correct": 129
           },
           "weekly": {
-            "detected": 66,
+            "detected": 64,
             "correct": 62
           },
           "semimonthly": {
@@ -784,9 +784,9 @@
     },
     "v2": {
       "headline": {
-        "recurringPrecision": 0.996,
-        "recurringRecall": 0.991,
-        "recurringF1": 0.994,
+        "recurringPrecision": 0.997,
+        "recurringRecall": 0.988,
+        "recurringF1": 0.993,
         "cadenceAccuracy": 0.998,
         "amountAccuracy": 0.998,
         "statusAccuracy": 0.998,
@@ -804,16 +804,16 @@
       },
       "ci": {
         "recurringPrecision": [
-          0.994,
-          0.998
+          0.995,
+          0.999
         ],
         "recurringRecall": [
-          0.987,
-          0.994
+          0.984,
+          0.992
         ],
         "recurringF1": [
-          0.991,
-          0.996
+          0.99,
+          0.995
         ],
         "cadenceAccuracy": [
           0.996,
@@ -875,13 +875,13 @@
       "counts": {
         "seeds": 200,
         "years": 227.9945242984256,
-        "detected": 2963,
-        "correct": 2952,
+        "detected": 2950,
+        "correct": 2941,
         "eligible": 2936,
-        "found": 2909,
-        "cadenceRight": 2903,
-        "amountRight": 2903,
-        "statusRight": 2902,
+        "found": 2902,
+        "cadenceRight": 2896,
+        "amountRight": 2896,
+        "statusRight": 2895,
         "merged": 9,
         "byTruthCadence": {
           "weekly": {
@@ -891,8 +891,8 @@
           },
           "biweekly": {
             "eligible": 239,
-            "found": 239,
-            "cadenceRight": 239
+            "found": 238,
+            "cadenceRight": 238
           },
           "semimonthly": {
             "eligible": 42,
@@ -906,18 +906,18 @@
           },
           "monthly": {
             "eligible": 2161,
-            "found": 2139,
-            "cadenceRight": 2138
+            "found": 2135,
+            "cadenceRight": 2134
           },
           "quarterly": {
             "eligible": 184,
-            "found": 184,
-            "cadenceRight": 184
+            "found": 183,
+            "cadenceRight": 183
           },
           "semiannual": {
             "eligible": 59,
-            "found": 59,
-            "cadenceRight": 58
+            "found": 58,
+            "cadenceRight": 57
           },
           "annual": {
             "eligible": 77,
@@ -931,31 +931,31 @@
             "correct": 87
           },
           "monthly": {
-            "detected": 2185,
-            "correct": 2181
+            "detected": 2181,
+            "correct": 2177
           },
           "quarterly": {
-            "detected": 188,
-            "correct": 188
+            "detected": 183,
+            "correct": 183
           },
           "semimonthly": {
             "detected": 44,
             "correct": 43
           },
           "biweekly": {
-            "detected": 241,
-            "correct": 239
+            "detected": 240,
+            "correct": 238
           },
           "semiannual": {
-            "detected": 60,
-            "correct": 58
+            "detected": 59,
+            "correct": 57
           },
           "annual": {
             "detected": 76,
             "correct": 76
           },
           "weekly": {
-            "detected": 82,
+            "detected": 80,
             "correct": 80
           }
         },
@@ -1041,6 +1041,43 @@
           }
         }
       }
+    }
+  },
+  "sampleCheck": {
+    "1-30:v1": {
+      "ledgers": 30,
+      "reported": 533,
+      "spurious": 0,
+      "scheduledFound": 533,
+      "examples": []
+    },
+    "1-30:v2": {
+      "ledgers": 30,
+      "reported": 536,
+      "spurious": 1,
+      "scheduledFound": 535,
+      "examples": [
+        "seed 13: VENMO (monthly, 42.47, 62.97, 250.00, 58.95, 115.07, 78.53)"
+      ]
+    },
+    "31-60:v1": {
+      "ledgers": 30,
+      "reported": 542,
+      "spurious": 4,
+      "scheduledFound": 538,
+      "examples": [
+        "seed 39: UNIQLO SF (quarterly, 56.56, 101.28, 52.59)",
+        "seed 40: DOORDASH (semiannual, 55.32, 57.38)",
+        "seed 47: UNIQLO SF (quarterly, 104.04, 84.97, 101.33)",
+        "seed 55: AMC THEATRES (quarterly, 76.38, 79.21)"
+      ]
+    },
+    "31-60:v2": {
+      "ledgers": 30,
+      "reported": 539,
+      "spurious": 0,
+      "scheduledFound": 539,
+      "examples": []
     }
   }
 }

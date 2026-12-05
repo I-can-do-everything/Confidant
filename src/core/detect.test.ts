@@ -110,3 +110,18 @@ describe('alerts v2', () => {
     expect(alerts.map((a) => a.merchant)).toEqual(['CRYPTOFLASH EXCHANGE']);
   });
 });
+
+describe('short series of varying amounts (review F5)', () => {
+  it('does not call three cinema tickets of different prices a monthly plan', () => {
+    const txns = [tx('2025-03-02', 'AMC THEATRES', -65.88, 'entertainment'), tx('2025-04-01', 'AMC THEATRES', -81.4, 'entertainment'), tx('2025-05-02', 'AMC THEATRES', -83.07, 'entertainment')];
+    expect(detectRecurring(txns)).toEqual([]);
+  });
+  it('does not call two near-equal purchases a quarter apart a quarterly plan', () => {
+    expect(detectRecurring([tx('2025-06-12', 'REI', -42.32, 'shopping'), tx('2025-09-10', 'REI', -42.86, 'shopping')])).toEqual([]);
+  });
+  it('still finds three bills of varying size, and three identical charges', () => {
+    const bills = [tx('2025-01-05', 'CITY POWER', -75.31, 'utilities'), tx('2025-02-05', 'CITY POWER', -88.22, 'utilities'), tx('2025-03-05', 'CITY POWER', -80.2, 'utilities')];
+    expect(detectRecurring(bills).map((r) => r.cadence)).toEqual(['monthly']);
+    expect(detectRecurring(monthly('STREAMCO', 9.99, 4, 3, 'entertainment')).map((r) => r.cadence)).toEqual(['monthly']);
+  });
+});

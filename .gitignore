@@ -6,3 +6,4 @@ dist
 .DS_Store
 .env*
 .cache
+scripts/eval/results/*.local.json

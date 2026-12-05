@@ -96,8 +96,7 @@
           "acceptedAccuracy": 0.866,
           "errorsCaught": 0.8812
         }
-      },
-      "seconds": 0.152
+      }
     },
     "v1 model + new training data": {
       "raw": {
@@ -141,8 +140,7 @@
           "acceptedAccuracy": 0.8766,
           "errorsCaught": 0.8212
         }
-      },
-      "seconds": 0.224
+      }
     },
     "v2: Naive Bayes, new features and data (raw confidence)": {
       "raw": {
@@ -186,8 +184,7 @@
           "acceptedAccuracy": 0.8541,
           "errorsCaught": 0.7143
         }
-      },
-      "seconds": 0.272
+      }
     },
     "logistic regression, same features + word 4-grams": {
       "raw": {
@@ -231,8 +228,7 @@
           "acceptedAccuracy": 0.9075,
           "errorsCaught": 0.8147
         }
-      },
-      "seconds": 3.51
+      }
     }
   }
 }

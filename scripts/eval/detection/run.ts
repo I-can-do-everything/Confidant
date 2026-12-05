@@ -14,6 +14,7 @@ import { detectRecurring as recurringV1 } from '../baseline/recurring';
 import { detectAnomalies as anomaliesV2 } from '../../../src/core/anomalies';
 import { detectRecurring as recurringV2 } from '../../../src/core/recurring';
 import { TRUTH_CADENCES, generateLedger } from './generate';
+import { SAMPLE_DEV_SEEDS, SAMPLE_TEST_SEEDS, sampleCheck } from './sample-check';
 import { bootstrap, headline, runSeeds, sumCounts, type Counts, type Detectors } from './score';
 
 export const DEV_SEEDS = Array.from({ length: 150 }, (_, i) => i + 1);
@@ -118,6 +119,21 @@ function main() {
     console.log(`${s}: ${seeds.length} ledgers in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     for (const [name, v] of Object.entries(data)) console.log(`  ${name}: recurring P ${pct(v.headline.recurringPrecision)} R ${pct(v.headline.recurringRecall)}, alerts P ${pct(v.headline.alertPrecision)} R ${pct(v.headline.alertRecall)}, false alarms/yr ${v.headline.falseAlarmsPerYear.toFixed(1)}`);
   }
+  // Second check on the app's own sample ledgers (see sample-check.ts).
+  const sample: Record<string, unknown> = {};
+  md.push('### Sample-data check: random purchases reported as recurring', '');
+  md.push("The app's sample statement generator (src/core/demo.ts) was written separately from the benchmark generator. A reported series made only of its random purchases is a false subscription. Seeds 1 to 30 were used while writing the v2 rules for short series; seeds 31 to 60 were scored once afterwards.", '');
+  md.push('| Seeds | Detector | Reported | Random purchases reported as recurring | Series with scheduled lines |', '|---|---|---:|---:|---:|');
+  for (const [label, seeds] of [['1-30 (used for design)', SAMPLE_DEV_SEEDS], ['31-60 (held out)', SAMPLE_TEST_SEEDS]] as const) {
+    for (const d of DETECTORS) {
+      const r = sampleCheck(seeds, d.recurring);
+      sample[`${label.split(' ')[0]}:${d.name}`] = r;
+      md.push(`| ${label} | ${d.name} | ${r.reported} | ${r.spurious} | ${r.scheduledFound} |`);
+      console.log(`sample ${label} ${d.name}: reported ${r.reported}, random purchases ${r.spurious}`);
+    }
+  }
+  md.push('');
+  out.sampleCheck = sample;
   if (split.length === 2) {
     writeFileSync('scripts/eval/results/detection.json', JSON.stringify(out, null, 2) + '\n');
     writeFileSync('scripts/eval/results/detection.md', md.join('\n'));
