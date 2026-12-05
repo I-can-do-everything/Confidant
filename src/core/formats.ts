@@ -53,7 +53,10 @@ export function parseStructured(text: string): ParsedFile | null {
 }
 
 // ---------------------------------------------------------------------------
-// XML helpers (the files are small and regular, so a few patterns read them without a DOM)
+// XML helpers. A few patterns read these regular files without a DOM. Elements are found
+// with indexOf in one left-to-right pass, never with a lazy pattern such as <Ntry>([\s\S]*?)</Ntry>:
+// in a hostile file with many opening tags and no closing one, such a pattern scans to the end
+// from every opening tag, and a 600 KB file froze the tab for half a minute.
 
 const xmlDecode = (s: string) =>
   s
@@ -68,15 +71,46 @@ const xmlDecode = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Text of the first `<tag>` inside `xml`, or ''. */
+/** Text of the first `<tag>` inside `xml`, or ''. The attribute part stops at `<`, so it cannot run on. */
 const tag = (xml: string, name: string) => {
-  const m = new RegExp(`<${name}(?:\\s[^>]*)?>([^<]*)</${name}>`).exec(xml);
+  const m = new RegExp(`<${name}(?:\\s[^<>]*)?>([^<]*)</${name}>`).exec(xml);
   return m ? xmlDecode(m[1]) : '';
 };
+
+/**
+ * Inner XML of each `<name>` element, in order, found in a single pass. Elements of the
+ * same name must not nest (true of every element read here). An element that is never
+ * closed ends the search, since no later one can be closed either.
+ */
+export function* elements(xml: string, name: string): Generator<string> {
+  const open = `<${name}`;
+  const close = `</${name}>`;
+  let i = 0;
+  for (;;) {
+    i = xml.indexOf(open, i);
+    if (i < 0) return;
+    const next = xml.charAt(i + open.length);
+    if (next !== '>' && next !== '/' && !/\s/.test(next)) {
+      i += open.length; // a longer name, such as <NtryDtls> when looking for <Ntry>
+      continue;
+    }
+    const gt = xml.indexOf('>', i + open.length);
+    if (gt < 0) return;
+    if (xml.charAt(gt - 1) === '/') {
+      i = gt + 1; // <name/>: empty
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) return;
+    yield xml.slice(gt + 1, end);
+    i = end + close.length;
+  }
+}
+
 /** Inner XML of the first `<name>` element, or ''. */
 const block = (xml: string, name: string) => {
-  const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`).exec(xml);
-  return m ? m[1] : '';
+  for (const e of elements(xml, name)) return e;
+  return '';
 };
 const isoDay = (s: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s.trim());
@@ -98,9 +132,8 @@ export function parseCamt(text: string): ParsedFile {
   const entries: Entry[] = [];
   let skipped = 0;
   let pending = 0;
-  for (const m of xml.matchAll(/<Ntry>([\s\S]*?)<\/Ntry>/g)) {
-    const e = m[1];
-    const amt = /<Amt(?:\s+Ccy="([A-Za-z]{3})")?[^>]*>\s*([\d.]+)\s*<\/Amt>/.exec(e);
+  for (const e of elements(xml, 'Ntry')) {
+    const amt = /<Amt(?:\s+Ccy="([A-Za-z]{3})")?[^<>]*>\s*([\d.]+)\s*<\/Amt>/.exec(e);
     const dir = tag(e, 'CdtDbtInd');
     const status = (tag(e, 'Sts') || tag(block(e, 'Sts'), 'Cd')).toUpperCase();
     const date = isoDay(tag(block(e, 'BookgDt'), 'Dt') || tag(block(e, 'BookgDt'), 'DtTm') || tag(block(e, 'ValDt'), 'Dt') || tag(block(e, 'ValDt'), 'DtTm'));
@@ -172,18 +205,50 @@ export function mt940Description(info: string): string {
   return info.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Remove the SWIFT envelope: the {1:...}, {2:...} and {3:{...}} header blocks and the "{4:"
+ * that opens the text block. One pass with a brace counter; an unclosed header block leaves
+ * the rest of the text as it is rather than being searched again from every later brace.
+ */
+export function stripSwiftEnvelope(s: string): string {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const j = s.indexOf('{', i);
+    if (j < 0) break;
+    const k = s.charAt(j + 1);
+    if (s.charAt(j + 2) !== ':' || k < '1' || k > '4') {
+      out += s.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    out += s.slice(i, j);
+    if (k === '4') {
+      i = j + 3;
+      continue;
+    }
+    let depth = 0;
+    let p = j;
+    for (; p < s.length; p++) {
+      const c = s.charCodeAt(p);
+      if (c === 123) depth++;
+      else if (c === 125 && --depth === 0) break;
+    }
+    if (p >= s.length) return out + s.slice(j);
+    i = p + 1;
+  }
+  return out + s.slice(i);
+}
+
 export function parseMt940(text: string): ParsedFile {
-  const lines = text
-    .slice(0, 20_000_000)
-    .replace(/\{[1-3]:[^}]*\}/g, '')
-    .replace(/\{4:/g, '')
+  const lines = stripSwiftEnvelope(text.slice(0, 20_000_000))
     .split(/\r?\n/)
     .filter((l) => !/^\s*-\}?\s*$/.test(l) && !/^\s*\}\s*$/.test(l));
   // Fields start with :NN: or :NNa: and run until the next one.
   const fields: { tag: string; value: string }[] = [];
   let prevLen = 0;
   for (const raw of lines) {
-    const l = raw.replace(/\s+$/, '');
+    const l = raw.trimEnd();
     const m = /^:(\d{2}[A-Z]?):(.*)$/.exec(l);
     if (m) fields.push({ tag: m[1], value: m[2] });
     else if (fields.length) {

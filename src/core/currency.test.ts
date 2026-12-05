@@ -119,3 +119,49 @@ describe('multi-currency ledgers', () => {
     expect(a.title).not.toContain('$');
   });
 });
+
+describe('rate fixes from the review', () => {
+  it('clears only the link between the base currency and the display currency (F7)', () => {
+    const fx: FxTable = { base: 'USD', rates: { EUR: 1.1, GBP: 1.3 } };
+    const cleared = setRate(fx, 'USD', 'EUR', null);
+    expect(rate(cleared, 'USD', 'EUR')).toBeNull();
+    close(rate(cleared, 'GBP', 'EUR'), 1.3 / 1.1);
+    // Clearing a currency that is not the base removes only that one.
+    const g = setRate(fx, 'GBP', 'EUR', null);
+    expect(rate(g, 'GBP', 'EUR')).toBeNull();
+    close(rate(g, 'USD', 'EUR'), 1 / 1.1);
+  });
+
+  it('reads a file against a base outside the common list correctly (F6)', () => {
+    const { fx } = parseRatesFile('{"base":"UAH","rates":{"USD":0.024,"EUR":0.022}}', 'USD');
+    expect(fx.base).toBe('UAH');
+    close(rate(fx, 'EUR', 'USD'), 0.024 / 0.022);
+  });
+
+  it('refuses a file whose base it does not recognise instead of reading it against the display currency (F6)', () => {
+    expect(() => parseRatesFile('{"base":"XXQ","rates":{"USD":0.024,"EUR":0.022}}', 'USD')).toThrow(/not a currency code/);
+    expect(() => parseRatesFile('base,XXQ\nEUR,0.9', 'USD')).toThrow(/not a currency code/);
+  });
+
+  it('links FROM,TO pairs through each other and lists the ones it could not use (F6)', () => {
+    const r = parseRatesFile('EUR,USD,1.1\nGBP,EUR,1.2\nCHF,SEK,10', 'USD');
+    close(rate(r.fx, 'GBP', 'USD'), 1.32);
+    expect(r.ignored).toEqual(['CHF to SEK']);
+    expect(parseRatesFile('{"base":"USD","rates":{"EUR":0.9,"BTC":0.00001}}', 'USD').ignored).toEqual(['BTC']);
+  });
+});
+
+describe('assumed currencies (F4)', () => {
+  it('marks rows whose file named no currency, and only those', () => {
+    const model = new Categorizer();
+    const raw = [
+      { date: isoToDay('2025-01-02'), description: 'SHOP', amount: -5 },
+      { date: isoToDay('2025-01-03'), description: 'HOTEL', amount: -50, currency: 'ISK' },
+    ];
+    const [a, b] = buildTxns(raw, model, undefined, 'USD', true);
+    expect(a).toMatchObject({ currency: 'USD', ccyAssumed: true });
+    expect(b.currency).toBe('ISK');
+    expect(b.ccyAssumed).toBeUndefined();
+    expect(buildTxns(raw, model, undefined, 'USD', false)[0].ccyAssumed).toBeUndefined();
+  });
+});

@@ -7,8 +7,9 @@ import { txnId } from './types';
 /**
  * Categorize freshly imported rows; ids are stable so re-importing the same file de-duplicates.
  * @param currency Currency for rows that do not carry their own (the one chosen for the file).
+ * @param assumed True when that currency was not stated by the file or chosen by the person.
  */
-export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string, currency?: string): Txn[] {
+export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string, currency?: string, assumed = false): Txn[] {
   const seen = new Map<string, number>();
   return raw.map((r) => {
     const key = `${r.date}|${r.description}|${r.amount}`;
@@ -19,6 +20,7 @@ export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string, c
     const t: Txn = { id: txnId(r.date, r.description, r.amount, occ), date: r.date, description: r.description, amount: r.amount, merchant, category: p.category, confidence: p.confidence, source: p.source, account };
     const c = r.currency ?? currency;
     if (c) t.currency = c;
+    if (c && !r.currency && assumed) t.ccyAssumed = true;
     return t;
   });
 }

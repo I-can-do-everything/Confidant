@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyzeFile, extractTransactions } from './csv';
-import { mt940Description } from './formats';
+import { elements, mt940Description, stripSwiftEnvelope } from './formats';
+import { isBalanceLine } from './csv';
 import { isoToDay } from './types';
 
 const DIR = new URL('./fixtures/statements/', import.meta.url);
@@ -129,5 +130,78 @@ describe('CSV inference', () => {
   it('does not count dotted dates as decimal points', () => {
     const { f } = read('Buchungstag;Verwendungszweck;Betrag\n20.02.25;Markt;-88,21\n19.02.25;Kiosk;-68,30\n18.02.25;Lohn;1.200,00\n');
     expect(f.mapping.decimal).toBe(',');
+  });
+});
+
+describe('hostile files stay fast (review F1)', () => {
+  // A lazy pattern such as <Ntry>([\s\S]*?)</Ntry> took 37 s on 1 MB of unclosed tags.
+  const timed = (text: string) => {
+    const t = performance.now();
+    try {
+      analyzeFile(text);
+    } catch {
+      // "no transactions" is the right answer; only the time matters here
+    }
+    return performance.now() - t;
+  };
+  const camt = '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt><Acct><Ccy>EUR</Ccy></Acct>';
+  const mt = ':20:X\n:25:Y\n:60F:C250101EUR1,00\n';
+  const cases: [string, string][] = [
+    ['CAMT, unclosed <Ntry>', camt + '<Ntry>'.repeat(170_000)],
+    ['CAMT, unclosed <Acct>', camt.replace('<Acct>', '') + '<Acct>'.repeat(170_000)],
+    ['CAMT, attribute that never ends', camt + '<Ntry>' + '<Sts '.repeat(200_000) + '</Ntry>'],
+    ['CAMT, unclosed <Amt', camt + '<Ntry>' + '<Amt '.repeat(200_000) + '</Ntry>'],
+    ['MT940, unclosed {1:', mt + '{1:'.repeat(330_000)],
+    ['MT940, nested {3:{', mt + '{3:{'.repeat(250_000)],
+    ['MT940, trailing spaces', mt + ':61:' + ' '.repeat(1_000_000) + 'x\n'],
+  ];
+  for (const [name, text] of cases) it(`${name}: 1 MB in well under a second`, () => expect(timed(text)).toBeLessThan(1000));
+
+  it('finds elements in one pass and stops at one that is never closed', () => {
+    expect([...elements('<a><Ntry>1</Ntry><NtryDtls>x</NtryDtls><Ntry x="1">2</Ntry><Ntry/><Ntry>3</Ntry></a>', 'Ntry')]).toEqual(['1', '2', '3']);
+    expect([...elements('<Ntry>1</Ntry><Ntry>2<Ntry>3', 'Ntry')]).toEqual(['1']);
+  });
+
+  it('strips the SWIFT envelope, including the nested {3:{108:...}} block', () => {
+    expect(stripSwiftEnvelope('{1:F01BANK}{2:O940}{3:{108:MT940}}{4:\n:20:X\n-}')).toBe('\n:20:X\n-}');
+    expect(stripSwiftEnvelope('a{b}c')).toBe('a{b}c');
+    expect(stripSwiftEnvelope('ok{1:never closed')).toBe('ok{1:never closed');
+  });
+});
+
+describe('balance lines (review F2)', () => {
+  it('skips a description that is only a balance phrase, with a date or an amount at most', () => {
+    for (const d of ['Opening balance', 'Ending balance as of 03/31/2025', 'Beginning balance as of 01/31/2025', 'Balance brought forward', 'Saldo vom 28.02.2025: 1.234,56 EUR', 'Neuer Kontostand', 'Closing Balance 31 Jan 2025', 'B/F', 'Anfangssaldo'])
+      expect(isBalanceLine(d), d).toBe(true);
+  });
+  it('keeps purchases and refunds whose description only starts like one', () => {
+    for (const d of ['NEW BALANCE #0123 BOSTON MA', 'NEW BALANCE ATHLETICS INC', 'Previous balance adjustment credit', 'Saldo Coffee', 'Starting Balance Gym', 'SALDO COFFEE ROASTERS 0412'])
+      expect(isBalanceLine(d), d).toBe(false);
+  });
+  it('imports a New Balance purchase from a card CSV', () => {
+    const { txns, skipped } = read(
+      'Transaction Date,Post Date,Description,Category,Type,Amount,Memo\n03/02/2025,03/03/2025,NEW BALANCE #0123 BOSTON MA,Shopping,Sale,-129.99,\n03/04/2025,03/05/2025,STARBUCKS STORE 1234,Food & Drink,Sale,-6.45,\n03/12/2025,03/13/2025,Previous balance adjustment credit,Fees,Adjustment,15.00,\n',
+    );
+    expect(skipped).toBe(0);
+    expect(txns.map((t) => t.amount).sort((a, b) => a - b)).toEqual([-129.99, -6.45, 15]);
+  });
+});
+
+describe('currency columns (review F3)', () => {
+  const revolut = (rows: string) => `Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance\n${rows}`;
+  const row = (day: number, desc: string, amount: string, ccy: string) => `CARD_PAYMENT,Current,2025-03-0${day} 10:00:00,2025-03-0${day} 10:00:00,${desc},${amount},0.00,${ccy},COMPLETED,0.00\n`;
+  it('keeps a currency column when a trip adds a code outside the common list, and keeps each row in its own currency', () => {
+    const { f, txns } = read(revolut(row(1, 'Tesco', '-12.50', 'EUR') + row(2, 'Lidl', '-22.10', 'EUR') + row(3, 'Hotel Borg', '-42000.00', 'ISK') + row(4, 'Bonus', '-3500.00', 'ISK') + row(5, 'Shop', '-1.00', 'EUR')));
+    expect(f.currency).toBe('EUR');
+    expect(f.mapping.currency).toBe(7);
+    expect(Object.fromEntries(txns.map((t) => [t.description, t.currency]))).toEqual({ Tesco: 'EUR', Lidl: 'EUR', 'Hotel Borg': 'ISK', Bonus: 'ISK', Shop: 'EUR' });
+  });
+  it('keeps a well-formed code it does not know (BTC) on its row instead of the file currency', () => {
+    const { txns } = read(revolut(row(1, 'Tesco', '-12.50', 'EUR') + row(2, 'Lidl', '-22.10', 'EUR') + row(3, 'Exchange', '-0.01', 'BTC')));
+    expect(txns.find((t) => t.description === 'Exchange')?.currency).toBe('BTC');
+  });
+  it('does not read an unnamed column of three-letter type codes as currencies', () => {
+    const { f } = read('03/01/2025,POS,Shop,-5.00\n03/02/2025,DEB,Bill,-6.00\n03/03/2025,BGC,Pay,100.00\n');
+    expect(f.mapping.currency ?? -1).toBe(-1);
   });
 });

@@ -170,12 +170,14 @@ export function ImportReview({
   busy?: string | null;
   error?: string | null;
   onCancel: () => void;
-  onImport: (batches: { raw: RawTxn[]; account: string; currency: string }[]) => void;
+  onImport: (batches: { raw: RawTxn[]; account: string; currency: string; assumed: boolean }[]) => void;
 }) {
   const [items, setItems] = useState(pending);
   useEffect(() => savePending(items), [items]);
   const currencyOf = (p: Pending) => p.currency ?? p.file.currency ?? displayCurrency;
-  const results = useMemo(() => items.map((p) => extractTransactions(p.file.rows, p.mapping, p.currency ?? p.file.currency ?? displayCurrency)), [items, displayCurrency]);
+  // Rows get a currency here only when the file or the person states one; the rest take
+  // currencyOf(p) at import, marked as assumed so the app can offer to relabel them later.
+  const results = useMemo(() => items.map((p) => extractTransactions(p.file.rows, p.mapping, p.currency ?? p.file.currency)), [items]);
   const total = results.reduce((s, r) => s + r.txns.length, 0);
   const update = (i: number, patch: Partial<ColumnMapping>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, mapping: { ...x.mapping, ...patch } } : x)));
   const after = existing + total;
@@ -210,7 +212,10 @@ export function ImportReview({
         const unrated = inFile.filter((c) => rate(fx, c, displayCurrency) === null);
         const fmt = (t: RawTxn) => signedMoneyIn(t.amount, t.currency ?? cur);
         const currencyField = (
-          <Field label={p.mapping.currency !== undefined && p.mapping.currency >= 0 ? 'Currency where a row names none' : 'Currency of this file'}>
+          <Field
+            label={p.mapping.currency !== undefined && p.mapping.currency >= 0 ? 'Currency where a row names none' : 'Currency of this file'}
+            description={!p.currency && !p.file.currency ? `The file does not say, so ${displayCurrency}, your display currency, is assumed. Choose another if that is wrong.` : undefined}
+          >
             <select className={inputCls} value={cur} onChange={(e) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}>
               {(CURRENCIES.includes(cur) ? CURRENCIES : [cur, ...CURRENCIES]).map((c) => (
                 <option key={c}>{c}</option>
@@ -396,7 +401,7 @@ export function ImportReview({
           <Button onClick={onCancel} disabled={!!busy}>
             Cancel
           </Button>
-          <Button variant="primary" disabled={!total || !!busy} onClick={() => onImport(items.map((p, i) => ({ raw: results[i].txns, account: p.account, currency: currencyOf(p) })))}>
+          <Button variant="primary" disabled={!total || !!busy} onClick={() => onImport(items.map((p, i) => ({ raw: results[i].txns, account: p.account, currency: currencyOf(p), assumed: !p.currency && !p.file.currency })))}>
             {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : null}
             {busy ? 'Importing…' : `Import ${plural(total, 'transaction')}`}
           </Button>

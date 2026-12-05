@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isCategory } from '../core/categories';
 import type { Correction } from '../core/classifier';
-import { isCurrencyCode, sanitizeFx, type FxTable } from '../core/currency';
+import { isCurrencyCode, isCurrencyLike, sanitizeFx, type FxTable } from '../core/currency';
 import { normalizeMerchant } from '../core/merchant';
 import { MAX_DESCRIPTION, type Txn } from '../core/types';
 
@@ -50,9 +50,13 @@ export function sanitizeTxn(x: unknown, fallbackCurrency?: string): Txn | null {
   const out: Txn = { id, date, amount, description, merchant, category: isCategory(t.category) ? t.category : 'other', confidence, source };
   const account = str(t.account, 120);
   if (account) out.account = account;
-  // Data saved before currencies were tracked was all in the display currency of the time.
-  const currency = isCurrencyCode(t.currency) ? t.currency : fallbackCurrency;
+  // Data saved before currencies were tracked was all in the display currency of the time, which
+  // was assumed rather than stated. Any well-formed code is kept (see isCurrencyLike).
+  const own = t.currency;
+  const stated = isCurrencyLike(own);
+  const currency = isCurrencyLike(own) ? own : fallbackCurrency;
   if (currency) out.currency = currency;
+  if (currency && (!stated || t.ccyAssumed === true)) out.ccyAssumed = true;
   return out;
 }
 

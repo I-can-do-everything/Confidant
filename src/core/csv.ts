@@ -8,7 +8,7 @@
  * columns, status columns that mark reverted rows, and the currency a file states.
  * OFX/QFX, CAMT.053, MT940 and QIF statements are detected and handed to ./formats.
  */
-import { currencyIn, isCurrencyCode } from './currency';
+import { currencyIn, isCommonCurrency, isCurrencyCode, isCurrencyLike } from './currency';
 import { parseStructured } from './formats';
 import { MAX_DESCRIPTION } from './types';
 
@@ -257,8 +257,24 @@ const H = {
   currency: /^(currency|ccy|curr\.?|w[äa]e?hrung|devise( du compte)?|divisa|munt|moneda)$/i,
 };
 
-/** Rows that report a balance rather than a transaction. */
-const SUMMARY_ROW = /^(opening|closing|beginning|ending|starting|available|previous|new)\s+balance\b|\bbalance\s+(brought|carried)\s+forward\b|^(brought|carried)\s+forward\b|^b\/f\b|^c\/f\b|^(anfangs|end|alter|neuer)?saldo\b|^kontostand\b/i;
+/**
+ * Rows that report a balance rather than a transaction: the whole description is a balance
+ * phrase, optionally followed by a date, an amount or a currency ("Ending balance as of
+ * 03/31/2025", "Saldo vom 28.02.2025: 1.234,56 EUR"). Only the start is not enough: "NEW
+ * BALANCE #0123 BOSTON MA" is a shoe shop, "Saldo Coffee" a café and "Previous balance
+ * adjustment credit" a real refund, and dropping them would make spending disappear.
+ */
+const BALANCE_HEAD = /^(?:(?:opening|closing|beginning|ending|starting|available|previous|new|current|ledger)\s+balance|balance\s+(?:brought|carried)\s+(?:forward|fwd)|balance\s+[bc]\/f|(?:brought|carried)\s+(?:forward|fwd)|[bc]\/f|(?:anfangs|end|alter|neuer)?saldo|(?:(?:alter|neuer|neuester)\s+)?kontostand)/i;
+const BALANCE_WORDS = /\b(?:as|of|at|on|per|vom|am|zum|bis|cr|dr|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\b/gi;
+export function isBalanceLine(description: string): boolean {
+  const head = BALANCE_HEAD.exec(description);
+  if (!head) return false;
+  const rest = description
+    .slice(head[0].length, head[0].length + 120)
+    .replace(BALANCE_WORDS, ' ')
+    .replace(/\b[A-Z]{3}\b/g, (c) => (isCurrencyCode(c) ? ' ' : c));
+  return /^[\s\d:.,'+\-/()€$£₹¥]*$/.test(rest);
+}
 /** Status values of rows that never settled. */
 const VOID_STATUS = /revert|declin|fail|cancel|reject|storn|void|abgelehnt|annul/i;
 
@@ -410,22 +426,33 @@ export function inferMapping(rows: string[][], delimiter = ','): { mapping: Colu
 
   // currency: a column of ISO codes, else a code or symbol in the amount headers, the amounts, or the lines above the header
   const used = new Set([date, amount, debit, credit, type, status, ...balances, ...dateCols]);
-  let currencyCol = all(H.currency, used).find((i) => col(i).filter((x) => x.trim()).every((x) => isCurrencyCode(x.trim().toUpperCase()))) ?? -1;
+  // A column named Currency is believed when nearly all its values look like codes: one trip in a
+  // currency outside any list (ISK, or BTC in a Revolut export) must not cost the whole column,
+  // or every row would be stamped with one currency. An unnamed column needs real ISO codes, with
+  // a common one the most frequent, since columns of three-letter type codes (POS, DEB) exist.
+  const codesIn = (i: number) => col(i).map((x) => x.trim().toUpperCase()).filter(Boolean);
+  const topCode = (codes: string[]) => {
+    const counts = new Map<string, number>();
+    for (const c of codes) if (isCurrencyCode(c)) counts.set(c, (counts.get(c) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  };
+  let currencyCol =
+    all(H.currency, used).find((i) => {
+      const v = codesIn(i);
+      return v.length > 0 && v.filter(isCurrencyLike).length >= v.length * 0.9 && v.some(isCurrencyCode);
+    }) ?? -1;
   if (currencyCol < 0)
     for (let i = 0; i < width; i++) {
       if (used.has(i)) continue;
-      const v = col(i).filter((x) => x.trim());
-      if (v.length >= sample.length * 0.9 && v.filter((x) => isCurrencyCode(x.trim())).length >= v.length * 0.9) {
+      const v = codesIn(i);
+      const top = topCode(v);
+      if (v.length >= sample.length * 0.9 && v.filter(isCurrencyCode).length >= v.length * 0.9 && top && isCommonCurrency(top)) {
         currencyCol = i;
         break;
       }
     }
   let currency: string | undefined;
-  if (currencyCol >= 0) {
-    const counts = new Map<string, number>();
-    for (const x of col(currencyCol)) if (isCurrencyCode(x.trim())) counts.set(x.trim(), (counts.get(x.trim()) ?? 0) + 1);
-    currency = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-  }
+  if (currencyCol >= 0) currency = topCode(codesIn(currencyCol));
   const moneyCols = [amount, debit, credit].filter((i) => i >= 0);
   if (!currency && headerRow >= 0) currency = moneyCols.map((i) => currencyIn(headers[i])).find(Boolean) ?? [...balances].map((i) => (named(i) ? currencyIn(headers[i]) : undefined)).find(Boolean);
   if (!currency) {
@@ -561,12 +588,14 @@ export function extractTransactions(rows: string[][], m: ColumnMapping, currency
       if (!description || (holder && description.toLowerCase() === holder)) description = other && other.toLowerCase() !== holder ? other : description;
     }
     if (!description && memo >= 0) description = clip(r[memo] ?? '');
-    if (date === null || amount === null || amount === 0 || SUMMARY_ROW.test(description) || (status >= 0 && VOID_STATUS.test(r[status] ?? ''))) {
+    if (date === null || amount === null || amount === 0 || isBalanceLine(description) || (status >= 0 && VOID_STATUS.test(r[status] ?? ''))) {
       skipped++;
       continue;
     }
+    // A row's own code wins, even one outside ISO 4217: it then waits for a rate instead of
+    // being counted as the file's currency.
     const rowCcy = ccyCol >= 0 ? (r[ccyCol] ?? '').trim().toUpperCase() : '';
-    const ccy = isCurrencyCode(rowCcy) ? rowCcy : currency;
+    const ccy = isCurrencyLike(rowCcy) ? rowCcy : currency;
     const txn: RawTxn = { date, description: description.slice(0, MAX_DESCRIPTION) || '(no description)', amount: Math.round((m.flipSign ? -amount : amount) * 100) / 100 };
     if (ccy) txn.currency = ccy;
     txns.push(txn);

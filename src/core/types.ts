@@ -11,6 +11,12 @@ export interface Txn {
   /** ISO 4217 code of `amount`. Stored transactions keep the currency they were imported in. */
   currency?: string;
   /**
+   * True when the file did not state a currency and none was chosen, so `currency` is the
+   * display currency of the time, assumed. The app offers to relabel such transactions when
+   * the display currency changes and no rate links the two.
+   */
+  ccyAssumed?: boolean;
+  /**
    * Set only on the converted copies the app analyzes and shows (never stored): the amount
    * and currency as imported, when `amount` was converted into the display currency.
    */

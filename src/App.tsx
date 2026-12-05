@@ -92,8 +92,23 @@ export default function App() {
   // with the person's own rates; those without a rate are left out and named in a notice.
   const converted = useMemo(() => convertTxns(state.txns, state.fx, state.currency), [state.txns, state.fx, state.currency]);
   const missingRates = Object.entries(converted.missing);
+  // Transactions whose file named no currency were recorded in the display currency of the time.
+  // When the display currency changes and no rate links the two, they are probably in the new one.
+  const assumedMissing = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of state.txns) if (t.ccyAssumed && t.currency && converted.missing[t.currency]) counts.set(t.currency, (counts.get(t.currency) ?? 0) + 1);
+    return [...counts];
+  }, [state.txns, converted.missing]);
+  const relabelAssumed = () => {
+    const from = new Set(assumedMissing.map(([c]) => c));
+    const n = assumedMissing.reduce((s, [, k]) => s + k, 0);
+    setState((s) => ({ ...s, txns: s.txns.map((t) => (t.ccyAssumed && t.currency && from.has(t.currency) ? { ...t, currency: s.currency } : t)) }));
+    flash(`${plural(n, 'transaction')} ${n === 1 ? 'is' : 'are'} now recorded in ${state.currency}.`);
+  };
   const dataCurrencies = useMemo(() => [...new Set(state.txns.map((t) => t.currency ?? state.currency))].sort(), [state.txns, state.currency]);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Bumped when something outside the menu opens it to add rates, so focus moves to the first rate. */
+  const [ratesFocus, setRatesFocus] = useState(0);
   // money() writes amounts in the display currency set above, so the alert text depends on it too.
   const analysis = useMemo(() => analyze(converted.txns, (x) => money(x, true)), [converted.txns, state.currency]);
   // One definition of "open alerts", shared by the nav badge, the Overview card and the Alerts page.
@@ -185,7 +200,7 @@ export default function App() {
     const txns = buildTxns(raw, new Categorizer(), 'Sample checking');
     const full = fullMonths(monthlySummary(txns), txns);
     // The sample is written in whatever the display currency is, so it never needs a rate.
-    setState((s) => ({ ...EMPTY, currency: s.currency, fx: s.fx, txns: txns.map((t) => ({ ...t, currency: s.currency })), demo: true, budgets: suggestBudgets(full) }));
+    setState((s) => ({ ...EMPTY, currency: s.currency, fx: s.fx, txns: txns.map((t) => ({ ...t, currency: s.currency, ccyAssumed: true })), demo: true, budgets: suggestBudgets(full) }));
   }, [setState]);
 
   // The sample year always opens on the Overview, with focus on its heading, whatever section the URL named.
@@ -221,7 +236,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on);
   }, [openDemoFromUrl]);
 
-  const doImport = (batches: { raw: RawTxn[]; account: string; currency: string }[]) => {
+  const doImport = (batches: { raw: RawTxn[]; account: string; currency: string; assumed: boolean }[]) => {
     const rows = batches.reduce((n, b) => n + b.raw.length, 0);
     setImportError(null);
     later(`Categorizing ${plural(rows, 'transaction')}…`, () => {
@@ -230,7 +245,7 @@ export default function App() {
         let added = 0;
         let dupes = 0;
         for (const b of batches) {
-          const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined, b.currency));
+          const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined, b.currency, b.assumed));
           txns = r.txns;
           added += r.added;
           dupes += r.duplicates;
@@ -309,17 +324,24 @@ export default function App() {
             <DataMenu
               open={menuOpen}
               setOpen={setMenuOpen}
+              focusRates={ratesFocus}
               currency={state.currency}
-              onCurrency={(currency) => setState({ ...state, currency })}
+              onCurrency={(currency) =>
+                // The sample has no real currency: it follows the display currency.
+                setState({ ...state, currency, txns: state.demo ? state.txns.map((t) => ({ ...t, currency, ccyAssumed: true })) : state.txns })
+              }
               fx={state.fx}
               onFx={(fx) => setState((s) => ({ ...s, fx }))}
               dataCurrencies={dataCurrencies}
               onRatesFile={async (file) => {
                 try {
                   if (file.size > 2_000_000) throw new Error('The file is larger than any exchange-rate list should be.');
-                  const { fx, count } = parseRatesFile(await file.text(), state.currency);
+                  const { fx, count, ignored } = parseRatesFile(await file.text(), state.currency);
                   setState((s) => ({ ...s, fx: mergeRates(s.fx, { ...fx, source: file.name.slice(0, 80) }) }));
-                  flash(`Loaded ${plural(count, 'exchange rate')} from ${file.name}${fx.asOf ? `, dated ${fx.asOf}` : ''}.`);
+                  const skipped = ignored.length
+                    ? ` ${plural(ignored.length, 'entry', 'entries')} could not be used because the currency is unknown or could not be linked to the others: ${listJoin(ignored.slice(0, 5).map((x) => x.slice(0, 20)))}${ignored.length > 5 ? ' and more' : ''}.`
+                    : '';
+                  flash(`Loaded ${plural(count, 'exchange rate')} against ${fx.base} from ${file.name}${fx.asOf ? `, dated ${fx.asOf}` : ''}.${skipped}`);
                 } catch (e) {
                   flash(`${file.name} could not be read as exchange rates. ${(e as Error).message}`);
                 }
@@ -423,10 +445,25 @@ export default function App() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <span className="flex-1">
                 {listJoin(missingRates.map(([c, n]) => `${plural(n, 'transaction')} in ${c}`))} {missingRates.length === 1 && missingRates[0][1] === 1 ? 'is' : 'are'} not in the totals, charts or alerts yet, because there is no exchange rate from {listJoin(missingRates.map(([c]) => c), 'or')} to {state.currency}. Type a rate or load a rates file in Data and settings to include {missingRates.length === 1 && missingRates[0][1] === 1 ? 'it' : 'them'}.
+                {assumedMissing.length > 0 &&
+                  ` ${assumedMissing.reduce((s, [, k]) => s + k, 0) === missingRates.reduce((s, [, k]) => s + k, 0) ? 'All of them' : `${plural(assumedMissing.reduce((s, [, k]) => s + k, 0), 'transaction')} of these`} came from files that did not name a currency, so ${listJoin(assumedMissing.map(([c]) => c))} was assumed when they were imported. If they are really in ${state.currency}, record them that way instead.`}
               </span>
-              <button onClick={() => setMenuOpen(true)} className="min-h-6 font-medium text-ink underline underline-offset-4">
-                Add exchange rates
-              </button>
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                {assumedMissing.length > 0 && (
+                  <button onClick={relabelAssumed} className="min-h-6 font-medium text-ink underline underline-offset-4">
+                    Record {assumedMissing.reduce((s, [, k]) => s + k, 0) === 1 ? 'it' : 'them'} in {state.currency}
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setMenuOpen(true);
+                    setRatesFocus((n) => n + 1);
+                  }}
+                  className="min-h-6 font-medium text-ink underline underline-offset-4"
+                >
+                  Add exchange rates
+                </button>
+              </span>
             </div>
           </Notice>
         </div>
@@ -592,6 +629,7 @@ function FileErrors({ errors }: { errors: string[] }) {
 function DataMenu({
   open,
   setOpen,
+  focusRates,
   currency,
   onCurrency,
   fx,
@@ -607,6 +645,8 @@ function DataMenu({
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Changes when another control opens the panel to add rates: focus then moves to the first rate field. */
+  focusRates: number;
   currency: string;
   onCurrency: (c: string) => void;
   fx: FxTable;
@@ -624,10 +664,19 @@ function DataMenu({
   const ratesInput = useRef<HTMLInputElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const rates = useRef<HTMLFieldSetElement>(null);
+
+  // Opened from the missing-rate notice: move focus into the panel, so the next Tab is not
+  // left on a control the panel covers (WCAG 2.4.11).
+  useEffect(() => {
+    if (focusRates && open) rates.current?.querySelector<HTMLElement>('input:not([type="file"]), button')?.focus();
+  }, [focusRates, open]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    // Close as soon as focus lands outside the panel, even when it never entered it.
+    const onFocus = (e: FocusEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false);
@@ -636,9 +685,11 @@ function DataMenu({
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('focusin', onFocus);
     };
   }, [open]);
 
@@ -676,7 +727,7 @@ function DataMenu({
               ))}
             </select>
           </Field>
-          <fieldset>
+          <fieldset ref={rates}>
             <legend className="mb-1 text-sm font-medium text-ink-2">Exchange rates</legend>
             {others.length ? (
               <div className="space-y-2">
