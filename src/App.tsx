@@ -20,7 +20,7 @@ import { Transactions, type TxnView } from './components/Transactions';
 import { Button, Tabs } from './components/ui';
 import logo from './logo.svg';
 
-export const REPO_URL = 'https://github.com/I-can-do-everything/SmartTransit';
+export const REPO_URL = 'https://github.com/I-can-do-everything/confidant';
 
 type Tab = 'dashboard' | 'transactions' | 'recurring' | 'alerts' | 'budgets' | 'import';
 
