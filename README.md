@@ -37,7 +37,7 @@ the CSV export every bank already offers, and it keeps everything in your browse
 |---|---|
 | **Universal CSV import** | Auto-detects the delimiter (`,` `;` tab `\|`), preamble rows above the header, headerless files, date format (ISO, US, EU, `12 Mar 2025`; ambiguous dates are resolved from the file's own ordering, and files with decimal commas or semicolons lean day-first), European decimals (`1.234,56`), currency symbols, `(45.00)` and `45.00-` negatives, `DR`/`CR` markers, separate debit and credit columns, type columns, and card statements that list purchases as positive. You get a preview with editable column mapping before anything is imported. |
 | **OFX and QFX too** | The Quicken/Money formats most banks offer next to CSV. Both OFX 1.x (SGML) and 2.x (XML), bank and credit-card statements; amounts arrive correctly signed and long descriptions are rebuilt from `NAME` and `MEMO`. |
-| **On-device ML categorization** | A multinomial Naive Bayes classifier over description words, merchant character trigrams, amount bucket and direction sorts transactions into 20 categories. It's trained in the browser on a built-in labelled set and reaches about 64% accuracy on merchant names it has never seen (5-fold cross-validated; chance is 5%). Confidence is calibrated, so uncertain rows land in a **To check** list on the Transactions page. |
+| **On-device ML categorization** | A multinomial Naive Bayes classifier over description words, the cleaned merchant name and its character trigrams, amount size and direction sorts transactions into 20 categories. It's trained in the browser on a built-in merchant list plus about 1,900 labelled bank lines and keywords from public datasets in several countries. On a held-out test of 259 bank lines from 111 merchants it never saw, it picks the right category 73% of the time (version 1.0: 47%; chance is 5%), and 89% when well-known merchants are on its lists. Confidence is calibrated on held-out data, so uncertain rows land in a **To check** list on the Transactions page. See [docs/EVALUATION.md](docs/EVALUATION.md). |
 | **Learns from you** | Fix one transaction and Confidant learns that merchant: every past and future transaction from it follows your choice. Corrections also re-weight the model. |
 | **Merchant normalization** | `POS DEBIT 0412 SQ *BLUE BOTTLE COF #123 OAKLAND CA` becomes `BLUE BOTTLE COF`, and `AMZN Mktp US*2K4L83JX2` becomes `AMAZON`. It strips processor prefixes, store numbers, phone numbers, reference codes and locations. |
 | **Subscription and bill detection** | Finds weekly, biweekly, monthly, quarterly, semiannual and yearly charges with no setup. Shows the typical amount, yearly cost and next expected date, separates subscriptions from bills, and detects **price increases** and subscriptions that have **stopped**. |
@@ -62,6 +62,7 @@ npm install
 npm run dev     # http://localhost:5173
 npm test        # importer, OFX, classifier, recurring and anomaly tests
 npm run build   # static site in dist/
+npm run eval    # measure the categorizer on public labelled bank data (docs/EVALUATION.md)
 ```
 
 The dev server serves two pages: the landing page at `/` and the analyzer itself at `/app/`. On the landing page,
@@ -95,7 +96,8 @@ src/core/           framework-free TypeScript, unit-tested
   ofx.ts            OFX/QFX statements (SGML and XML)
   merchant.ts       description -> merchant normalization + ML feature extraction
   seed.ts           built-in labelled training set (generic merchant strings)
-  classifier.ts     Naive Bayes with tempered posteriors, merchant rules, cross-validation
+  corpus.json       labelled lines and keywords from public datasets (built by npm run eval:corpus)
+  classifier.ts     Naive Bayes with tempered, calibrated posteriors and merchant rules
   recurring.ts      cadence detection, price changes, stopped subscriptions
   anomalies.ts      duplicates, fees, merchant spikes, robust outliers, new merchants
   insights.ts       monthly summaries, category totals, budgets
@@ -110,13 +112,17 @@ public/theme.js     applies a saved theme before first paint (the CSP allows no 
 public/legacy-redirect.js  forwards old links on / to /app/
 ```
 
-**The categorizer.** Each transaction becomes a sparse bag of features: words from the description, character
-trigrams of the normalized merchant (robust to `WHOLEFDS` vs `WHOLE FOODS`), an amount bucket and the direction
-of money. Multinomial Naive Bayes is fast enough to retrain from scratch in milliseconds whenever you make a
-correction, which keeps the code simple and the model fully inspectable. Naive Bayes is overconfident because
-features are correlated, so evidence is tempered by `1/sqrt(feature weight)` before the softmax. That makes the
-confidence meaningful enough to drive the review queue. User corrections act as exact merchant rules and as
-heavily weighted training examples.
+**The categorizer.** Each transaction becomes a sparse bag of weighted features: words from the description
+once bank wrappers such as `PURCHASE AUTHORIZED ON 07/19` are removed (words like payment or card that appear
+everywhere count for less), the normalized merchant and its character trigrams (robust to `WHOLEFDS` vs
+`WHOLE FOODS`), an amount bucket and the direction of money. Multinomial Naive Bayes is fast enough to retrain
+from scratch in about 50 ms whenever you make a correction, which keeps the code simple and the model fully
+inspectable. Naive Bayes is overconfident because features are correlated, so evidence is tempered by
+`1/sqrt(feature weight)` and the top probability is then calibrated with a logistic map fitted on held-out
+predictions. That calibrated confidence drives the review queue. User corrections act as exact merchant rules
+and as heavily weighted training examples. `npm run eval` measures all of this on public, licensed datasets with
+a split by merchant, so no merchant is in both training and test; the method, the data sources and their
+licences, and the results are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 **Recurring detection.** For each merchant and direction, it looks at the gaps between charges and picks the
 cadence that explains at least 75% of them within a tolerance. Amount stability decides between a fixed
@@ -182,7 +188,8 @@ wrong, so check anything important against your bank.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The categorizer's training corpus is derived from public datasets under MIT, Apache 2.0 and
+CC BY 4.0 licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Author
 

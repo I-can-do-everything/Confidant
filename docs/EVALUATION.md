@@ -1,0 +1,156 @@
+# How well Confidant categorizes transactions
+
+This document describes how Confidant's categorizer was measured on public, labelled bank data, what the baseline (version 1.0) scored, what changed in version 2 and what it scores now. Every number here is produced by `npm run eval` and is written to `scripts/eval/results/`; the full set of tables, including both confusion matrices for both protocols, is in [scripts/eval/results/report.md](../scripts/eval/results/report.md).
+
+## Summary
+
+On 259 held-out bank lines from 111 merchants that never appeared in training, the new model picks the right one of Confidant's 20 categories 73.0% of the time, against 46.7% for version 1.0 on the same rows. Macro-F1, which counts every category equally, rose from 0.336 to 0.571. When the built-in merchant lists are left whole, as they are in the app, accuracy is 88.8% against 76.4% before. The test set is small, so the 95% intervals are wide (shown in the tables below), but in both protocols the lower end of the new model's interval is above the baseline's own score.
+
+Confidence is now calibrated. The expected calibration error on the strict test fell from 0.184 to 0.087, and the review list became more useful: it holds 39% of lines instead of 45%, and the lines it leaves alone are right 96% of the time instead of 75%.
+
+The model is still a Naive Bayes classifier that trains in the browser. The shipped version has 7,413 features, trains in about 55 ms and takes about 19 microseconds per line on a laptop, and its training corpus adds 63 KB (18 KB gzipped) to the app. Nothing is sent anywhere.
+
+## Data sources (DATA_SOURCES)
+
+No large, openly licensed set of real personal bank transactions exists, because real statements are private. The sources below are the public, licensed ones that could be reached. They are a mix of realistic bank lines with real merchant names, synthetic lines and merchant keyword lists. The raw files are downloaded by `npm run eval:fetch` into `.cache/datasets` (gitignored) and checked against pinned SHA-256 hashes in `scripts/eval/sources.ts`.
+
+| Source | Licence | What it is | Used for |
+|---|---|---|---|
+| [ZeraBooks transaction-categorization-benchmark](https://github.com/ZeraBooks/transaction-categorization-benchmark), files `data/transactions.csv` and `data/labels.csv` | CC BY 4.0 (data) | 3,170 fictional small-business bank lines from 12 US businesses, with real merchant names wrapped the way three bank styles print them (for example `CHECKCARD 0402 HENRY SCHEIN INC 686038`), labelled with a 34-account chart of accounts. | Training and test |
+| [AlwaysAditya Bank-Statement-Processing-and-Classification-System](https://github.com/AlwaysAditya/Bank-Statement-Processing-and-Classification-System), files `data/*_transactions.csv` | MIT | About 650 labelled narrations from India, the UK, Canada, Australia and the US, such as `BIGBASKET ORDER 5821` or `TESCO`, in 12 categories, without amounts. | Training and test |
+| [DeepamRor Banking-Transaction-Text-Categorization-Dataset](https://github.com/DeepamRor/Banking-Transaction-Text-Categorization-Dataset) | Apache 2.0 | 11,000 synthetic Indian narrations in 5 categories. They come from only 25 templates with random reference numbers, so one line per template is kept. | Training and test |
+| [mar1boroman ExpenseFlow](https://github.com/mar1boroman/ExpenseFlow), file `data/train.csv` | MIT | 180 synthetic card and transfer lines with signed amounts in 34 personal categories. | Training and test |
+| [zedensix opencount](https://github.com/zedensix/opencount), file `src/lib/category-keywords.json` | MIT | Category keywords in English, French, German, Spanish, Italian, Dutch and Portuguese. | Training only |
+| [wa1939 athar](https://github.com/wa1939/athar), file `core/data/src/main/assets/seed_merchant_catalog.json` | Apache 2.0 | Merchant patterns for Saudi Arabia and the Gulf, plus common UK and European chains. | Training only |
+| [SpiritSLO-UK HomeAssistant-expenses-analytics](https://github.com/SpiritSLO-UK/HomeAssistant-expenses-analytics), file `backend/app/category_library/defaults.json` | Apache 2.0 | A UK category library with merchant keywords. | Training only |
+| [mahdi1190 opendash](https://github.com/mahdi1190/opendash), file `lib/finance/default-rules.json` | MIT | UK merchant keyword rules. | Training only |
+
+Copyright lines and licence notices are collected in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Hugging Face, Kaggle and Zenodo, where most larger transaction datasets live, could not be reached from the build machine, so their datasets were not used. Several promising GitHub datasets were skipped because they carry no licence, and a GPL-licensed merchant list was skipped to keep the app's MIT licence simple.
+
+### Mapping to Confidant's categories
+
+Each source has its own labels, so each has a mapping in `scripts/eval/mappings.ts`. A label with no honest personal equivalent is dropped rather than forced into a category. From ZeraBooks, wages paid to staff, payroll taxes, cost of goods, subcontractors, advertising, repairs, professional fees, dues, loan payments, refunds to customers and clinical supplies are dropped; rent maps to Housing, utilities and phone to Utilities, software to Subscriptions, meals to Dining, fuel and vehicle costs to Transport, office supplies and equipment to Shopping, bank fees to Fees, sales tax and licences to Taxes, shipping to Other (where Confidant already files the post office), revenue and interest to Income, and transfers, card payments and owner money to Transfers. Travel maps to Travel except rideshare lines, which go to Transport as they do in Confidant. Of the rows the benchmark labels "ask the client", ATM withdrawals map to Cash and Venmo or Zelle payments to Transfers, and the rest are dropped.
+
+From the other sources, investments map to Transfers (Confidant files brokerage purchases that way), cashback maps to Income, merchant refunds are dropped because a refund belongs to the merchant's category, streaming lines labelled Entertainment map to Subscriptions when the line says so (subscription, premium, plan, or a streaming brand), a home loan instalment maps to Housing and a bike loan to Transport, and the remaining loan instalments are dropped. Keyword lists are mapped group by group, with a short list of keyword-level exceptions: in opencount, for example, flights and car rental move from transport to Travel, insurance moves from bills to Insurance, and the mixed "finance" group is split into Fees, Cash, Transfers and Housing by keyword. Very short or generic fragments (such as `BP`, `EE` or `PAYPAL`) are dropped because they would teach the model the wrong thing on their own.
+
+## Protocol
+
+The unit of splitting is the merchant, not the line. Every line gets a merchant group: the first distinctive word of the description once bank wrappers, processor prefixes and anything containing a digit are removed, so all `UBER ...` lines, all `STARBUCKS ...` lines and all `RESTAURANT ...` lines each form one group. The rule lives in `scripts/eval/dataset.ts` and deliberately does not use the app's merchant cleaner, so improving the cleaner can never move a line between train and test. Groups are hashed (FNV-1a with a fixed salt) into six folds. Folds 0 to 3 are for development and folds 4 and 5, a third of all merchant groups, are the held-out test set. To stop recurring bills from dominating, at most 8 lines are kept per source, merchant group and label.
+
+Every model is trained only on lines, seed names and keywords whose merchant group does not appear among the lines being scored. This applies to the built-in seed list too, so the baseline is retrained without the test merchants for the strict protocol. Hyperparameters and the calibration map were chosen from grouped four-fold cross-validation on the development folds; the test folds were scored once per model, at the end, and nothing was changed afterwards.
+
+The test is reported under two protocols. The strict protocol is the honest measure of how the model does on a merchant it has never seen: test merchants are removed from everything it learns from. The lists protocol leaves the seed list and keyword lists whole, as they are in the app, while still keeping development bank lines away from test merchants; it shows what a user sees when a well-known chain is on a built-in list. For sources without amounts, the models get no amount or direction evidence.
+
+Accuracy is the share of lines with the right category. Macro-F1 is the mean F1 over every category that appears as truth or prediction (the scikit-learn convention). The 95% intervals come from a bootstrap over merchant groups (1,000 resamples, fixed seed), because lines from one merchant are not independent. Expected calibration error (ECE) uses ten equal-width bins of top-class confidence. The review columns use the app's 60% line: "sent to check" is the share below it, "right among the rest" is the accuracy of the lines above it and "errors caught" is the share of all mistakes that land in the list.
+
+## Baseline and candidates
+
+The baseline is Confidant 1.0 exactly as shipped, kept frozen in `scripts/eval/baseline/`: multinomial Naive Bayes on 572 hand-written merchant names, with description words, merchant trigrams, amount bucket and direction as features.
+
+Four candidates were compared by cross-validation on the development folds. The second row shows how much the new data alone is worth with the old model; the third is the shipped version 2; the fourth is a compact multinomial logistic regression on the same features plus character 4-grams of each word. Earlier exploratory runs of complement Naive Bayes with TF-IDF weighting and of logistic regression on character 3-to-5-grams scored lower (between 52% and 57% cross-validated accuracy, with the version 1 features) and were not kept.
+
+| Candidate | Accuracy (95% CI) | Macro-F1 | ECE raw | ECE calibrated | Sent to check (calibrated) | Right among the rest | Seconds for 4 folds |
+|---|---|---:|---:|---:|---:|---:|---:|
+| v1: Naive Bayes, seed list only (shipped baseline) | 54.1% (47.1% to 62.1%) | 0.448 | 0.148 | 0.081 | 59.3% | 86.6% | 0.2 |
+| v1 model + new training data | 63.6% (56.6% to 70.6%) | 0.542 | 0.185 | 0.062 | 47.2% | 87.7% | 0.2 |
+| v2: Naive Bayes, new features and data (raw confidence) | 68.3% (61.0% to 76.0%) | 0.587 | 0.070 | 0.051 | 38.0% | 85.4% | 0.3 |
+| logistic regression, same features + word 4-grams | 69.2% (61.7% to 76.7%) | 0.599 | 0.137 | 0.076 | 38.2% | 90.8% | 3.5 |
+
+The logistic regression was slightly more accurate than version 2 in cross-validation (by less than one point, well inside the interval) and ranked its own confidence a little better, but it takes about ten times longer to train. The app retrains its model each time you correct a category so that the correction spreads to similar merchants at once, and at that cost it would stall the page for most of a second on every correction or need precomputed weights several hundred kilobytes in size. Naive Bayes was kept.
+
+## What changed in version 2
+
+The training data grew from 572 seed names to those plus about 1,900 labelled lines and keywords from the sources above, in several countries and languages; real-format bank lines count double a seed name or keyword. The features changed: bank wrappers such as `PURCHASE AUTHORIZED ON 07/19`, `CHECKCARD 0402` or `SIGNATURE POS DEBIT` are removed before words are read, words such as payment, purchase, card or store that appear in every category count for less, and each feature carries its own weight. The merchant cleaner also learned those wrappers and drops reference codes after an asterisk, so `CARD PURCHASE 08/03 CANVA* QEZ437QU CARD 8919` and `CANVA* DDPAZXFZ` both become `CANVA`, which also helps subscription detection group charges. The direction of money is now a soft rule: money in makes everything but income and transfers twenty times less likely unless the line mentions a refund, return, reversal or cashback, and money out makes income fifty times less likely. Finally, the top probability goes through a logistic calibration (Platt scaling, a = 0.6453, b = -0.1916) fitted on the out-of-fold predictions from the development folds, and that calibrated value is what the app shows and compares with its 60% line.
+
+The hyperparameters (token weights, smoothing, prior flattening, tempering) were chosen by a small grid on cross-validation; the ten best of 36 settings were within about one point of each other, so the result does not hinge on a lucky setting.
+
+## Results on the held-out test
+
+Strict protocol, every test merchant unseen in training:
+
+| Model | Rows | Merchants | Accuracy (95% CI) | Macro-F1 (95% CI) | ECE | Sent to check | Right among the rest | Errors caught by the list |
+|---|---:|---:|---|---|---:|---:|---:|---:|
+| Baseline (v1) | 259 | 111 | 46.7% (34.7% to 59.1%) | 0.336 (0.240 to 0.425) | 0.184 | 45.2% | 74.7% | 73.9% |
+| Model (v2) | 259 | 111 | 73.0% (61.2% to 83.1%) | 0.571 (0.460 to 0.704) | 0.087 | 38.6% | 96.2% | 91.4% |
+
+Lists protocol, built-in lists left whole:
+
+| Model | Rows | Merchants | Accuracy (95% CI) | Macro-F1 (95% CI) | ECE | Sent to check | Right among the rest | Errors caught by the list |
+|---|---:|---:|---|---|---:|---:|---:|---:|
+| Baseline (v1) | 259 | 111 | 76.4% (67.3% to 84.0%) | 0.640 (0.521 to 0.704) | 0.077 | 21.6% | 90.1% | 67.2% |
+| Model (v2) | 259 | 111 | 88.8% (80.8% to 94.7%) | 0.853 (0.723 to 0.906) | 0.065 | 17.4% | 97.2% | 79.3% |
+
+Per category, strict protocol (precision P, recall R; support is the number of test lines):
+
+| Category | Support | Baseline P | Baseline R | Baseline F1 | Model P | Model R | Model F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cash & ATM | 1 | 0.250 | 1.000 | 0.400 | 0.333 | 1.000 | 0.500 |
+| Dining & coffee | 22 | 0.167 | 0.136 | 0.150 | 0.571 | 0.727 | 0.640 |
+| Education | 0 | 0.000 | 0.000 | 0.000 | n/a | n/a | n/a |
+| Entertainment | 6 | 0.077 | 0.167 | 0.105 | 0.200 | 0.167 | 0.182 |
+| Fees & interest | 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Gifts & donations | 0 | 0.000 | 0.000 | 0.000 | n/a | n/a | n/a |
+| Groceries | 10 | 0.391 | 0.900 | 0.545 | 0.727 | 0.800 | 0.762 |
+| Health & fitness | 8 | 0.750 | 0.375 | 0.500 | 0.833 | 0.625 | 0.714 |
+| Housing | 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Income | 52 | 0.764 | 0.808 | 0.785 | 0.911 | 0.981 | 0.944 |
+| Insurance | 17 | 0.769 | 0.588 | 0.667 | 0.941 | 0.941 | 0.941 |
+| Other | 9 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Shopping | 20 | 0.250 | 0.100 | 0.143 | 0.379 | 0.550 | 0.449 |
+| Subscriptions | 19 | 0.889 | 0.421 | 0.571 | 0.929 | 0.684 | 0.788 |
+| Taxes | 8 | 0.889 | 1.000 | 0.941 | 1.000 | 1.000 | 1.000 |
+| Transfers | 20 | 0.486 | 0.850 | 0.618 | 0.645 | 1.000 | 0.784 |
+| Transport & fuel | 25 | 0.500 | 0.200 | 0.286 | 0.692 | 0.360 | 0.474 |
+| Travel | 19 | 0.278 | 0.263 | 0.270 | 0.833 | 0.526 | 0.645 |
+| Utilities & phone | 23 | 0.583 | 0.304 | 0.400 | 0.909 | 0.870 | 0.889 |
+
+Categories with no test lines (Education, Gifts, Housing, Fees, Personal care) cannot be judged from this test; the rows that appear there come from predictions only.
+
+Reliability, strict protocol. A well-calibrated model has accuracy close to its mean confidence in each bin:
+
+| Confidence bin | Baseline rows | Baseline mean confidence | Baseline accuracy | Model rows | Model mean confidence | Model accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.0 to 0.1 | 1 | 9.7% | 0.0% | 0 | n/a | n/a |
+| 0.1 to 0.2 | 10 | 14.6% | 0.0% | 0 | n/a | n/a |
+| 0.2 to 0.3 | 38 | 24.9% | 10.5% | 20 | 24.1% | 25.0% |
+| 0.3 to 0.4 | 32 | 33.3% | 9.4% | 50 | 34.6% | 28.0% |
+| 0.4 to 0.5 | 21 | 45.7% | 28.6% | 15 | 46.0% | 66.7% |
+| 0.5 to 0.6 | 15 | 54.7% | 13.3% | 15 | 55.7% | 46.7% |
+| 0.6 to 0.7 | 15 | 63.6% | 20.0% | 20 | 63.3% | 80.0% |
+| 0.7 to 0.8 | 9 | 75.3% | 66.7% | 22 | 74.8% | 100.0% |
+| 0.8 to 0.9 | 21 | 85.4% | 42.9% | 32 | 85.3% | 96.9% |
+| 0.9 to 1.0 | 97 | 97.8% | 90.7% | 85 | 96.5% | 98.8% |
+
+On the test set the new model is, if anything, cautious between 60% and 90%: lines in those bins were right more often than the confidence says. The baseline was overconfident nearly everywhere.
+
+Confusion matrix of the new model, strict protocol (rows are the true category, columns the prediction; dots are zero):
+
+| true \ predicted | cash | dine | ent | fees | groc | hlth | home | inc | ins | oth | shop | subs | tax | xfer | trnsp | trvl | util |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cash & ATM | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| Dining & coffee | . | 16 | . | . | . | . | . | 1 | . | . | . | . | . | 4 | 1 | . | . |
+| Entertainment | . | . | 1 | 1 | . | . | . | 1 | . | . | . | . | . | . | . | 2 | 1 |
+| Fees & interest | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| Groceries | . | . | . | . | 8 | . | . | . | . | . | 2 | . | . | . | . | . | . |
+| Health & fitness | . | 1 | . | . | . | 5 | . | . | 1 | . | . | . | . | 1 | . | . | . |
+| Housing | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| Income | . | . | . | . | . | . | . | 51 | . | . | . | . | . | 1 | . | . | . |
+| Insurance | . | . | . | . | . | . | . | 1 | 16 | . | . | . | . | . | . | . | . |
+| Other | . | 7 | . | . | . | . | . | . | . | . | 1 | 1 | . | . | . | . | . |
+| Shopping | . | 3 | . | . | 1 | . | . | . | . | . | 11 | . | . | 5 | . | . | . |
+| Subscriptions | . | . | 4 | 1 | . | . | . | 1 | . | . | . | 13 | . | . | . | . | . |
+| Taxes | . | . | . | . | . | . | . | . | . | . | . | . | 8 | . | . | . | . |
+| Transfers | . | . | . | . | . | . | . | . | . | . | . | . | . | 20 | . | . | . |
+| Transport & fuel | . | 1 | . | . | . | . | . | . | . | . | 15 | . | . | . | 9 | . | . |
+| Travel | 2 | . | . | . | 2 | . | 1 | . | . | . | . | . | . | . | 3 | 10 | 1 |
+| Utilities & phone | . | . | . | 1 | . | 1 | . | 1 | . | . | . | . | . | . | . | . | 20 |
+
+The largest remaining confusions are unseen fuel brands filed as Shopping, shipping lines (Other) taken for Dining or Shopping, streaming services split between Subscriptions and Entertainment, and some shopping lines taken for transfers. The baseline's confusion matrix is in the [full report](../scripts/eval/results/report.md).
+
+## Limitations
+
+The test set is small (259 lines, 111 merchants), so a few points either way are within noise, as the intervals show. Most realistic lines come from one benchmark of US small-business accounts, mapped to personal categories, and a large part of the international data is short narrations without amounts, so the figures are a guide to how the model behaves rather than a promise for any one person's statement. No source had Personal care, Gifts, Education or Housing lines in the test folds. The wrapper patterns in the merchant cleaner were written after reading descriptions from the whole ZeraBooks file, including test rows (descriptions only, never their labels or the model's predictions on them). Version 2 ships trained on every source row, test folds included, because that is the most data available; the numbers above come from models that never saw the rows they were scored on.
+
+## Reproducing
+
+Run `npm run eval`. It downloads the datasets if needed, checks their hashes, runs the cross-validation and the test, and rewrites `scripts/eval/results/` (JSON and `report.md`), `src/core/calibration.json` and `src/core/evaluation.json`, which holds the few numbers the app shows in its method notes. `npm run eval:corpus` rebuilds the shipped training corpus, `src/core/corpus.json`. The split, the mappings and every model are deterministic, so a second run gives the same numbers unless an upstream file changed, in which case the fetch step says so.
