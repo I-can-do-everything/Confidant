@@ -4,8 +4,11 @@ import { normalizeMerchant } from './merchant';
 import type { Txn } from './types';
 import { txnId } from './types';
 
-/** Categorize freshly imported rows; ids are stable so re-importing the same file de-duplicates. */
-export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string): Txn[] {
+/**
+ * Categorize freshly imported rows; ids are stable so re-importing the same file de-duplicates.
+ * @param currency Currency for rows that do not carry their own (the one chosen for the file).
+ */
+export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string, currency?: string): Txn[] {
   const seen = new Map<string, number>();
   return raw.map((r) => {
     const key = `${r.date}|${r.description}|${r.amount}`;
@@ -13,7 +16,10 @@ export function buildTxns(raw: RawTxn[], model: Categorizer, account?: string): 
     seen.set(key, occ + 1);
     const merchant = normalizeMerchant(r.description);
     const p = model.predict(r.description, r.amount, merchant);
-    return { id: txnId(r.date, r.description, r.amount, occ), date: r.date, description: r.description, amount: r.amount, merchant, category: p.category, confidence: p.confidence, source: p.source, account };
+    const t: Txn = { id: txnId(r.date, r.description, r.amount, occ), date: r.date, description: r.description, amount: r.amount, merchant, category: p.category, confidence: p.confidence, source: p.source, account };
+    const c = r.currency ?? currency;
+    if (c) t.currency = c;
+    return t;
   });
 }
 
@@ -46,9 +52,10 @@ export function csvText(s: string): string {
 }
 
 export function toCsv(txns: Txn[], label: (cat: string) => string): string {
-  const head = 'date,description,merchant,amount,category,confidence,source';
+  const head = 'date,description,merchant,amount,currency,category,confidence,source';
+  // Amounts are exported as imported, each with its own currency, so nothing depends on an exchange rate.
   const body = txns.map((t) =>
-    [new Date(t.date * 86_400_000).toISOString().slice(0, 10), csvText(t.description), csvText(t.merchant), t.amount.toFixed(2), csvText(label(t.category)), t.confidence.toFixed(3), t.source].join(','),
+    [new Date(t.date * 86_400_000).toISOString().slice(0, 10), csvText(t.description), csvText(t.merchant), (t.orig?.amount ?? t.amount).toFixed(2), t.orig?.currency ?? t.currency ?? '', csvText(label(t.category)), t.confidence.toFixed(3), t.source].join(','),
   );
   return [head, ...body].join('\n') + '\n';
 }

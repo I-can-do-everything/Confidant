@@ -8,6 +8,13 @@ export interface Txn {
   confidence: number;
   source: 'rule' | 'model' | 'user';
   account?: string;
+  /** ISO 4217 code of `amount`. Stored transactions keep the currency they were imported in. */
+  currency?: string;
+  /**
+   * Set only on the converted copies the app analyzes and shows (never stored): the amount
+   * and currency as imported, when `amount` was converted into the display currency.
+   */
+  orig?: { amount: number; currency: string };
 }
 
 export const DAY_MS = 86_400_000;

@@ -1,17 +1,35 @@
-let currency = 'USD';
-let fmt0 = new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 });
-let fmt2 = new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { CURRENCY_CODES } from '../core/currency';
 
-export const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'INR', 'JPY', 'SGD', 'ZAR', 'BRL', 'MXN'];
+export const CURRENCIES: readonly string[] = CURRENCY_CODES;
+
+/** Digits after the decimal point for a currency: 2 for most, 0 for the yen, won and a few others, 3 for the dinars. */
+const minorDigits = (c: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency: c }).resolvedOptions().maximumFractionDigits ?? 2;
+const formatters = new Map<string, [Intl.NumberFormat, Intl.NumberFormat]>();
+function formattersFor(c: string): [Intl.NumberFormat, Intl.NumberFormat] {
+  let f = formatters.get(c);
+  if (!f) {
+    const d = minorDigits(c);
+    f = [new Intl.NumberFormat('en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }), new Intl.NumberFormat('en-US', { style: 'currency', currency: c, minimumFractionDigits: d, maximumFractionDigits: d })];
+    formatters.set(c, f);
+  }
+  return f;
+}
+
+let currency = 'USD';
+let [fmt0, fmt2] = formattersFor(currency);
 
 export function setCurrency(c: string) {
   currency = c;
-  fmt0 = new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 });
-  fmt2 = new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: c === 'JPY' ? 0 : 2, maximumFractionDigits: c === 'JPY' ? 0 : 2 });
+  [fmt0, fmt2] = formattersFor(c);
 }
+export const displayCurrency = () => currency;
 
 /** Absolute amount with currency symbol. */
 export const money = (x: number, cents = false) => (cents ? fmt2 : fmt0).format(Math.abs(x));
+/** Absolute amount in a given currency, with its minor units: "£45.10". */
+export const moneyIn = (x: number, code: string) => formattersFor(code)[1].format(Math.abs(x));
+/** Signed amount in a given currency, such as an imported amount before conversion: "−£45.10". */
+export const signedMoneyIn = (x: number, code: string) => `${x < 0 ? '−' : '+'}${moneyIn(x, code)}`;
 /** Signed: "+$1,200" / "−$45.10". */
 export const signedMoney = (x: number, cents = true) => `${x < 0 ? '−' : '+'}${money(x, cents)}`;
 export const compactMoney = (x: number) => {

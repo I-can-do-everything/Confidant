@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileUp, Info, LoaderCircle, Lock, X } from 'lucide-react';
 import { analyzeFile, extractTransactions, type ColumnMapping, type DateFormat, type ParsedFile, type RawTxn } from '../core/csv';
+import { rate, type FxTable } from '../core/currency';
 import { isStructured } from '../core/formats';
 import { median } from '../core/types';
-import { dateLabel, money, signedMoney } from '../lib/format';
+import { CURRENCIES, dateLabel, moneyIn, signedMoneyIn } from '../lib/format';
 import { Button, Card, Field, IconButton, Notice, inputCls } from './ui';
 
 interface Pending {
@@ -11,6 +12,8 @@ interface Pending {
   file: ParsedFile;
   mapping: ColumnMapping;
   account: string;
+  /** Currency of the file's amounts, for rows that do not name their own. Chosen by the person; defaults to what the file states. */
+  currency?: string;
 }
 
 export function DropZone({ onFiles, reading = 0 }: { onFiles: (files: File[]) => void; reading?: number }) {
@@ -145,6 +148,8 @@ function implausible(txns: RawTxn[]): RawTxn[] {
 
 export function ImportReview({
   pending,
+  displayCurrency,
+  fx,
   replacesDemo = false,
   existing = 0,
   capacity = Infinity,
@@ -154,6 +159,8 @@ export function ImportReview({
   onImport,
 }: {
   pending: Pending[];
+  displayCurrency: string;
+  fx: FxTable;
   replacesDemo?: boolean;
   /** Transactions already stored (0 when the sample data will be replaced). */
   existing?: number;
@@ -163,11 +170,12 @@ export function ImportReview({
   busy?: string | null;
   error?: string | null;
   onCancel: () => void;
-  onImport: (batches: { raw: RawTxn[]; account: string }[]) => void;
+  onImport: (batches: { raw: RawTxn[]; account: string; currency: string }[]) => void;
 }) {
   const [items, setItems] = useState(pending);
   useEffect(() => savePending(items), [items]);
-  const results = useMemo(() => items.map((p) => extractTransactions(p.file.rows, p.mapping)), [items]);
+  const currencyOf = (p: Pending) => p.currency ?? p.file.currency ?? displayCurrency;
+  const results = useMemo(() => items.map((p) => extractTransactions(p.file.rows, p.mapping, p.currency ?? p.file.currency ?? displayCurrency)), [items, displayCurrency]);
   const total = results.reduce((s, r) => s + r.txns.length, 0);
   const update = (i: number, patch: Partial<ColumnMapping>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, mapping: { ...x.mapping, ...patch } } : x)));
   const after = existing + total;
@@ -192,6 +200,20 @@ export function ImportReview({
                 <option key={j} value={j}>
                   {h}
                 </option>
+              ))}
+            </select>
+          </Field>
+        );
+        const cur = currencyOf(p);
+        const inFile = [...new Set(r.txns.map((t) => t.currency ?? cur))];
+        const oneCurrency = inFile.length <= 1 ? (inFile[0] ?? cur) : null;
+        const unrated = inFile.filter((c) => rate(fx, c, displayCurrency) === null);
+        const fmt = (t: RawTxn) => signedMoneyIn(t.amount, t.currency ?? cur);
+        const currencyField = (
+          <Field label={p.mapping.currency !== undefined && p.mapping.currency >= 0 ? 'Currency where a row names none' : 'Currency of this file'}>
+            <select className={inputCls} value={cur} onChange={(e) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}>
+              {(CURRENCIES.includes(cur) ? CURRENCIES : [cur, ...CURRENCIES]).map((c) => (
+                <option key={c}>{c}</option>
               ))}
             </select>
           </Field>
@@ -232,7 +254,7 @@ export function ImportReview({
             )}
             {odd.length > 0 && (
               <Notice tone="warn" className="mb-4">
-                {odd.length === 1 ? 'One amount looks' : `${odd.length.toLocaleString()} amounts look`} far too large for a bank statement (the largest is {money(odd.reduce((mx, t) => Math.max(mx, Math.abs(t.amount)), 0))}). If the amount column holds an account or reference number, choose the right column below.
+                {odd.length === 1 ? 'One amount looks' : `${odd.length.toLocaleString()} amounts look`} far too large for a bank statement (the largest is {moneyIn(odd.reduce((mx, t) => Math.max(mx, Math.abs(t.amount)), 0), cur)}). If the amount column holds an account or reference number, choose the right column below.
               </Notice>
             )}
             {ofx ? (
@@ -240,13 +262,15 @@ export function ImportReview({
                 <Field label="Account name">
                   <input className={inputCls} value={p.account} onChange={(e) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, account: e.target.value } : x)))} />
                 </Field>
-                <p className="self-end pb-2 text-sm text-ink-2 min-[420px]:col-span-1 md:col-span-3">{format} files say exactly which field is which, so there are no columns to set.</p>
+                {currencyField}
+                <p className="self-end pb-2 text-sm text-ink-2 min-[420px]:col-span-2 md:col-span-2">{format} files say exactly which field is which, so there are no columns to set.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4">
                 <Field label="Account name">
                   <input className={inputCls} value={p.account} onChange={(e) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, account: e.target.value } : x)))} />
                 </Field>
+                {currencyField}
                 {colSelect('Date column', 'date')}
                 {colSelect('Description column', 'description')}
                 <Field label="Amounts are in">
@@ -311,7 +335,7 @@ export function ImportReview({
                         <tr key={k} className="border-b border-line last:border-0">
                           <td className="tabular whitespace-nowrap py-2 pr-3 text-ink-2">{dateLabel(t.date)}</td>
                           <td className="max-w-[26rem] truncate py-2 pr-3">{t.description}</td>
-                          <td className="num whitespace-nowrap py-2 text-right">{signedMoney(t.amount)}</td>
+                          <td className="num whitespace-nowrap py-2 text-right">{fmt(t)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -324,7 +348,7 @@ export function ImportReview({
                       <span className="block truncate text-ink">{t.description}</span>
                       <span className="mt-0.5 flex justify-between gap-3">
                         <span className="tabular text-ink-2">{dateLabel(t.date)}</span>
-                        <span className="num text-ink">{signedMoney(t.amount)}</span>
+                        <span className="num text-ink">{fmt(t)}</span>
                       </span>
                     </li>
                   ))}
@@ -333,8 +357,20 @@ export function ImportReview({
             )}
             {r.txns.length > 0 && (
               <p className="mt-3 text-sm text-ink-2">
-                This file has <span className="num text-ink">{money(inflow, true)}</span> coming in and <span className="num text-ink">{money(outflow, true)}</span> going out.{!ofx && ' If purchases show up as money coming in, tick Purchases are positive.'}
+                {oneCurrency ? (
+                  <>
+                    This file has <span className="num text-ink">{moneyIn(inflow, oneCurrency)}</span> coming in and <span className="num text-ink">{moneyIn(outflow, oneCurrency)}</span> going out.
+                  </>
+                ) : (
+                  `This file has amounts in ${inFile.join(', ')}, each kept in its own currency.`
+                )}
+                {!ofx && ' If purchases show up as money coming in, tick Purchases are positive.'}
               </p>
+            )}
+            {r.txns.length > 0 && unrated.length > 0 && (
+              <Notice tone="info" className="mt-3">
+                Amounts in {unrated.join(' and ')} are kept as they are. Your display currency is {displayCurrency}, so until you add {unrated.length === 1 ? 'a rate' : 'rates'} in Data and settings, these transactions are stored but left out of totals, charts and alerts.
+              </Notice>
             )}
           </Card>
         );
@@ -360,7 +396,7 @@ export function ImportReview({
           <Button onClick={onCancel} disabled={!!busy}>
             Cancel
           </Button>
-          <Button variant="primary" disabled={!total || !!busy} onClick={() => onImport(items.map((p, i) => ({ raw: results[i].txns, account: p.account })))}>
+          <Button variant="primary" disabled={!total || !!busy} onClick={() => onImport(items.map((p, i) => ({ raw: results[i].txns, account: p.account, currency: currencyOf(p) })))}>
             {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : null}
             {busy ? 'Importing…' : `Import ${plural(total, 'transaction')}`}
           </Button>

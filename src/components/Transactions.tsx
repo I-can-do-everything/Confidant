@@ -4,7 +4,7 @@ import { CATEGORIES } from '../core/categories';
 import { parseQuery } from '../core/search';
 import type { Txn } from '../core/types';
 import { REVIEW_THRESHOLD } from '../lib/analysis';
-import { dateLabel, money, shortDate, signedMoney } from '../lib/format';
+import { dateLabel, money, shortDate, signedMoney, signedMoneyIn } from '../lib/format';
 import { CategorySelect, categoryLabel } from './CategoryPicker';
 import { Hint, IconButton, Notice, Segmented, fieldCls, inputCls } from './ui';
 
@@ -206,7 +206,15 @@ export function Transactions({
                       <ConfirmButton t={t} onConfirm={() => categorize(t, i, t.category)} />
                     </div>
                   </td>
-                  <td className={`num whitespace-nowrap px-2 py-2 text-right ${t.amount > 0 ? 'text-good' : 'text-ink'}`}>{signedMoney(t.amount)}</td>
+                  <td className={`num whitespace-nowrap px-2 py-2 text-right ${t.amount > 0 ? 'text-good' : 'text-ink'}`}>
+                    {signedMoney(t.amount)}
+                    {t.orig && (
+                      <span className="block text-xs text-ink-3">
+                        <span className="sr-only">converted from </span>
+                        {signedMoneyIn(t.orig.amount, t.orig.currency)}
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -218,7 +226,15 @@ export function Transactions({
               <li key={t.id} data-row={i} className="py-2.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate font-medium text-ink">{t.merchant}</span>
-                  <span className={`num shrink-0 text-sm ${t.amount > 0 ? 'text-good' : 'text-ink'}`}>{signedMoney(t.amount)}</span>
+                  <span className={`num shrink-0 text-right text-sm ${t.amount > 0 ? 'text-good' : 'text-ink'}`}>
+                    {signedMoney(t.amount)}
+                    {t.orig && (
+                      <span className="block text-xs text-ink-3">
+                        <span className="sr-only">converted from </span>
+                        {signedMoneyIn(t.orig.amount, t.orig.currency)}
+                      </span>
+                    )}
+                  </span>
                 </div>
                 <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-3">
                   <span className="tabular shrink-0">{shortDate(t.date)}</span>

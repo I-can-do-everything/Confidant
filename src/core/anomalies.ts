@@ -56,7 +56,9 @@ export const SPIKE = { z: 3.5, prior: 0.7, priorN: 8 };
 /** A first charge from a merchant is mentioned from max(floor, quantile q of all spending) upwards. */
 export const NEW_MERCHANT = { floor: 200, q: 0.95 };
 
-const fmt = (x: number) => '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** How amounts are written in alert text; the app passes its display-currency formatter. */
+export type MoneyFormat = (x: number) => string;
+const usd: MoneyFormat = (x) => '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Charges that are ordinary instalments of a recurring series: a repeated fixed price, or within the usual range of a varying bill. */
 function routineIds(txns: Txn[], recurring: Recurring[]): Set<string> {
@@ -79,7 +81,8 @@ function routineIds(txns: Txn[], recurring: Recurring[]): Set<string> {
 /** Words that a fee or interest line carries, whatever category it was filed under. */
 const FEE_WORDS = /\b(fees?|charges?|interest|overdraft|nsf|penalty|commission|maintenance|service charge|returned item|finance charge)\b/i;
 
-export function detectAnomalies(txns: Txn[], recurring: Recurring[] = []): Anomaly[] {
+export function detectAnomalies(txns: Txn[], recurring: Recurring[] = [], format: MoneyFormat = usd): Anomaly[] {
+  const fmt = (x: number) => format(Math.abs(x));
   const out: Anomaly[] = [];
   const sorted = [...txns].sort((a, b) => a.date - b.date);
   const spend = sorted.filter((t) => isSpending(t.category, t.amount));

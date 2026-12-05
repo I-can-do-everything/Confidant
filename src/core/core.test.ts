@@ -235,7 +235,7 @@ describe('demo dataset end to end', () => {
     const re = recategorize(edited, new Categorizer());
     expect(re[0].category).toBe('gifts');
     const out = toCsv(re.slice(0, 3), (c) => c);
-    expect(out.split('\n')[0]).toBe('date,description,merchant,amount,category,confidence,source');
+    expect(out.split('\n')[0]).toBe('date,description,merchant,amount,currency,category,confidence,source');
     expect(out.split('\n')).toHaveLength(5);
   });
 });
@@ -421,7 +421,7 @@ describe('red-team regressions', () => {
     expect(toCsv([txn({ description: 'a\rb' })], (c) => c).split('\n')).toHaveLength(3);
     // ordinary text and numbers are untouched apart from quoting
     const line = toCsv([txn({ description: 'Say "hi", ok', amount: -12.5 })], (c) => c).split('\n')[1];
-    expect(line).toBe('2026-01-03,"Say ""hi"", ok","COFFEE",-12.50,"dining",0.900,model');
+    expect(line).toBe('2026-01-03,"Say ""hi"", ok","COFFEE",-12.50,,"dining",0.900,model');
     expect(csvText('-')).toBe(`"'-"`);
   });
 

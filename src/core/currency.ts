@@ -193,3 +193,48 @@ export function mergeRates(old: FxTable, incoming: FxTable): FxTable {
   if (re.base !== old.base) return incoming;
   return { ...old, rates: { ...old.rates, ...re.rates }, asOf: incoming.asOf, source: incoming.source };
 }
+
+/**
+ * Express transactions in the display currency for analysis and display. Transactions already
+ * in it (or with no currency, which means the display currency) are passed through untouched;
+ * the others are converted at the table's rate and keep their imported amount in `orig`. Those
+ * with no usable rate are left out and counted by currency, so the app can say what is missing.
+ */
+export function convertTxns<T extends { amount: number; currency?: string; orig?: { amount: number; currency: string } }>(
+  txns: T[],
+  fx: FxTable,
+  display: string,
+): { txns: T[]; missing: Record<string, number> } {
+  const missing: Record<string, number> = {};
+  const cache = new Map<string, number | null>();
+  const out: T[] = [];
+  for (const t of txns) {
+    const c = t.currency ?? display;
+    if (c === display) {
+      out.push(t);
+      continue;
+    }
+    if (!cache.has(c)) cache.set(c, rate(fx, c, display));
+    const r = cache.get(c)!;
+    if (r === null) {
+      missing[c] = (missing[c] ?? 0) + 1;
+      continue;
+    }
+    out.push({ ...t, amount: Math.round(t.amount * r * 100) / 100, currency: display, orig: { amount: t.amount, currency: c } });
+  }
+  return { txns: out, missing };
+}
+
+/** Validate an exchange-rate table from storage or a backup. Anything unusable is dropped. */
+export function sanitizeFx(x: unknown, fallbackBase: string): FxTable {
+  if (!x || typeof x !== 'object') return { base: fallbackBase, rates: {} };
+  const o = x as Record<string, unknown>;
+  const base = isCurrencyCode(o.base) ? o.base : fallbackBase;
+  const rates: Record<string, number> = {};
+  if (o.rates && typeof o.rates === 'object' && !Array.isArray(o.rates))
+    for (const [k, v] of Object.entries(o.rates as Record<string, unknown>)) if (isCurrencyCode(k) && k !== base && typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e9 && v > 1e-9) rates[k] = v;
+  const out: FxTable = { base, rates };
+  if (typeof o.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.asOf)) out.asOf = o.asOf;
+  if (typeof o.source === 'string') out.source = o.source.slice(0, 80);
+  return out;
+}

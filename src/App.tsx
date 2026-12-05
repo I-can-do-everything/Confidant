@@ -3,12 +3,13 @@ import { ChevronDown, CodeXml, Download, FileUp, FlaskConical, KeyRound, LayoutD
 import { Categorizer } from './core/classifier';
 import { CATEGORY_MAP } from './core/categories';
 import { analyzeFile, extractTransactions, type RawTxn } from './core/csv';
+import { convertTxns, mergeRates, parseRatesFile, rate, setRate, type FxTable } from './core/currency';
 import { generateDemoCsv } from './core/demo';
 import { suggestBudgets, fullMonths, monthlySummary } from './core/insights';
 import { buildTxns, mergeTxns, recategorize, toCsv } from './core/pipeline';
 import type { Txn } from './core/types';
 import { analyze } from './lib/analysis';
-import { CURRENCIES, setCurrency } from './lib/format';
+import { CURRENCIES, money, setCurrency } from './lib/format';
 import { EMPTY, STORAGE_CHARS, charsPerTxn, useLedger } from './lib/store';
 import { Alerts } from './components/Alerts';
 import { BackupDialog, type BackupMode } from './components/BackupDialog';
@@ -34,7 +35,7 @@ const SECTION: Record<Tab, { title: string; lead: string; icon: typeof LayoutDas
   recurring: { nav: 'Recurring', title: 'Recurring payments', icon: Repeat, lead: 'Subscriptions and bills found by looking for merchants that charge on a regular schedule, with what each one costs you in a year.' },
   alerts: { nav: 'Alerts', title: 'Alerts', icon: TriangleAlert, lead: 'Charges that fall outside your usual pattern. Each alert explains why it was raised, so you can check it against your bank and dismiss it if it is fine.' },
   budgets: { nav: 'Budgets', title: 'Budgets', icon: PiggyBank, lead: 'Monthly limits per category, suggested from what you actually spend. For the current month, a marker shows where you are heading at your current pace.' },
-  import: { nav: 'Import', title: 'Import statements', icon: FileUp, lead: 'Add CSV, OFX or QFX exports from your bank or card provider. You will see a preview with the detected columns before anything is saved.' },
+  import: { nav: 'Import', title: 'Import statements', icon: FileUp, lead: 'Add CSV, OFX, QFX, CAMT.053, MT940 or QIF exports from your bank or card provider. You will see a preview with the detected columns before anything is saved.' },
 };
 
 const EMPTY_VIEW: TxnView = { query: '', category: '', filter: 'all' };
@@ -64,6 +65,8 @@ const hashFor = (tab: Tab, view: TxnView) => {
 };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+/** "a, b and c" */
+const listJoin = (xs: string[], word = 'and') => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} ${word} ${xs[xs.length - 1]}`);
 
 export default function App() {
   const { state, setState, saveError, staleNotice, dismissStale } = useLedger();
@@ -85,7 +88,14 @@ export default function App() {
   const userNav = useRef(false);
 
   const model = useMemo(() => new Categorizer(state.corrections), [state.corrections]);
-  const analysis = useMemo(() => analyze(state.txns), [state.txns]);
+  // Everything is analyzed and shown in the display currency. Amounts in other currencies are converted
+  // with the person's own rates; those without a rate are left out and named in a notice.
+  const converted = useMemo(() => convertTxns(state.txns, state.fx, state.currency), [state.txns, state.fx, state.currency]);
+  const missingRates = Object.entries(converted.missing);
+  const dataCurrencies = useMemo(() => [...new Set(state.txns.map((t) => t.currency ?? state.currency))].sort(), [state.txns, state.currency]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // money() writes amounts in the display currency set above, so the alert text depends on it too.
+  const analysis = useMemo(() => analyze(converted.txns, (x) => money(x, true)), [converted.txns, state.currency]);
   // One definition of "open alerts", shared by the nav badge, the Overview card and the Alerts page.
   const dismissedSet = useMemo(() => new Set(state.dismissed), [state.dismissed]);
   const openAlerts = analysis.anomalies.filter((a) => !dismissedSet.has(a.id) && a.severity !== 'low').length;
@@ -174,7 +184,8 @@ export default function App() {
     const { txns: raw } = extractTransactions(f.rows, f.mapping);
     const txns = buildTxns(raw, new Categorizer(), 'Sample checking');
     const full = fullMonths(monthlySummary(txns), txns);
-    setState((s) => ({ ...EMPTY, currency: s.currency, txns, demo: true, budgets: suggestBudgets(full) }));
+    // The sample is written in whatever the display currency is, so it never needs a rate.
+    setState((s) => ({ ...EMPTY, currency: s.currency, fx: s.fx, txns: txns.map((t) => ({ ...t, currency: s.currency })), demo: true, budgets: suggestBudgets(full) }));
   }, [setState]);
 
   // The sample year always opens on the Overview, with focus on its heading, whatever section the URL named.
@@ -210,7 +221,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on);
   }, [openDemoFromUrl]);
 
-  const doImport = (batches: { raw: RawTxn[]; account: string }[]) => {
+  const doImport = (batches: { raw: RawTxn[]; account: string; currency: string }[]) => {
     const rows = batches.reduce((n, b) => n + b.raw.length, 0);
     setImportError(null);
     later(`Categorizing ${plural(rows, 'transaction')}…`, () => {
@@ -219,12 +230,13 @@ export default function App() {
         let added = 0;
         let dupes = 0;
         for (const b of batches) {
-          const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined));
+          const r = mergeTxns(txns, buildTxns(b.raw, model, b.account || undefined, b.currency));
           txns = r.txns;
           added += r.added;
           dupes += r.duplicates;
         }
-        const budgets = state.demo || !Object.keys(state.budgets).length ? suggestBudgets(fullMonths(monthlySummary(txns), txns)) : state.budgets;
+        const shown = convertTxns(txns, state.fx, state.currency).txns;
+        const budgets = state.demo || !Object.keys(state.budgets).length ? suggestBudgets(fullMonths(monthlySummary(shown), shown)) : state.budgets;
         setState({ ...state, txns, demo: false, budgets, dismissed: state.demo ? [] : state.dismissed, corrections: state.demo ? [] : state.corrections });
         setPending(null);
         clearSavedPending();
@@ -265,7 +277,7 @@ export default function App() {
   };
 
   const clearAll = () => {
-    setState({ ...EMPTY, currency: state.currency });
+    setState({ ...EMPTY, currency: state.currency, fx: state.fx });
     go('dashboard');
     flash('Everything stored by Confidant in this browser has been deleted.');
   };
@@ -295,8 +307,23 @@ export default function App() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeSwitch />
             <DataMenu
+              open={menuOpen}
+              setOpen={setMenuOpen}
               currency={state.currency}
               onCurrency={(currency) => setState({ ...state, currency })}
+              fx={state.fx}
+              onFx={(fx) => setState((s) => ({ ...s, fx }))}
+              dataCurrencies={dataCurrencies}
+              onRatesFile={async (file) => {
+                try {
+                  if (file.size > 2_000_000) throw new Error('The file is larger than any exchange-rate list should be.');
+                  const { fx, count } = parseRatesFile(await file.text(), state.currency);
+                  setState((s) => ({ ...s, fx: mergeRates(s.fx, { ...fx, source: file.name.slice(0, 80) }) }));
+                  flash(`Loaded ${plural(count, 'exchange rate')} from ${file.name}${fx.asOf ? `, dated ${fx.asOf}` : ''}.`);
+                } catch (e) {
+                  flash(`${file.name} could not be read as exchange rates. ${(e as Error).message}`);
+                }
+              }}
               hasData={hasData}
               isDemo={state.demo}
               onBackup={() => setBackup('save')}
@@ -390,6 +417,21 @@ export default function App() {
         </div>
       )}
 
+      {hasData && missingRates.length > 0 && (
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-4 sm:px-6">
+          <Notice tone="warn" role="status">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <span className="flex-1">
+                {listJoin(missingRates.map(([c, n]) => `${plural(n, 'transaction')} in ${c}`))} {missingRates.length === 1 && missingRates[0][1] === 1 ? 'is' : 'are'} not in the totals, charts or alerts yet, because there is no exchange rate from {listJoin(missingRates.map(([c]) => c), 'or')} to {state.currency}. Type a rate or load a rates file in Data and settings to include {missingRates.length === 1 && missingRates[0][1] === 1 ? 'it' : 'them'}.
+              </span>
+              <button onClick={() => setMenuOpen(true)} className="min-h-6 font-medium text-ink underline underline-offset-4">
+                Add exchange rates
+              </button>
+            </div>
+          </Notice>
+        </div>
+      )}
+
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 outline-none sm:px-6">
         {showOnboarding ? (
           <Onboarding onFiles={readFiles} reading={reading} onDemo={openDemo} onRestore={() => setBackup('restore')} errors={errors} headingRef={headingRef} />
@@ -412,7 +454,7 @@ export default function App() {
             {tab === 'dashboard' && (
               <Suspense fallback={<DashboardSkeleton />}>
                 <Dashboard
-                  txns={state.txns}
+                  txns={converted.txns}
                   analysis={analysis}
                   openAlerts={openAlerts}
                   period={period}
@@ -422,7 +464,7 @@ export default function App() {
                 />
               </Suspense>
             )}
-            {tab === 'transactions' && <Transactions txns={state.txns} view={view} setView={setView} onCategorize={categorize} busy={!!working} />}
+            {tab === 'transactions' && <Transactions txns={converted.txns} view={view} setView={setView} onCategorize={categorize} busy={!!working} />}
             {tab === 'recurring' && <RecurringView items={analysis.recurring} />}
             {tab === 'alerts' && (
               <Alerts
@@ -433,11 +475,13 @@ export default function App() {
                 onRestore={(id) => setState({ ...state, dismissed: state.dismissed.filter((x) => x !== id) })}
               />
             )}
-            {tab === 'budgets' && <Budgets txns={state.txns} analysis={analysis} budgets={state.budgets} setBudgets={(budgets) => setState({ ...state, budgets })} />}
+            {tab === 'budgets' && <Budgets txns={converted.txns} analysis={analysis} budgets={state.budgets} setBudgets={(budgets) => setState({ ...state, budgets })} />}
             {tab === 'import' &&
               (pending ? (
                 <ImportReview
                   pending={pending}
+                  displayCurrency={state.currency}
+                  fx={state.fx}
                   replacesDemo={state.demo}
                   existing={state.demo ? 0 : state.txns.length}
                   capacity={Math.floor(STORAGE_CHARS / charsPerTxn(state))}
@@ -546,8 +590,14 @@ function FileErrors({ errors }: { errors: string[] }) {
 
 /** Header disclosure with display settings and everything that touches the stored data. */
 function DataMenu({
+  open,
+  setOpen,
   currency,
   onCurrency,
+  fx,
+  onFx,
+  dataCurrencies,
+  onRatesFile,
   hasData,
   isDemo,
   onBackup,
@@ -555,8 +605,15 @@ function DataMenu({
   onExport,
   onClear,
 }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
   currency: string;
   onCurrency: (c: string) => void;
+  fx: FxTable;
+  onFx: (fx: FxTable) => void;
+  /** Currencies the stored transactions are in. */
+  dataCurrencies: string[];
+  onRatesFile: (f: File) => void;
   hasData: boolean;
   isDemo: boolean;
   onBackup: () => void;
@@ -564,7 +621,7 @@ function DataMenu({
   onExport: () => void;
   onClear: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const ratesInput = useRef<HTMLInputElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
 
@@ -591,6 +648,7 @@ function DataMenu({
     btn.current?.focus();
     f();
   };
+  const others = dataCurrencies.filter((c) => c !== currency);
   const item = 'flex w-full min-h-10 items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-ink hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:bg-transparent';
   const backupReason = !hasData ? 'Import statements first.' : isDemo ? 'Sample data is not backed up.' : '';
 
@@ -610,14 +668,46 @@ function DataMenu({
         <ChevronDown size={14} aria-hidden className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       <div id="data-menu" hidden={!open} className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-2 shadow-[var(--shadow-pop)]">
-        <div className="px-2.5 pb-3 pt-1.5">
-          <Field label="Currency for display">
+        <div className="max-h-[min(60vh,28rem)] space-y-3 overflow-y-auto px-2.5 pb-3 pt-1.5">
+          <Field label="Currency for display" description="Totals, charts and alerts are shown in this currency. Each transaction keeps the currency it was imported in.">
             <select value={currency} onChange={(e) => onCurrency(e.target.value)} className={inputCls}>
               {CURRENCIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </Field>
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium text-ink-2">Exchange rates</legend>
+            {others.length ? (
+              <div className="space-y-2">
+                {others.map((c) => (
+                  <RateInput key={`${c}-${currency}`} code={c} display={currency} value={rate(fx, c, currency)} onChange={(x) => onFx(setRate(fx, c, currency, x))} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-ink-3">{hasData ? `Every transaction is in ${currency}, so no rate is needed.` : 'Rates are needed only for transactions in another currency.'}</p>
+            )}
+            <button type="button" className={`${buttonCls('secondary', 'sm')} mt-2 w-full`} onClick={() => ratesInput.current?.click()}>
+              <Upload size={14} aria-hidden /> Load rates from a file
+            </button>
+            <input
+              ref={ratesInput}
+              type="file"
+              accept=".csv,.txt,.xml,.json"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) onRatesFile(f);
+                e.target.value = '';
+              }}
+            />
+            <p className="mt-1.5 text-xs text-ink-3">
+              {Object.keys(fx.rates).length ? `${fx.source && fx.source !== 'typed' ? `Last loaded from ${fx.source}` : 'Last typed'}${fx.asOf ? `, dated ${fx.asOf}` : ''}. ` : ''}
+              Confidant never fetches rates. The European Central Bank's daily reference rates (XML or CSV), a JSON list with a base and rates, or lines such as GBP,1.27 all work.
+            </p>
+          </fieldset>
         </div>
         <div className="border-t border-line pt-2">
           <button className={item} onClick={run(onBackup)} disabled={!!backupReason} aria-describedby={backupReason ? 'backup-reason' : undefined}>
@@ -645,6 +735,48 @@ function DataMenu({
           {!hasData && <p className="px-2.5 pb-1 pt-1 text-xs text-ink-3">Export and delete become available once there is data here.</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** "1 GBP = [1.27] USD". Typing an empty value clears the rate; the field shows what is stored once it loses focus. */
+function RateInput({ code, display, value, onChange }: { code: string; display: string; value: number | null; onChange: (x: number | null) => void }) {
+  const shown = value === null ? '' : String(Number(value.toPrecision(6)));
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (v: string) => {
+    const t = v.trim().replace(',', '.');
+    const x = t === '' ? null : Number(t);
+    if (x === null || (Number.isFinite(x) && x > 0)) onChange(x);
+    setDraft(null);
+  };
+  const bad = draft !== null && draft.trim() !== '' && !(Number(draft.trim().replace(',', '.')) > 0);
+  const id = `rate-${code}`;
+  return (
+    <div>
+      <div className="flex items-center gap-2 text-sm text-ink">
+        <label htmlFor={id} className="w-14 shrink-0">
+          1 {code} =
+        </label>
+        <input
+          id={id}
+          inputMode="decimal"
+          autoComplete="off"
+          aria-invalid={bad || undefined}
+          aria-describedby={bad ? `${id}-err` : undefined}
+          className={`${inputCls} num`}
+          value={draft ?? shown}
+          placeholder="rate"
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={(e) => commit(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)}
+        />
+        <span className="shrink-0">{display}</span>
+      </div>
+      {bad && (
+        <p id={`${id}-err`} className="mt-1 text-xs text-bad">
+          Enter a number above zero, such as 1.27.
+        </p>
+      )}
     </div>
   );
 }

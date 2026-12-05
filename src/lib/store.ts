@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isCategory } from '../core/categories';
 import type { Correction } from '../core/classifier';
+import { isCurrencyCode, sanitizeFx, type FxTable } from '../core/currency';
 import { normalizeMerchant } from '../core/merchant';
 import { MAX_DESCRIPTION, type Txn } from '../core/types';
-import { CURRENCIES } from './format';
 
 export interface LedgerState {
   version: 1;
@@ -11,7 +11,10 @@ export interface LedgerState {
   corrections: Correction[];
   budgets: Record<string, number>;
   dismissed: string[];
+  /** Display currency: every total, chart and alert is shown in it. */
   currency: string;
+  /** Exchange rates typed in or loaded from a file, used to show other currencies in the display currency. */
+  fx: FxTable;
   /** True while the synthetic sample data is loaded. */
   demo: boolean;
 }
@@ -19,7 +22,7 @@ export interface LedgerState {
 const KEY = 'confidant:v1';
 /** Set when a save failed, so a reload can say that what it shows is older than what was on screen. */
 const STALE_KEY = 'confidant:unsaved';
-export const EMPTY: LedgerState = { version: 1, txns: [], corrections: [], budgets: {}, dismissed: [], currency: 'USD', demo: false };
+export const EMPTY: LedgerState = { version: 1, txns: [], corrections: [], budgets: {}, dismissed: [], currency: 'USD', fx: { base: 'USD', rates: {} }, demo: false };
 
 /** Days since 1970 for 1 Jan 1970 and 31 Dec 2100, the range the importer accepts. */
 const MIN_DAY = 0;
@@ -33,7 +36,7 @@ const str = (x: unknown, max: number): string | undefined => (typeof x === 'stri
  * Returns null when the fields that identify it (id, date, amount) are unusable;
  * softer fields are repaired: an unknown category becomes "other", a missing merchant is re-derived.
  */
-export function sanitizeTxn(x: unknown): Txn | null {
+export function sanitizeTxn(x: unknown, fallbackCurrency?: string): Txn | null {
   if (!x || typeof x !== 'object') return null;
   const t = x as Record<string, unknown>;
   const id = str(t.id, 64);
@@ -47,6 +50,9 @@ export function sanitizeTxn(x: unknown): Txn | null {
   const out: Txn = { id, date, amount, description, merchant, category: isCategory(t.category) ? t.category : 'other', confidence, source };
   const account = str(t.account, 120);
   if (account) out.account = account;
+  // Data saved before currencies were tracked was all in the display currency of the time.
+  const currency = isCurrencyCode(t.currency) ? t.currency : fallbackCurrency;
+  if (currency) out.currency = currency;
   return out;
 }
 
@@ -60,10 +66,11 @@ export function sanitizeState(x: unknown, strict: boolean): LedgerState | null {
   if (!x || typeof x !== 'object') return null;
   const s = x as Record<string, unknown>;
   if (s.version !== 1 || !Array.isArray(s.txns)) return null;
+  const currency = isCurrencyCode(s.currency) ? s.currency : EMPTY.currency;
   const txns: Txn[] = [];
   const ids = new Set<string>();
   for (const raw of s.txns) {
-    const t = sanitizeTxn(raw);
+    const t = sanitizeTxn(raw, currency);
     if (!t) {
       if (strict) return null;
       continue;
@@ -87,8 +94,7 @@ export function sanitizeState(x: unknown, strict: boolean): LedgerState | null {
     for (const [k, v] of Object.entries(s.budgets as Record<string, unknown>)) if (isCategory(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) budgets[k] = Math.min(v, 1e12);
 
   const dismissed = Array.isArray(s.dismissed) ? s.dismissed.filter((d): d is string => typeof d === 'string' && d.length <= 200) : [];
-  const currency = typeof s.currency === 'string' && CURRENCIES.includes(s.currency) ? s.currency : EMPTY.currency;
-  return { version: 1, txns, corrections, budgets, dismissed, currency, demo: s.demo === true };
+  return { version: 1, txns, corrections, budgets, dismissed, currency, fx: sanitizeFx(s.fx, currency), demo: s.demo === true };
 }
 
 function load(): LedgerState {
